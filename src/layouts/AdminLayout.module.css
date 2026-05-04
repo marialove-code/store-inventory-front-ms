@@ -1,0 +1,125 @@
+/**
+ * 企业级中后台布局：顶栏 + 左侧菜单 + 内容区
+ */
+
+.shell {
+  min-height: 100vh;
+  font-family:
+    'PingFang SC',
+    'Microsoft YaHei',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 20px 0 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 25, 45, 0.06);
+  transition: box-shadow 0.2s ease;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brandMark {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #165dff 0%, #4080ff 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.brandTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1d2129;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 992px) {
+  .brandTitle {
+    max-width: 200px;
+  }
+}
+
+@media (max-width: 576px) {
+  .brandTitle {
+    display: none;
+  }
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.userName {
+  font-size: 14px;
+  color: #4e5969;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sider {
+  position: fixed !important;
+  top: 56px;
+  left: 0;
+  bottom: 0;
+  z-index: 99;
+  box-shadow: 2px 0 8px rgba(15, 25, 45, 0.04);
+  transition: width 0.2s ease;
+}
+
+.siderInner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
+.mainWrap {
+  margin-top: 56px;
+  min-height: calc(100vh - 56px);
+  transition: margin-left 0.2s ease;
+}
+
+.content {
+  padding: 20px 24px 28px;
+  background: #f5f7fa;
+  min-height: calc(100vh - 56px);
+  overflow: auto;
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: 16px 14px 24px;
+  }
+}
