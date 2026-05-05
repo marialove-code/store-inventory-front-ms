@@ -1,16 +1,13 @@
+// 1. 导入必须在文件最顶部
+import { useNavigate } from 'react-router-dom';
 import { Button, Form, Input, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined, MobileOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
-import {
-  usernameRules,
-  passwordRules,
-  phoneRules,
-  confirmPasswordRules,
-} from '../../utils/formRules';
 import brand from '../auth/authBrandShell.module.css';
 import card from '../auth/authFormCard.module.css';
 import ForkliftHeroIllustration from '../auth/ForkliftHeroIllustration';
 import { AUTH_BRAND_SUBTITLE } from '../auth/authBrandSubtitle';
+import request from '../../utils/request';
 
 const { Text } = Typography;
 
@@ -18,21 +15,45 @@ type RegisterFormValues = {
   username: string;
   password: string;
   confirmPassword: string;
-  phone: string;
+  phone?: string;
 };
 
-/**
- * 注册页：用户名、密码、确认密码、手机号 + 跳转登录。
- * 业务逻辑、校验规则、提交处理与迁移前保持一致；壳层与登录页共用。
- */
+// 2. 组件内声明 navigate
 export default function RegisterPage() {
   const [form] = Form.useForm<RegisterFormValues>();
+  const navigate = useNavigate(); // ✅ 必须写在组件里
 
-  const onFinish = (values: RegisterFormValues) => {
-    // 演示项目：此处可替换为调用后端注册接口
-    console.log('注册提交（演示）:', values);
-    message.success('注册成功（演示，未对接后端）');
-    // 如需注册后自动进入登录页，可在此调用：navigate('/login')
+  const onFinish = async (values: RegisterFormValues) => {
+    try {
+      const params = {
+        userName: values.username,
+        password: values.password,
+        phone: values.phone || '',
+      };
+  
+      const res: any = await request.post('/sysUser/register', params);
+  
+      // 成功
+      if (res.code === 0) {
+        message.success('注册成功，即将跳转登录页');
+        // 2秒后跳登录
+        setTimeout(() => {
+          navigate('/login');
+        }, 2000);
+      }
+      // 用户名已存在
+      else if (res.code === 1001) {
+        message.error(res.message || '用户名已存在');
+      }
+      // 其他错误
+      else {
+        message.error(res.message || '注册失败');
+      }
+  
+    } catch (err: any) {
+      message.error(err?.response?.data?.message || '注册失败，请稍后重试');
+      console.error('注册接口异常：', err);
+    }
   };
 
   return (
@@ -52,8 +73,24 @@ export default function RegisterPage() {
             <h1 className={card.pageTitle}>创建账号</h1>
             <p className={card.pageDesc}>填写以下信息完成注册</p>
 
-            <Form form={form} layout="vertical" size="large" onFinish={onFinish} requiredMark="optional">
-              <Form.Item name="username" label="用户名" rules={usernameRules} hasFeedback>
+            <Form
+              form={form}
+              layout="vertical"
+              size="large"
+              onFinish={onFinish}
+              requiredMark="optional"
+            >
+              {/* 用户名 */}
+              <Form.Item
+                name="username"
+                label="用户名"
+                rules={[
+                  { required: true, message: '请输入用户名' },
+                  { min: 3, max: 20, message: '长度3~20个字符' },
+                  { pattern: /^[a-zA-Z0-9_]+$/, message: '仅支持字母、数字、下划线' }
+                ]}
+                hasFeedback
+              >
                 <Input
                   prefix={<UserOutlined style={{ color: '#b4bcc8' }} />}
                   placeholder="请输入用户名"
@@ -62,19 +99,42 @@ export default function RegisterPage() {
                   variant="outlined"
                 />
               </Form.Item>
-              <Form.Item name="password" label="密码" rules={passwordRules} hasFeedback>
+
+              {/* 密码 */}
+              <Form.Item
+                name="password"
+                label="密码"
+                rules={[
+                  { required: true, message: '请输入密码' },
+                  { min: 8, max: 20, message: '长度8~20位' },
+                  { pattern: /^(?=.*[A-Za-z])(?=.*\d)/, message: '必须包含字母+数字' }
+                ]}
+                hasFeedback
+              >
                 <Input.Password
                   prefix={<LockOutlined style={{ color: '#b4bcc8' }} />}
-                  placeholder="至少 6 位密码"
+                  placeholder="8-20位，含字母+数字"
                   autoComplete="new-password"
                   variant="outlined"
                 />
               </Form.Item>
+
+              {/* 确认密码 */}
               <Form.Item
                 name="confirmPassword"
                 label="确认密码"
                 dependencies={['password']}
-                rules={confirmPasswordRules('password')}
+                rules={[
+                  { required: true, message: '请确认密码' },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (!value || getFieldValue('password') === value) {
+                        return Promise.resolve();
+                      }
+                      return Promise.reject(new Error('两次密码输入不一致'));
+                    }
+                  })
+                ]}
                 hasFeedback
               >
                 <Input.Password
@@ -84,20 +144,31 @@ export default function RegisterPage() {
                   variant="outlined"
                 />
               </Form.Item>
-              <Form.Item name="phone" label="手机号" rules={phoneRules} hasFeedback>
+
+              {/* 手机号：非必填，填了才校验 */}
+              <Form.Item
+                name="phone"
+                label="手机号"
+                rules={[
+                  { pattern: /^1[3-9]\d{9}$/, message: '请输入正确11位手机号' }
+                ]}
+                hasFeedback
+              >
                 <Input
                   prefix={<MobileOutlined style={{ color: '#b4bcc8' }} />}
-                  placeholder="请输入 11 位手机号"
+                  placeholder="选填，请输入11位手机号"
                   maxLength={11}
                   allowClear
                   variant="outlined"
                 />
               </Form.Item>
+
               <Form.Item style={{ marginBottom: 12 }}>
-                <Button type="primary" htmlType="submit" className={card.submit}>
+                <Button type="primary" htmlType="submit" className={card.submit} block>
                   注册
                 </Button>
               </Form.Item>
+
               <div className={`${card.links} ${card.linksCenter}`}>
                 <span>
                   <Text className={card.linkMuted}>已有账号？</Text>{' '}

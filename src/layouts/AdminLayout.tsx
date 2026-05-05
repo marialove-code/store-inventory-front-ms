@@ -7,6 +7,7 @@ import {
   Badge,
   theme as antdTheme,
   ConfigProvider,
+  message,
 } from 'antd';
 import type { MenuProps } from 'antd';
 import {
@@ -30,6 +31,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ADMIN_PRIMARY, ADMIN_SIDEBAR_BG } from '../constants/adminTheme';
 import { DEMO_DISPLAY_NAME_KEY } from '../constants/demoAuth';
 import styles from './AdminLayout.module.css';
+import request from '../utils/request';
 
 const { Header, Sider, Content } = Layout;
 
@@ -68,25 +70,34 @@ function getMenuItems(collapsed: boolean): MenuProps['items'] {
   ];
 }
 
-/**
- * 企业级标准中后台壳层：固定顶栏 + 可折叠侧栏 + 内容区（Outlet）
- */
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { token } = antdTheme.useToken();
+  const { token } = antdTheme.useToken(); // 修复1：补上了等号
   const [collapsed, setCollapsed] = useState(false);
 
   const displayName = useMemo(() => {
     if (typeof window === 'undefined') return '管理员';
+    const user = localStorage.getItem('loginUser');
+    if (user) {
+      return JSON.parse(user).userName || '管理员';
+    }
     return sessionStorage.getItem(DEMO_DISPLAY_NAME_KEY) || '管理员';
   }, []);
 
   const selectedMenuKey = pathnameToMenuKey(location.pathname);
 
-  const handleLogout = useCallback(() => {
-    sessionStorage.removeItem(DEMO_DISPLAY_NAME_KEY);
-    void navigate('/login', { replace: true });
+  const handleLogout = useCallback(async () => {
+    try {
+      await request.post('/sysUser/logout');
+      sessionStorage.removeItem(DEMO_DISPLAY_NAME_KEY);
+      localStorage.removeItem('loginUser');
+      message.success('退出登录成功');
+      void navigate('/login', { replace: true });
+    } catch (err) {
+      message.error('退出登录失败，请稍后重试');
+      console.error('退出异常：', err);
+    }
   }, [navigate]);
 
   const siderWidth = collapsed ? 80 : 220;
@@ -150,26 +161,6 @@ export default function AdminLayout() {
                 borderRight: 0,
                 background: 'transparent',
                 flex: 1,
-              }}
-              styles={{
-                item: {
-                  borderRadius: 8,
-                  marginInline: 8,
-                  marginBlock: 2,
-                  width: 'auto',
-                  color: '#354052',
-                },
-                itemSelected: {
-                  background: `${ADMIN_PRIMARY} !important`,
-                  color: '#fff !important',
-                  fontWeight: 500,
-                },
-                itemHover: {
-                  color: ADMIN_PRIMARY,
-                },
-                itemActive: {
-                  background: 'rgba(22, 93, 255, 0.08)',
-                },
               }}
             />
             <Button

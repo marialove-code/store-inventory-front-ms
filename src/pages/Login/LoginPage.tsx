@@ -1,39 +1,54 @@
 import { Button, Form, Input, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
-import { DEMO_DISPLAY_NAME_KEY } from '../../constants/demoAuth';
-import { usernameRules, passwordRules } from '../../utils/formRules';
 import brand from '../auth/authBrandShell.module.css';
 import card from '../auth/authFormCard.module.css';
 import ForkliftHeroIllustration from '../auth/ForkliftHeroIllustration';
 import { AUTH_BRAND_SUBTITLE } from '../auth/authBrandSubtitle';
+import request from '../../utils/request';
 
 const { Text, Link: TypographyLink } = Typography;
 
-type LoginFormValues = {
-  username: string;
-  password: string;
-};
-
-/**
- * 登录页：用户名 + 密码 + 忘记密码 / 注册入口。
- * 业务逻辑、校验规则、提交处理保持不变。
- */
 export default function LoginPage() {
-  const [form] = Form.useForm<LoginFormValues>();
+  const [form] = Form.useForm();
   const navigate = useNavigate();
 
-  const onFinish = (values: LoginFormValues) => {
-    // 演示项目：此处可替换为调用后端登录接口
-    console.log('登录提交（演示）:', values);
-    sessionStorage.setItem(DEMO_DISPLAY_NAME_KEY, values.username);
-    message.success('登录成功（演示，未对接后端）');
-    void navigate('/dashboard', { replace: true });
+  // 登录提交
+  const handleLogin = async (values: any) => {
+    try {
+      const res: any = await request.post('/sysUser/login', {
+        userName: values.userName,
+        password: values.password
+      });
+
+      if (res.code === 0) {
+        localStorage.setItem("loginUser", JSON.stringify(res.data));
+        message.success('登录成功，正在进入系统');
+        // 2秒后跳转到 dashboard
+        setTimeout(() => {
+          navigate('/dashboard', { replace: true });
+        }, 2000);
+      } else {
+        message.error(res.message || '登录失败');
+      }
+
+    } catch (err: any) {
+      message.error(err?.response?.data?.message || '登录失败，请稍后重试');
+      console.error(err);
+    }
+  };
+
+  // ✅ 回车触发登录
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      form.submit(); // 回车直接提交表单
+    }
   };
 
   return (
     <div className={brand.root}>
-      <section className={brand.left} aria-label="品牌与场景展示">
+      <section className={brand.left}>
         <div className={brand.leftInner}>
           <div className={brand.heroScene}>
             <ForkliftHeroIllustration />
@@ -42,43 +57,49 @@ export default function LoginPage() {
         </div>
       </section>
 
-      <section className={brand.right} aria-label="登录表单">
+      <section className={brand.right}>
         <div className={card.card}>
           <div className={card.cardBody}>
             <h1 className={card.pageTitle}>系统登录</h1>
-            <p className={card.pageDesc}>请输入您的账号信息</p>
 
-            <Form form={form} layout="vertical" size="large" onFinish={onFinish} requiredMark="optional">
-              <Form.Item name="username" label="用户名" rules={usernameRules} hasFeedback>
+            {/* 👇 在这里加了 onKeyDown */}
+            <Form
+              form={form}
+              layout="vertical"
+              size="large"
+              onFinish={handleLogin}
+              onKeyDown={handleKeyDown}
+            >
+              <Form.Item
+                name="userName"
+                label="用户名"
+                rules={[{ required: true, message: '请输入用户名' }]}
+              >
                 <Input
                   prefix={<UserOutlined style={{ color: '#b4bcc8' }} />}
                   placeholder="请输入用户名"
-                  autoComplete="username"
-                  allowClear
-                  variant="outlined"
                 />
               </Form.Item>
-              <Form.Item name="password" label="密码" rules={passwordRules} hasFeedback>
+
+              <Form.Item
+                name="password"
+                label="密码"
+                rules={[{ required: true, message: '请输入密码' }]}
+              >
                 <Input.Password
                   prefix={<LockOutlined style={{ color: '#b4bcc8' }} />}
                   placeholder="请输入密码"
-                  autoComplete="current-password"
-                  variant="outlined"
                 />
               </Form.Item>
+
               <Form.Item style={{ marginBottom: 14 }}>
-                <Button type="primary" htmlType="submit" className={card.submit}>
+                <Button type="primary" htmlType="submit" className={card.submit} block>
                   登录
                 </Button>
               </Form.Item>
+
               <div className={card.links}>
-                <TypographyLink
-                  className={card.linkAccent}
-                  onClick={(e) => {
-                    e.preventDefault();
-                  }}
-                  href="#"
-                >
+                <TypographyLink className={card.linkAccent} href="#">
                   忘记密码？
                 </TypographyLink>
                 <span>
