@@ -4,18 +4,18 @@ import RegisterPage from './pages/Register/RegisterPage';
 import AdminLayout from './layouts/AdminLayout';
 import DashboardPage from './pages/Dashboard/DashboardPage';
 import ModulePlaceholderPage from './pages/Dashboard/ModulePlaceholderPage';
-import ProtectedRoute from './components/ProtectedRoute'; // 👈 我加的
+import ProtectedRoute from './components/ProtectedRoute';
 
-/**
- * 根路由：登录 / 注册 / 后台（数据看板及模块占位）
- */
+// 导入用户管理页面
+import UserManagementPage from './pages/UserManagement/UserManagementPage';
+
 function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
-      {/* 👇 只改了这里：套上路由守卫 */}
+      {/* 后台主路由：所有 /dashboard 下的页面都嵌套在这里 */}
       <Route
         path="/dashboard"
         element={
@@ -32,7 +32,8 @@ function App() {
         <Route path="orders" element={<ModulePlaceholderPage title="订单管理" />} />
         <Route path="customers" element={<ModulePlaceholderPage title="客户管理" />} />
         <Route path="suppliers" element={<ModulePlaceholderPage title="供应商管理" />} />
-        <Route path="users" element={<ModulePlaceholderPage title="用户管理" />} />
+        {/* 👇 把原来的占位路由替换成你的真实页面 */}
+        <Route path="users" element={<UserManagementPage />} />
         <Route path="settings" element={<ModulePlaceholderPage title="系统设置" />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>

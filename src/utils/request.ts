@@ -8,12 +8,8 @@ const request = axios.create({
   },
 });
 
-// 请求拦截器
-request.interceptors.request.use((config) => {
-  return config;
-});
+request.interceptors.request.use(config => config);
 
-// 响应拦截器
 request.interceptors.response.use(
   (res) => res.data,
   (err) => Promise.reject(err)

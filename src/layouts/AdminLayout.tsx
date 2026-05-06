@@ -8,6 +8,12 @@ import {
   theme as antdTheme,
   ConfigProvider,
   message,
+  Dropdown,
+  Modal,
+  Form,
+  Input,
+  Select,
+  Upload,
 } from 'antd';
 import type { MenuProps } from 'antd';
 import {
@@ -26,6 +32,8 @@ import {
   BellOutlined,
   LogoutOutlined,
   ForkOutlined,
+  EditOutlined,
+  UploadOutlined,
 } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ADMIN_PRIMARY, ADMIN_SIDEBAR_BG } from '../constants/adminTheme';
@@ -73,14 +81,18 @@ function getMenuItems(collapsed: boolean): MenuProps['items'] {
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { token } = antdTheme.useToken(); // 修复1：补上了等号
+  const { token } = antdTheme.useToken();
   const [collapsed, setCollapsed] = useState(false);
+  const [profileModalVisible, setProfileModalVisible] = useState(false);
+  const [profileForm] = Form.useForm();
 
+  // 1. 改成获取 nickName
   const displayName = useMemo(() => {
     if (typeof window === 'undefined') return '管理员';
     const user = localStorage.getItem('loginUser');
     if (user) {
-      return JSON.parse(user).userName || '管理员';
+      const userInfo = JSON.parse(user);
+      return userInfo.nickName || userInfo.userName || '管理员';
     }
     return sessionStorage.getItem(DEMO_DISPLAY_NAME_KEY) || '管理员';
   }, []);
@@ -100,11 +112,54 @@ export default function AdminLayout() {
     }
   }, [navigate]);
 
+  // 头像下拉菜单
+  const userMenuItems: MenuProps['items'] = [
+    {
+      key: 'profile',
+      icon: <EditOutlined />,
+      label: '个人信息',
+      onClick: () => {
+        // 打开个人信息弹窗，并加载当前用户数据
+        const user = JSON.parse(localStorage.getItem('loginUser') || '{}');
+        profileForm.setFieldsValue({
+          nickName: user.nickName,
+          sex: user.sex,
+          age: user.age,
+          phone: user.phone,
+          email: user.email,
+        });
+        setProfileModalVisible(true);
+      },
+    },
+    {
+      key: 'logout',
+      icon: <LogoutOutlined />,
+      label: '退出登录',
+      onClick: handleLogout,
+    },
+  ];
+
   const siderWidth = collapsed ? 80 : 220;
 
   const onMenuClick: MenuProps['onClick'] = (e) => {
     const path = MENU_PATH_MAP[e.key];
     if (path) void navigate(path);
+  };
+
+  // 保存个人信息
+  const handleProfileSave = async () => {
+    try {
+      const values = await profileForm.validateFields();
+      const user = JSON.parse(localStorage.getItem('loginUser') || '{}');
+      await request.put(`/sysUser/user/${user.id}`, values);
+      message.success('个人信息更新成功');
+      setProfileModalVisible(false);
+      // 更新本地缓存
+      const updatedUser = { ...user, ...values };
+      localStorage.setItem('loginUser', JSON.stringify(updatedUser));
+    } catch (err) {
+      message.error('保存失败，请检查输入');
+    }
   };
 
   return (
@@ -126,13 +181,19 @@ export default function AdminLayout() {
           </div>
           <div className={styles.headerRight}>
             <span className={styles.userName}>{displayName}</span>
-            <Avatar style={{ backgroundColor: token.colorPrimary }} icon={<UserOutlined />} size="default" />
+
+            {/* 2. 头像改为 Dropdown，去掉独立的退出登录按钮 */}
+            <Dropdown menu={{ items: userMenuItems }} trigger={['hover']} placement="bottomRight">
+              <Avatar
+                style={{ backgroundColor: token.colorPrimary, cursor: 'pointer' }}
+                icon={<UserOutlined />}
+                size="default"
+              />
+            </Dropdown>
+
             <Badge count={3} size="small">
               <Button type="text" icon={<BellOutlined style={{ fontSize: 18, color: '#4e5969' }} />} aria-label="消息通知" />
             </Badge>
-            <Button type="primary" ghost icon={<LogoutOutlined />} onClick={handleLogout}>
-              退出登录
-            </Button>
           </div>
         </Header>
 
@@ -186,6 +247,89 @@ export default function AdminLayout() {
           </Content>
         </Layout>
       </Layout>
+
+      {/* 3. 个人信息弹窗 */}
+      <Modal
+        title="个人信息"
+        open={profileModalVisible}
+        onOk={handleProfileSave}
+        onCancel={() => setProfileModalVisible(false)}
+        width={500}
+        destroyOnClose
+      >
+        <Form form={profileForm} layout="vertical">
+          {/* 头像上传 */}
+          <Form.Item label="头像">
+            <Upload
+              name="avatar"
+              listType="picture-card"
+              className="avatar-uploader"
+              showUploadList={false}
+              action="/sysUser/uploadAvatar"
+              headers={{ Authorization: localStorage.getItem('token') || '' }}
+              onChange={(info) => {
+                if (info.file.status === 'done') {
+                  message.success('头像上传成功');
+                  profileForm.setFieldValue('avatar', info.file.response.url);
+                }
+              }}
+            >
+              <div>
+                <UploadOutlined />
+                <div style={{ marginTop: 8 }}>上传头像</div>
+              </div>
+            </Upload>
+          </Form.Item>
+
+          {/* 用户名（不可修改） */}
+          <Form.Item label="用户名">
+            <Input value={JSON.parse(localStorage.getItem('loginUser') || '{}').userName} disabled />
+          </Form.Item>
+
+          <Form.Item name="nickName" label="昵称">
+            <Input placeholder="请输入昵称" />
+          </Form.Item>
+
+          <Form.Item name="sex" label="性别">
+            <Select options={[{ label: '未知', value: 0 }, { label: '男', value: 1 }, { label: '女', value: 2 }]} />
+          </Form.Item>
+
+          <Form.Item name="age" label="年龄">
+            <Input type="number" placeholder="请输入年龄" />
+          </Form.Item>
+
+          <Form.Item name="phone" label="手机号">
+            <Input placeholder="请输入手机号" />
+          </Form.Item>
+
+          <Form.Item name="email" label="邮箱">
+            <Input placeholder="请输入邮箱" />
+          </Form.Item>
+
+          {/* 密码修改（可选） */}
+          <Form.Item label="新密码" name="password">
+            <Input.Password placeholder="留空则不修改密码" />
+          </Form.Item>
+
+          <Form.Item
+            label="确认密码"
+            name="confirmPassword"
+            dependencies={['password']}
+            rules={[
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue('password') === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error('两次输入的密码不一致'));
+                },
+              }),
+            ]}
+          >
+            <Input.Password placeholder="请再次输入新密码" />
+          </Form.Item>
+        </Form>
+      </Modal>
     </ConfigProvider>
   );
 }
