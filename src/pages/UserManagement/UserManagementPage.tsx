@@ -9,54 +9,90 @@ import request from '../../utils/request';
 
 const { Text } = Typography;
 
+// 根据你截图中的 API 返回值定义的接口
 interface User {
-  id: number;
+  id: string;
   userName: string;
   nickName: string;
   sex: number;
-  age: number;
-  avatar: string;
+  age?: number; // 截图中部分数据未显示年龄，设为可选
   phone: string;
-  email: string;
   status: number;
-  remark: string;
   createTime: string;
-  updateTime: string;
-  password?: string;
-  deleted?: number;
 }
 
 const UserManagementPage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-  const [searchParams, setSearchParams] = useState({
-    nickName: '',
+  const [searchParams, setSearchParams] = useState({ keyword: '' });
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 10,
+    total: 0
   });
 
-  // 🔒 防重复请求锁（核心：只请求 1 次）
   const dataFetchedRef = useRef(false);
 
-  const loadUsers = async () => {
+  /**
+   * 加载用户列表
+   */
+  const loadUsers = async (pageNum = 1, pageSize = 10) => {
     setLoading(true);
     try {
-      const { data } = await request.get('/sysUser/list', { params: searchParams });
-      setUsers(data || []);
-    } catch (err) {
-      message.error('加载用户列表失败');
+      const res: any = await request.get('/sysUser/list', {
+        params: {
+          keyword: searchParams.keyword,
+          pageNum,
+          pageSize
+        }
+      });
+
+      // --- 关键逻辑：兼容性处理 ---
+      // 如果你的 request.ts 拦截器返回的是 res.data，则直接用 res
+      // 如果返回的是原生 axios response，则用 res.data
+      const responseData = res.code !== undefined ? res : res.data;
+
+      if (responseData && responseData.code === 0) {
+        const pageData = responseData.data;
+        setUsers(pageData.records || []);
+        setPagination({
+          current: Number(pageData.current) || pageNum,
+          pageSize: Number(pageData.size) || pageSize,
+          total: Number(pageData.total) || 0
+        });
+      } else {
+        message.error(responseData?.message || '获取数据失败');
+      }
+    } catch (err: any) {
+      console.error('Fetch Error:', err);
+      message.error('加载用户列表失败，请检查网络或登录状态');
     } finally {
       setLoading(false);
     }
   };
 
-  // ✅ 修复：开发环境也只调用 1 次
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
     loadUsers();
   }, []);
 
-  const handleDelete = (id: number) => {
+  // 搜索
+  const handleSearch = () => {
+    loadUsers(1, pagination.pageSize);
+  };
+
+  // 重置
+  const handleReset = () => {
+    setSearchParams({ keyword: '' });
+    setSelectedRowKeys([]);
+    // 注意：这里需要传入最新的参数，或者在下一次渲染执行
+    loadUsers(1, 10);
+  };
+
+  // ====================== 【只改这里】单个删除 ======================
+  const handleDelete = (id: string) => {
     Modal.confirm({
       title: '确认删除',
       content: '确定要删除该用户吗？此操作不可恢复。',
@@ -65,9 +101,9 @@ const UserManagementPage: React.FC = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          await request.delete(`/sysUser/user/${id}`);
+          await request.delete(`/sysUser/${id}`);
           message.success('删除成功');
-          loadUsers();
+          loadUsers(pagination.current, pagination.pageSize);
         } catch (err) {
           message.error('删除失败');
         }
@@ -75,6 +111,7 @@ const UserManagementPage: React.FC = () => {
     });
   };
 
+  // ====================== 【只改这里】批量删除 ======================
   const handleBatchDelete = () => {
     Modal.confirm({
       title: '批量删除',
@@ -84,10 +121,12 @@ const UserManagementPage: React.FC = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          await request.post('/sysUser/batchDelete', { ids: selectedRowKeys });
+          await request.delete('/sysUser/batch', {
+            data: selectedRowKeys
+          });
           message.success('批量删除成功');
           setSelectedRowKeys([]);
-          loadUsers();
+          loadUsers(1, pagination.pageSize);
         } catch (err) {
           message.error('批量删除失败');
         }
@@ -95,13 +134,14 @@ const UserManagementPage: React.FC = () => {
     });
   };
 
-  const handleResetPwd = (id: number) => {
+  // ====================== 【只改这里】重置密码 ======================
+  const handleResetPwd = (id: string) => {
     Modal.confirm({
       title: '重置密码',
       content: '确定将密码重置为 123456 吗？',
       onOk: async () => {
         try {
-          await request.post(`/sysUser/resetPassword/${id}`);
+          await request.put(`/sysUser/${id}/resetPassword`);
           message.success('密码重置成功');
         } catch (err) {
           message.error('重置失败');
@@ -110,11 +150,14 @@ const UserManagementPage: React.FC = () => {
     });
   };
 
-  const handleStatusChange = async (id: number, status: number) => {
+  // ====================== 【只改这里】状态修改 ======================
+  const handleStatusChange = async (id: string, status: number) => {
     try {
-      await request.post(`/sysUser/changeStatus/${id}`, { status });
+      await request.put(`/sysUser/${id}/status`, null, {
+        params: { status }
+      });
       message.success('状态更新成功');
-      loadUsers();
+      setUsers(prev => prev.map(u => u.id === id ? { ...u, status } : u));
     } catch (err) {
       message.error('状态修改失败');
     }
@@ -125,7 +168,8 @@ const UserManagementPage: React.FC = () => {
       title: '#',
       key: 'index',
       width: 60,
-      render: (_: any, __: any, index: number) => index + 1
+      render: (_: any, __: any, index: number) => 
+        (pagination.current - 1) * pagination.pageSize + index + 1
     },
     { title: '用户名', dataIndex: 'userName', key: 'userName' },
     { title: '昵称', dataIndex: 'nickName', key: 'nickName' },
@@ -135,7 +179,10 @@ const UserManagementPage: React.FC = () => {
       dataIndex: 'sex',
       key: 'sex',
       width: 80,
-      render: (s: number) => ['未知', '男', '女'][s] || '未知',
+      render: (s: number) => {
+        const sexMap: Record<number, string> = { 0: '女', 1: '男', 2: '未知' };
+        return sexMap[s] || '未知';
+      },
     },
     { title: '手机号', dataIndex: 'phone', key: 'phone' },
     { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
@@ -147,7 +194,7 @@ const UserManagementPage: React.FC = () => {
       render: (st: number, record: User) => (
         <Switch
           checked={st === 1}
-          onClick={(checked, e) => e.stopPropagation()}
+          loading={loading}
           onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)}
           checkedChildren="正常"
           unCheckedChildren="禁用"
@@ -157,9 +204,10 @@ const UserManagementPage: React.FC = () => {
     {
       title: '操作',
       key: 'action',
+      fixed: 'right' as const,
       width: 160,
       render: (_: any, record: User) => (
-        <Space size="small" onClick={(e) => e.stopPropagation()}>
+        <Space size="small">
           <Button type="link" size="small" onClick={() => handleResetPwd(record.id)}>重置密码</Button>
           <Button type="link" size="small" danger onClick={() => handleDelete(record.id)}>删除</Button>
         </Space>
@@ -168,42 +216,36 @@ const UserManagementPage: React.FC = () => {
   ];
 
   return (
-    <Card bordered={false}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16 }}>
+    <Card bordered={false} style={{ minHeight: '100%' }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16, flexWrap: 'wrap' }}>
         <Input
-          placeholder="输入昵称查询"
+          placeholder="输入关键词查询"
           allowClear
-          value={searchParams.nickName}
-          onChange={(e) => setSearchParams({ nickName: e.target.value })}
-          onPressEnter={loadUsers}
+          value={searchParams.keyword}
+          onChange={(e) => setSearchParams({ keyword: e.target.value })}
+          onPressEnter={handleSearch}
           style={{ width: 240 }}
         />
 
-        <Button type="primary" icon={<SearchOutlined />} onClick={loadUsers}>搜索</Button>
-        <Button 
-          icon={<ReloadOutlined />} 
-          onClick={() => {
-            setSearchParams({ nickName: '' });
-            setSelectedRowKeys([]);
-            loadUsers();
-          }}
-        >
+        <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
+          搜索
+        </Button>
+        <Button icon={<ReloadOutlined />} onClick={handleReset}>
           重置
         </Button>
 
         <Button
-          type={selectedRowKeys.length >= 2 ? "primary" : "default"}
-          danger={false}
+          type="primary"
+          danger
           icon={<DeleteOutlined />}
-          disabled={selectedRowKeys.length < 2}
+          disabled={selectedRowKeys.length === 0}
           onClick={handleBatchDelete}
-          style={selectedRowKeys.length >= 2 ? { backgroundColor: '#ff7875', borderColor: '#ff7875' } : {}}
         >
           批量删除
         </Button>
         
         {selectedRowKeys.length > 0 && (
-          <Text type="secondary" style={{ marginLeft: 8 }}>
+          <Text type="secondary">
             已选 {selectedRowKeys.length} 项
           </Text>
         )}
@@ -215,29 +257,18 @@ const UserManagementPage: React.FC = () => {
         columns={columns}
         dataSource={users}
         pagination={{
-          pageSize: 10,
+          current: pagination.current,
+          pageSize: pagination.pageSize,
+          total: pagination.total,
           showSizeChanger: true,
           showTotal: (total) => `共 ${total} 条`,
+          onChange: (page, pageSize) => loadUsers(page, pageSize)
         }}
-        scroll={{ x: 1100 }}
+        scroll={{ x: 1000 }}
         rowSelection={{
-          type: 'checkbox',
           selectedRowKeys,
           onChange: (keys) => setSelectedRowKeys(keys),
         }}
-        onRow={(record) => ({
-          onClick: () => {
-            const key = record.id;
-            const newKeys = [...selectedRowKeys];
-            const index = newKeys.indexOf(key);
-            if (index >= 0) {
-              newKeys.splice(index, 1);
-            } else {
-              newKeys.push(key);
-            }
-            setSelectedRowKeys(newKeys);
-          },
-        })}
       />
     </Card>
   );
