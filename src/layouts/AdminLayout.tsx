@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useEffect } from 'react';
 import {
   Layout,
   Menu,
@@ -38,7 +38,6 @@ import {
 } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ADMIN_PRIMARY, ADMIN_SIDEBAR_BG } from '../constants/adminTheme';
-import { DEMO_DISPLAY_NAME_KEY } from '../constants/demoAuth';
 import styles from './AdminLayout.module.css';
 import request from '../utils/request';
 
@@ -59,7 +58,6 @@ const MENU_PATH_MAP: Record<string, string> = {
 
 function pathnameToMenuKey(pathname: string): string {
   if (pathname === '/dashboard' || pathname === '/dashboard/') return 'dashboard';
-  // split('/') 得到数组，取第一个非空部分
   const rest = pathname.replace(/^\/dashboard\/?/, '').split('/')[0];
   if (!rest) return 'dashboard';
   return rest in MENU_PATH_MAP ? rest : 'dashboard';
@@ -89,26 +87,35 @@ export default function AdminLayout() {
   const [profileForm] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
-  // 与注册页保持一致的校验规则
+  // ====================== 登录用户状态 ======================
+  const [loginUser, setLoginUser] = useState<any>(null);
+  const [userLoading, setUserLoading] = useState(true);
+
+  // ====================== 获取当前用户 ======================
+  const loadCurrentUser = async () => {
+    try {
+      setUserLoading(true);
+      const res = await request.get('/sysUser/current');
+      setLoginUser(res.data);
+    } catch (err) {
+      message.error('登录已过期，请重新登录');
+      navigate('/login', { replace: true });
+    } finally {
+      setUserLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadCurrentUser();
+  }, []);
+
   const passwordRules = [
     { min: 8, max: 20, message: '长度8~20位' },
-    { pattern: /^(?=.*[A-Za-z])(?=.*\d)/, message: '必须包含字母+数字' },
+    { pattern: /^(?=.*[A-Za-z](?=.*\d))/, message: '必须包含字母+数字' },
   ];
   const phoneRules = [
     { pattern: /^1[3-9]\d{9}$/, message: '请输入正确11位手机号' },
   ];
-
-  // 读取登录用户
-  const loginUser = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    const userStr = localStorage.getItem('loginUser');
-    if (!userStr) return null;
-    try {
-      return JSON.parse(userStr);
-    } catch (e) {
-      return null;
-    }
-  }, []);
 
   const displayName = useMemo(() => {
     if (!loginUser) return '管理员';
@@ -117,12 +124,16 @@ export default function AdminLayout() {
 
   const selectedMenuKey = pathnameToMenuKey(location.pathname);
 
-  // 退出登录
+  // ====================== 退出登录（大厂标准） ======================
   const handleLogout = useCallback(async () => {
     try {
       await request.post('/sysUser/logout');
+
+      // 强制清理浏览器 Cookie（解决跨标签页不失效）
+      document.cookie = 'JSESSIONID=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;';
       localStorage.removeItem('loginUser');
-      sessionStorage.removeItem(DEMO_DISPLAY_NAME_KEY);
+      sessionStorage.clear();
+
       message.success('退出成功');
       navigate('/login', { replace: true });
     } catch (err) {
@@ -130,14 +141,14 @@ export default function AdminLayout() {
     }
   }, [navigate]);
 
-  // ====================== 【已匹配后端】查询用户详情接口 ======================
+  // 打开个人资料
   const openProfile = async () => {
     if (!loginUser?.id) return;
     setProfileModalVisible(true);
     setLoading(true);
     try {
       const res = await request.get(`/sysUser/user/${loginUser.id}`);
-      const userInfo = res.data; // 后端返回 Result.data
+      const userInfo = res.data;
       profileForm.setFieldsValue({
         avatar: userInfo.avatar,
         nickName: userInfo.nickName,
@@ -153,11 +164,10 @@ export default function AdminLayout() {
     }
   };
 
-  // ====================== 【已匹配后端】保存用户信息接口 ======================
+  // 保存个人信息
   const handleProfileSave = async () => {
     try {
       const values = await profileForm.validateFields();
-  
       const submitData = {
         nickName: values.nickName,
         sex: values.sex,
@@ -167,24 +177,12 @@ export default function AdminLayout() {
         avatar: values.avatar,
         ...(values.password ? { password: values.password } : {}),
       };
-  
-      // 1. 提交保存
+
       await request.put(`/sysUser/user/${loginUser.id}`, submitData);
-  
-      // ################################################################
-      // ✅ ✅ ✅ 关键：从后端重新拉取最新用户信息 覆盖本地缓存
-      // ################################################################
-      const res = await request.get(`/sysUser/user/${loginUser.id}`);
-      const newUser = res.data;
-  
-      // 覆盖 localStorage → 这才是右上角显示的东西
-      localStorage.setItem('loginUser', JSON.stringify(newUser));
-  
+      await loadCurrentUser();
+
       message.success('保存成功');
-  
-      // 刷新页面（和你点浏览器刷新一模一样）
-      window.location.reload();
-  
+      setProfileModalVisible(false);
     } catch (err) {
       message.error('保存失败');
     }
@@ -197,10 +195,18 @@ export default function AdminLayout() {
 
   const siderWidth = collapsed ? 80 : 220;
 
-  const onMenuClick: MenuProps['onClick'] = (e) => {
+  const onMenuClick: MenuProps['onClick'] = e => {
     const path = MENU_PATH_MAP[e.key];
     if (path) navigate(path);
   };
+
+  if (userLoading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        加载用户信息中...
+      </div>
+    );
+  }
 
   return (
     <ConfigProvider
@@ -263,7 +269,6 @@ export default function AdminLayout() {
         </Layout>
       </Layout>
 
-      {/* 个人信息弹窗 */}
       <Modal
         title="个人信息"
         open={profileModalVisible}

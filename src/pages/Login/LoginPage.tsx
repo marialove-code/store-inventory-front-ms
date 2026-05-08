@@ -14,35 +14,35 @@ export default function LoginPage() {
   const navigate = useNavigate();
 
   // 登录提交
-  const handleLogin = async (values: any) => {
-    try {
-      const res: any = await request.post('/sysUser/login', {
-        userName: values.userName,
-        password: values.password
-      });
+const handleLogin = async (values: any) => {
+  try {
+    const res: any = await request.post('/sysUser/login', values);
 
-      if (res.code === 0) {
-        localStorage.setItem("loginUser", JSON.stringify(res.data));
-        message.success('登录成功，正在进入系统');
-        // 2秒后跳转到 dashboard
-        setTimeout(() => {
-          navigate('/dashboard', { replace: true });
-        }, 2000);
-      } else {
-        message.error(res.message || '登录失败');
-      }
+    if (res.code === 0) {
+      // ===================== 【只改这里：存真实 Token】 =====================
+      // 1. 存用户信息（你原来的，保留）
+      localStorage.setItem('loginUser', JSON.stringify(res.data.user)); 
 
-    } catch (err: any) {
-      message.error(err?.response?.data?.message || '登录失败，请稍后重试');
-      console.error(err);
+      // 2. 存真实 Token（后端返回的 token）
+      sessionStorage.setItem('token', res.data.token); 
+      // ====================================================================
+
+      await message.success('登录成功，正在进入系统', 1.5);
+      navigate('/dashboard', { replace: true });
+
+    } else {
+      message.error(res.message || '登录失败');
     }
-  };
+  } catch (err: any) {
+    console.error('登录异常:', err);
+    message.error('网络连接失败');
+  }
+};
 
-  // ✅ 回车触发登录
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      form.submit(); // 回车直接提交表单
+      form.submit();
     }
   };
 
@@ -61,8 +61,6 @@ export default function LoginPage() {
         <div className={card.card}>
           <div className={card.cardBody}>
             <h1 className={card.pageTitle}>系统登录</h1>
-
-            {/* 👇 在这里加了 onKeyDown */}
             <Form
               form={form}
               layout="vertical"
