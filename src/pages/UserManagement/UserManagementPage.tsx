@@ -66,7 +66,12 @@ const UserManagementPage: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Fetch Error:', err);
-      message.error('加载用户列表失败，请检查网络或登录状态');
+      // 👇 这里是新增：权限异常时提示
+      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+        message.error('无权限访问');
+      } else {
+        message.error('加载用户列表失败，请检查网络或登录状态');
+      }
     } finally {
       setLoading(false);
     }
@@ -104,8 +109,13 @@ const UserManagementPage: React.FC = () => {
           await request.delete(`/sysUser/${id}`);
           message.success('删除成功');
           loadUsers(pagination.current, pagination.pageSize);
-        } catch (err) {
-          message.error('删除失败');
+        } catch (err: any) {
+          // 👇 这里是新增：权限异常时提示
+          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+            message.error('无权限访问');
+          } else {
+            message.error('删除失败');
+          }
         }
       },
     });
@@ -127,8 +137,13 @@ const UserManagementPage: React.FC = () => {
           message.success('批量删除成功');
           setSelectedRowKeys([]);
           loadUsers(1, pagination.pageSize);
-        } catch (err) {
-          message.error('批量删除失败');
+        } catch (err: any) {
+          // 👇 这里是新增：权限异常时提示
+          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+            message.error('无权限访问');
+          } else {
+            message.error('批量删除失败');
+          }
         }
       },
     });
@@ -143,8 +158,13 @@ const UserManagementPage: React.FC = () => {
         try {
           await request.put(`/sysUser/${id}/resetPassword`);
           message.success('密码重置成功');
-        } catch (err) {
-          message.error('重置失败');
+        } catch (err: any) {
+          // 👇 这里是新增：权限异常时提示
+          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+            message.error('无权限访问');
+          } else {
+            message.error('重置失败');
+          }
         }
       },
     });
@@ -158,8 +178,13 @@ const UserManagementPage: React.FC = () => {
       });
       message.success('状态更新成功');
       setUsers(prev => prev.map(u => u.id === id ? { ...u, status } : u));
-    } catch (err) {
-      message.error('状态修改失败');
+    } catch (err: any) {
+      // 👇 这里是新增：权限异常时提示
+      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+        message.error('无权限访问');
+      } else {
+        message.error('状态修改失败');
+      }
     }
   };
 
