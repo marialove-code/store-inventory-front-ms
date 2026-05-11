@@ -1,4 +1,8 @@
-import axios, { AxiosError, AxiosResponse } from "axios";
+import axios, {
+  AxiosError,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from "axios";
 
 /**
  * ==============================
@@ -11,22 +15,32 @@ const request = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: true, // 如果你后端用 session/cookie 可以保留
+  withCredentials: true,
 });
 
 /**
+ * 是否正在刷新 Token
+ */
+let isRefreshing = false;
+
+/**
+ * 等待队列
+ */
+let requests: Array<(token: string) => void> = [];
+
+/**
  * ==============================
- * 2. 请求拦截器：自动带 token
+ * 2. 请求拦截器（自动带 token）
  * ==============================
  */
 request.interceptors.request.use(
-  (config) => {
-    // 从 sessionStorage 获取 token（刷新页面会丢）
+  (config: InternalAxiosRequestConfig) => {
+    // 从 sessionStorage 拿 token（和登录页一致）
     const token = sessionStorage.getItem("token");
 
-    // 如果存在 token，则统一加到请求头
     if (token) {
-      config.headers.Authorization = token;
+      // 🔥 关键：必须加 Bearer
+      config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;
@@ -38,58 +52,81 @@ request.interceptors.request.use(
 
 /**
  * ==============================
- * 3. 响应拦截器（核心逻辑）
+ * 3. 响应拦截器（完全匹配你的后端）
  * ==============================
  */
 request.interceptors.response.use(
   (response: AxiosResponse) => {
-    // 统一返回后端 data（减少一层 .data）
     return response.data;
   },
 
-  (error: AxiosError) => {
-    console.error("接口请求错误：", error);
+  async (error: AxiosError<any>) => {
+    console.error("接口异常：", error);
+    const originalRequest: any = error.config;
 
-    /**
-     * =====================================
-     * A. HTTP 状态码处理（最重要）
-     * =====================================
-     * 401：未登录 / token失效
-     * 403：无权限
-     */
-    const status = error.response?.status;
+    // 获取后端返回的 业务code
+    const resCode = error.response?.data?.code;
+    const resMsg  = error.response?.data?.msg;
 
-    if (status === 401 || status === 100403) {
-      handleUnauthorized("HTTP_UNAUTHORIZED");
-      return Promise.reject(error);
-    }
-
-    /**
-     * =====================================
-     * B. 后端业务码处理（你自定义）
-     * =====================================
-     */
-    const data: any = error.response?.data;
-    const code = data?.code;
-    const msg = data?.msg;
-
+    // ==============================================
+    // 🔥 你的后端状态码：10401 / 1109 = 未登录 / token过期
+    // ==============================================
     if (
-      code === 10500 ||
-      msg === "未登录，请重新登录" ||
-      msg === "登录已过期"
+      (resCode === 10401 || resCode === 1109) &&
+      !originalRequest._retry
     ) {
-      handleUnauthorized("BUSINESS_UNAUTHORIZED");
-      return Promise.reject(error);
+      originalRequest._retry = true;
+
+      if (isRefreshing) {
+        return new Promise((resolve) => {
+          requests.push((token: string) => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            resolve(request(originalRequest));
+          });
+        });
+      }
+
+      isRefreshing = true;
+
+      try {
+        const refreshToken = sessionStorage.getItem("refreshToken");
+        if (!refreshToken) {
+          logout();
+          return Promise.reject(error);
+        }
+
+        // 调用刷新接口
+        const res: any = await request.post("/auth/refreshToken", null, {
+          params: { refreshToken },
+        });
+
+        // 你的后端返回：res.data.token
+        const newToken = res.data.token;
+
+        // 保存
+        sessionStorage.setItem("token", newToken);
+
+        // 重试队列
+        requests.forEach((cb) => cb(newToken));
+        requests = [];
+
+        // 重试请求
+        originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        return request(originalRequest);
+
+      } catch (e) {
+        logout();
+        return Promise.reject(e);
+      } finally {
+        isRefreshing = false;
+      }
     }
 
-    /**
-     * =====================================
-     * C. 网络错误（没有 response）
-     * =====================================
-     */
-    if (!error.response) {
-      console.warn("网络异常或后端未响应");
-      handleUnauthorized("NETWORK_ERROR");
+    // ==============================================
+    // 403 / 1201 = 无权限
+    // ==============================================
+    if (resCode === 1201 || error.response?.status === 10403) {
+      console.warn("无权限访问");
     }
 
     return Promise.reject(error);
@@ -98,28 +135,12 @@ request.interceptors.response.use(
 
 /**
  * ==============================
- * 4. 统一退出登录处理
+ * 4. 退出登录
  * ==============================
  */
-
-/**
- * TS 类型：防止 any 报错
- */
-type LogoutReason =
-  | "HTTP_UNAUTHORIZED"
-  | "BUSINESS_UNAUTHORIZED"
-  | "NETWORK_ERROR";
-
-/**
- * 统一处理未登录 / token失效
- */
-function handleUnauthorized(reason: LogoutReason): void {
-  console.warn("退出登录原因：", reason);
-
-  // 清除 token
+function logout(): void {
   sessionStorage.removeItem("token");
-
-  // 防止重复跳转（避免死循环）
+  sessionStorage.removeItem("refreshToken");
   if (window.location.pathname !== "/login") {
     window.location.replace("/login");
   }

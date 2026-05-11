@@ -9,13 +9,12 @@ import request from '../../utils/request';
 
 const { Text } = Typography;
 
-// 根据你截图中的 API 返回值定义的接口
 interface User {
   id: string;
   userName: string;
   nickName: string;
   sex: number;
-  age?: number; // 截图中部分数据未显示年龄，设为可选
+  age?: number;
   phone: string;
   status: number;
   createTime: string;
@@ -48,13 +47,9 @@ const UserManagementPage: React.FC = () => {
         }
       });
 
-      // --- 关键逻辑：兼容性处理 ---
-      // 如果你的 request.ts 拦截器返回的是 res.data，则直接用 res
-      // 如果返回的是原生 axios response，则用 res.data
-      const responseData = res.code !== undefined ? res : res.data;
-
-      if (responseData && responseData.code === 0) {
-        const pageData = responseData.data;
+      // ====================== ✅ 【唯一修改：后端成功码是 200】 ======================
+      if (res?.code === 200) {
+        const pageData = res.data;
         setUsers(pageData.records || []);
         setPagination({
           current: Number(pageData.current) || pageNum,
@@ -62,11 +57,12 @@ const UserManagementPage: React.FC = () => {
           total: Number(pageData.total) || 0
         });
       } else {
-        message.error(responseData?.message || '获取数据失败');
+        message.error(res?.message || '获取数据失败');
       }
+      // ============================================================================
+
     } catch (err: any) {
       console.error('Fetch Error:', err);
-      // 👇 这里是新增：权限异常时提示
       if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
         message.error('无权限访问');
       } else {
@@ -83,20 +79,16 @@ const UserManagementPage: React.FC = () => {
     loadUsers();
   }, []);
 
-  // 搜索
   const handleSearch = () => {
     loadUsers(1, pagination.pageSize);
   };
 
-  // 重置
   const handleReset = () => {
     setSearchParams({ keyword: '' });
     setSelectedRowKeys([]);
-    // 注意：这里需要传入最新的参数，或者在下一次渲染执行
     loadUsers(1, 10);
   };
 
-  // ====================== 【只改这里】单个删除 ======================
   const handleDelete = (id: string) => {
     Modal.confirm({
       title: '确认删除',
@@ -110,7 +102,6 @@ const UserManagementPage: React.FC = () => {
           message.success('删除成功');
           loadUsers(pagination.current, pagination.pageSize);
         } catch (err: any) {
-          // 👇 这里是新增：权限异常时提示
           if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
             message.error('无权限访问');
           } else {
@@ -121,7 +112,6 @@ const UserManagementPage: React.FC = () => {
     });
   };
 
-  // ====================== 【只改这里】批量删除 ======================
   const handleBatchDelete = () => {
     Modal.confirm({
       title: '批量删除',
@@ -138,7 +128,6 @@ const UserManagementPage: React.FC = () => {
           setSelectedRowKeys([]);
           loadUsers(1, pagination.pageSize);
         } catch (err: any) {
-          // 👇 这里是新增：权限异常时提示
           if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
             message.error('无权限访问');
           } else {
@@ -149,7 +138,6 @@ const UserManagementPage: React.FC = () => {
     });
   };
 
-  // ====================== 【只改这里】重置密码 ======================
   const handleResetPwd = (id: string) => {
     Modal.confirm({
       title: '重置密码',
@@ -159,7 +147,6 @@ const UserManagementPage: React.FC = () => {
           await request.put(`/sysUser/${id}/resetPassword`);
           message.success('密码重置成功');
         } catch (err: any) {
-          // 👇 这里是新增：权限异常时提示
           if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
             message.error('无权限访问');
           } else {
@@ -170,7 +157,6 @@ const UserManagementPage: React.FC = () => {
     });
   };
 
-  // ====================== 【只改这里】状态修改 ======================
   const handleStatusChange = async (id: string, status: number) => {
     try {
       await request.put(`/sysUser/${id}/status`, null, {
@@ -179,7 +165,6 @@ const UserManagementPage: React.FC = () => {
       message.success('状态更新成功');
       setUsers(prev => prev.map(u => u.id === id ? { ...u, status } : u));
     } catch (err: any) {
-      // 👇 这里是新增：权限异常时提示
       if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
         message.error('无权限访问');
       } else {

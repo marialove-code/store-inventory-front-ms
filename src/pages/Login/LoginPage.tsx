@@ -14,30 +14,34 @@ export default function LoginPage() {
   const navigate = useNavigate();
 
   // 登录提交
-const handleLogin = async (values: any) => {
-  try {
-    const res: any = await request.post('/sysUser/login', values);
+  const handleLogin = async (values: any) => {
+    try {
+      const res: any = await request.post('/auth/login', values);
 
-    if (res.code === 0) {
-      // ===================== 【只改这里：存真实 Token】 =====================
-      // 1. 存用户信息（你原来的，保留）
-      localStorage.setItem('loginUser', JSON.stringify(res.data.user)); 
+      // 后端统一成功码 200
+      if (res.code === 200) {
+        const user = res.data.user;
+        const token = res.data.token;
+        const refreshToken = res.data.refreshToken;
 
-      // 2. 存真实 Token（后端返回的 token）
-      sessionStorage.setItem('token', res.data.token); 
-      // ====================================================================
+        localStorage.setItem('loginUser', JSON.stringify(user));
+        sessionStorage.setItem('token', token);
+        sessionStorage.setItem('refreshToken', refreshToken);
 
-      await message.success('登录成功，正在进入系统', 1.5);
-      navigate('/dashboard', { replace: true });
+        message.success('登录成功，正在进入系统', 1.5);
+        navigate('/dashboard', { replace: true });
 
-    } else {
-      message.error(res.message || '登录失败');
+      } else {
+        // 这里直接显示后端返回的 message，比如“用户名或密码错误”
+        message.error(res.message || '登录失败');
+      }
+    } catch (err: any) {
+      console.error('登录异常:', err);
+      // 接口请求失败时，优先拿后端返回的错误信息
+      const backendMsg = err?.response?.data?.message || err?.response?.data?.msg;
+      message.error(backendMsg || '网络连接失败');
     }
-  } catch (err: any) {
-    console.error('登录异常:', err);
-    message.error('网络连接失败');
-  }
-};
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {

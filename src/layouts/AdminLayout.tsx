@@ -95,7 +95,7 @@ export default function AdminLayout() {
   const loadCurrentUser = async () => {
     try {
       setUserLoading(true);
-      const res = await request.get('/sysUser/current');
+      const res = await request.get('/auth/current');
       setLoginUser(res.data);
     } catch (err) {
       message.error('登录已过期，请重新登录');
@@ -127,7 +127,7 @@ export default function AdminLayout() {
   // ====================== 退出登录（大厂标准） ======================
   const handleLogout = useCallback(async () => {
     try {
-      await request.post('/sysUser/logout');
+      await request.post('/auth/logout');
 
       // 强制清理浏览器 Cookie（解决跨标签页不失效）
       document.cookie = 'JSESSIONID=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;';
