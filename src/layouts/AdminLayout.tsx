@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
+
 import {
   Layout,
   Menu,
@@ -13,10 +15,11 @@ import {
   Form,
   Input,
   Select,
-  Space,
   Upload,
 } from 'antd';
+
 import type { MenuProps } from 'antd';
+
 import {
   DashboardOutlined,
   DatabaseOutlined,
@@ -35,120 +38,260 @@ import {
   ForkOutlined,
   EditOutlined,
   UploadOutlined,
+  HomeOutlined,
+  MonitorOutlined,
+  InboxOutlined,
 } from '@ant-design/icons';
+
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+
 import { ADMIN_PRIMARY, ADMIN_SIDEBAR_BG } from '../constants/adminTheme';
 import styles from './AdminLayout.module.css';
 import request from '../utils/request';
 
 const { Header, Sider, Content } = Layout;
 
-const MENU_PATH_MAP: Record<string, string> = {
-  dashboard: '/dashboard',
-  inventory: '/dashboard/inventory',
-  parts: '/dashboard/parts',
-  inbound: '/dashboard/inbound',
-  outbound: '/dashboard/outbound',
-  orders: '/dashboard/orders',
-  customers: '/dashboard/customers',
-  suppliers: '/dashboard/suppliers',
-  users: '/dashboard/users',
-  settings: '/dashboard/settings',
+/**
+ * ============================================
+ * 图标映射（后端 icon 字段 → Antd Icon）
+ * ============================================
+ */
+const iconMap: Record<string, ReactNode> = {
+  home: <HomeOutlined />,
+  system: <SettingOutlined />,
+  goods: <AppstoreOutlined />,
+  stock: <InboxOutlined />,
+  order: <ShoppingOutlined />,
+  monitor: <MonitorOutlined />,
+  user: <UserOutlined />,
+  dashboard: <DashboardOutlined />,
+  inventory: <DatabaseOutlined />,
+  parts: <AppstoreOutlined />,
+  inbound: <ImportOutlined />,
+  outbound: <ExportOutlined />,
+  customers: <TeamOutlined />,
+  suppliers: <ShopOutlined />,
+  settings: <SettingOutlined />,
 };
 
-function pathnameToMenuKey(pathname: string): string {
-  if (pathname === '/dashboard' || pathname === '/dashboard/') return 'dashboard';
-  const rest = pathname.replace(/^\/dashboard\/?/, '').split('/')[0];
-  if (!rest) return 'dashboard';
-  return rest in MENU_PATH_MAP ? rest : 'dashboard';
+/**
+ * ============================================
+ * 后台菜单数据类型
+ * ============================================
+ */
+interface BackendMenu {
+  id: number | string;
+  permName: string;
+  path?: string;
+  icon?: string;
+  children?: BackendMenu[];
 }
 
-function getMenuItems(collapsed: boolean): MenuProps['items'] {
-  return [
-    { key: 'dashboard', icon: <DashboardOutlined />, label: collapsed ? '首页' : '首页 / 数据看板' },
-    { key: 'inventory', icon: <DatabaseOutlined />, label: '库存管理' },
-    { key: 'parts', icon: <AppstoreOutlined />, label: '配件管理' },
-    { key: 'inbound', icon: <ImportOutlined />, label: '入库管理' },
-    { key: 'outbound', icon: <ExportOutlined />, label: '出库管理' },
-    { key: 'orders', icon: <ShoppingOutlined />, label: '订单管理' },
-    { key: 'customers', icon: <TeamOutlined />, label: '客户管理' },
-    { key: 'suppliers', icon: <ShopOutlined />, label: '供应商管理' },
-    { key: 'users', icon: <UserOutlined />, label: '用户管理' },
-    { key: 'settings', icon: <SettingOutlined />, label: '系统设置' },
-  ];
-}
-
+/**
+ * ============================================
+ * 主布局组件
+ * ============================================
+ */
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+
   const { token } = antdTheme.useToken();
+
+  /**
+   * ============================================
+   * 页面状态
+   * ============================================
+   */
+
+  // 左侧菜单是否收起
   const [collapsed, setCollapsed] = useState(false);
+
+  // 用户信息弹窗
   const [profileModalVisible, setProfileModalVisible] = useState(false);
+
+  // 表单实例
   const [profileForm] = Form.useForm();
+
+  // 弹窗 loading
   const [loading, setLoading] = useState(false);
 
-  // ====================== 登录用户状态 ======================
+  // 当前登录用户
   const [loginUser, setLoginUser] = useState<any>(null);
+
+  // 用户信息 loading
   const [userLoading, setUserLoading] = useState(true);
 
-  // ====================== 获取当前用户 ======================
+  // 动态菜单
+  const [menuItems, setMenuItems] = useState<any[]>([]);
+
+  /**
+   * ============================================
+   * 获取当前登录用户
+   * ============================================
+   */
   const loadCurrentUser = async () => {
     try {
       setUserLoading(true);
-      const res = await request.get('/auth/current');
-      setLoginUser(res.data);
+
+      const res: any = await request.get('/auth/current');
+
+      const userData = res.data || res;
+
+      setLoginUser(userData);
     } catch (err) {
       message.error('登录已过期，请重新登录');
-      navigate('/login', { replace: true });
+
+      navigate('/login', {
+        replace: true,
+      });
     } finally {
       setUserLoading(false);
     }
   };
 
+  /**
+   * ============================================
+   * 后台菜单 → Antd Menu 结构
+   * ============================================
+   */
+  const convertBackendMenuToAnt = (
+    menus: BackendMenu[],
+  ): MenuProps['items'] => {
+    return menus.map((item) => {
+      /**
+       * ============================================
+       * 菜单路径处理
+       *
+       * 后端如果返回：
+       * users
+       *
+       * 自动补全：
+       * /dashboard/users
+       * ============================================
+       */
+      const menuPath =
+        item.path?.startsWith('/')
+          ? item.path
+          : `/dashboard/${item.path || item.id}`;
+
+      return {
+        key: menuPath,
+
+        label: item.permName,
+
+        icon: iconMap[item.icon || ''] || <AppstoreOutlined />,
+
+        children:
+          item.children && item.children.length > 0
+            ? convertBackendMenuToAnt(item.children)
+            : undefined,
+      };
+    });
+  };
+
+  /**
+   * ============================================
+   * 加载动态菜单
+   * ============================================
+   */
+  const loadDynamicMenu = async () => {
+    try {
+      const res: any = await request.get('/system/menu/all');
+
+      /**
+       * 兼容：
+       * res.data
+       * 或 res
+       */
+      const data = res.data || res;
+
+      const antMenu = convertBackendMenuToAnt(data);
+
+      setMenuItems(antMenu || []);
+    } catch (err) {
+      console.error(err);
+
+      message.error('菜单加载失败');
+    }
+  };
+
+  /**
+   * ============================================
+   * 页面初始化
+   * ============================================
+   */
   useEffect(() => {
     loadCurrentUser();
+
+    loadDynamicMenu();
   }, []);
 
-  const passwordRules = [
-    { min: 8, max: 20, message: '长度8~20位' },
-    { pattern: /^(?=.*[A-Za-z](?=.*\d))/, message: '必须包含字母+数字' },
-  ];
-  const phoneRules = [
-    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确11位手机号' },
-  ];
-
+  /**
+   * ============================================
+   * 显示用户名
+   * ============================================
+   */
   const displayName = useMemo(() => {
     if (!loginUser) return '管理员';
+
     return loginUser.nickName || loginUser.userName || '管理员';
   }, [loginUser]);
 
-  const selectedMenuKey = pathnameToMenuKey(location.pathname);
-
-  // ====================== 退出登录（大厂标准） ======================
+  /**
+   * ============================================
+   * 退出登录
+   * ============================================
+   */
   const handleLogout = useCallback(async () => {
     try {
       await request.post('/auth/logout');
 
-      // 强制清理浏览器 Cookie（解决跨标签页不失效）
-      document.cookie = 'JSESSIONID=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;';
+      /**
+       * 清除本地缓存
+       */
       localStorage.removeItem('loginUser');
+
       sessionStorage.clear();
 
+      /**
+       * 清除 Cookie
+       */
+      document.cookie =
+        'JSESSIONID=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;';
+
       message.success('退出成功');
-      navigate('/login', { replace: true });
+
+      navigate('/login', {
+        replace: true,
+      });
     } catch (err) {
       message.error('退出失败');
     }
   }, [navigate]);
 
-  // 打开个人资料
+  /**
+   * ============================================
+   * 打开个人信息弹窗
+   * ============================================
+   */
   const openProfile = async () => {
     if (!loginUser?.id) return;
+
     setProfileModalVisible(true);
+
     setLoading(true);
+
     try {
-      const res = await request.get(`/sysUser/user/${loginUser.id}`);
-      const userInfo = res.data;
+      const res: any = await request.get(
+        `/sysUser/user/${loginUser.id}`,
+      );
+
+      const userInfo = res.data || res;
+
+      /**
+       * 表单回填
+       */
       profileForm.setFieldsValue({
         avatar: userInfo.avatar,
         nickName: userInfo.nickName,
@@ -164,10 +307,18 @@ export default function AdminLayout() {
     }
   };
 
-  // 保存个人信息
+  /**
+   * ============================================
+   * 保存个人信息
+   * ============================================
+   */
   const handleProfileSave = async () => {
     try {
       const values = await profileForm.validateFields();
+
+      /**
+       * 提交参数
+       */
       const submitData = {
         nickName: values.nickName,
         sex: values.sex,
@@ -175,34 +326,115 @@ export default function AdminLayout() {
         phone: values.phone,
         email: values.email,
         avatar: values.avatar,
-        ...(values.password ? { password: values.password } : {}),
+
+        /**
+         * 密码为空不提交
+         */
+        ...(values.password
+          ? { password: values.password }
+          : {}),
       };
 
-      await request.put(`/sysUser/user/${loginUser.id}`, submitData);
+      await request.put(
+        `/sysUser/user/${loginUser.id}`,
+        submitData,
+      );
+
+      /**
+       * 重新加载当前用户
+       */
       await loadCurrentUser();
 
       message.success('保存成功');
+
       setProfileModalVisible(false);
     } catch (err) {
+      console.error(err);
+
       message.error('保存失败');
     }
   };
 
+  /**
+   * ============================================
+   * 用户下拉菜单
+   * ============================================
+   */
   const userMenuItems: MenuProps['items'] = [
-    { key: 'profile', icon: <EditOutlined />, label: '个人信息', onClick: openProfile },
-    { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', onClick: handleLogout },
+    {
+      key: 'profile',
+      icon: <EditOutlined />,
+      label: '个人信息',
+      onClick: openProfile,
+    },
+    {
+      key: 'logout',
+      icon: <LogoutOutlined />,
+      label: '退出登录',
+      onClick: handleLogout,
+    },
   ];
 
-  const siderWidth = collapsed ? 80 : 220;
-
-  const onMenuClick: MenuProps['onClick'] = e => {
-    const path = MENU_PATH_MAP[e.key];
-    if (path) navigate(path);
+  /**
+   * ============================================
+   * 菜单点击
+   * ============================================
+   */
+  const onMenuClick: MenuProps['onClick'] = (e) => {
+    navigate(e.key);
   };
 
+  /**
+   * ============================================
+   * 密码校验规则
+   * ============================================
+   */
+  const passwordRules = [
+    {
+      min: 8,
+      max: 20,
+      message: '密码长度必须8~20位',
+    },
+    {
+      pattern: /^(?=.*[A-Za-z])(?=.*\d).+$/,
+      message: '密码必须包含字母和数字',
+    },
+  ];
+
+  /**
+   * ============================================
+   * 手机号规则
+   * ============================================
+   */
+  const phoneRules = [
+    {
+      pattern: /^1[3-9]\d{9}$/,
+      message: '请输入正确手机号',
+    },
+  ];
+
+  /**
+   * ============================================
+   * 左侧菜单宽度
+   * ============================================
+   */
+  const siderWidth = collapsed ? 80 : 220;
+
+  /**
+   * ============================================
+   * 用户信息加载中
+   * ============================================
+   */
   if (userLoading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <div
+        style={{
+          height: '100vh',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
         加载用户信息中...
       </div>
     );
@@ -213,67 +445,144 @@ export default function AdminLayout() {
       theme={{
         token: {
           colorPrimary: ADMIN_PRIMARY,
-          fontFamily: "'PingFang SC', 'Microsoft YaHei', sans-serif",
+
+          fontFamily:
+            "'PingFang SC', 'Microsoft YaHei', sans-serif",
         },
       }}
     >
       <Layout className={styles.shell} hasSider>
+        {/* ============================================
+             顶部 Header
+        ============================================ */}
         <Header className={styles.header}>
+          {/* LOGO */}
           <div className={styles.brand}>
-            <div className={styles.brandMark}><ForkOutlined /></div>
-            <h1 className={styles.brandTitle}>铲车叉车配件门店管理系统</h1>
+            <div className={styles.brandMark}>
+              <ForkOutlined />
+            </div>
+
+            <h1 className={styles.brandTitle}>
+              铲车叉车配件门店管理系统
+            </h1>
           </div>
+
+          {/* 右侧区域 */}
           <div className={styles.headerRight}>
-            <span className={styles.userName}>{displayName}</span>
-            <Dropdown menu={{ items: userMenuItems }} trigger={['hover']}>
-              <Avatar style={{ backgroundColor: token.colorPrimary, cursor: 'pointer' }} icon={<UserOutlined />} />
+            <span className={styles.userName}>
+              {displayName}
+            </span>
+
+            {/* 用户头像 */}
+            <Dropdown
+              menu={{
+                items: userMenuItems,
+              }}
+              trigger={['hover']}
+            >
+              <Avatar
+                style={{
+                  backgroundColor: token.colorPrimary,
+                  cursor: 'pointer',
+                }}
+                icon={<UserOutlined />}
+              />
             </Dropdown>
+
+            {/* 通知 */}
             <Badge count={0}>
-              <Button type="text" icon={<BellOutlined style={{ fontSize: 18 }} />} />
+              <Button
+                type="text"
+                icon={
+                  <BellOutlined
+                    style={{ fontSize: 18 }}
+                  />
+                }
+              />
             </Badge>
           </div>
         </Header>
 
+        {/* ============================================
+             左侧菜单
+        ============================================ */}
         <Sider
           className={styles.sider}
           width={siderWidth}
           collapsed={collapsed}
           collapsedWidth={80}
-          theme="light"
-          style={{ background: ADMIN_SIDEBAR_BG, top: 56, position: 'fixed', height: 'calc(100vh - 56px)' }}
           trigger={null}
+          theme="light"
+          style={{
+            background: ADMIN_SIDEBAR_BG,
+            top: 56,
+            position: 'fixed',
+            height: 'calc(100vh - 56px)',
+          }}
         >
           <div className={styles.siderInner}>
+            {/* 动态菜单 */}
             <Menu
               mode="inline"
-              selectedKeys={[selectedMenuKey]}
               inlineCollapsed={collapsed}
-              items={getMenuItems(collapsed)}
+              selectedKeys={[location.pathname]}
+              items={menuItems}
               onClick={onMenuClick}
-              style={{ borderRight: 0, background: 'transparent', flex: 1 }}
+              style={{
+                borderRight: 0,
+                background: 'transparent',
+                flex: 1,
+              }}
             />
+
+            {/* 收缩按钮 */}
             <Button
               type="text"
               block
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
-              style={{ marginTop: 8 }}
+              icon={
+                collapsed ? (
+                  <MenuUnfoldOutlined />
+                ) : (
+                  <MenuFoldOutlined />
+                )
+              }
+              onClick={() =>
+                setCollapsed(!collapsed)
+              }
+              style={{
+                marginTop: 8,
+              }}
             >
               {!collapsed ? '收起菜单' : ''}
             </Button>
           </div>
         </Sider>
 
-        <Layout className={styles.mainWrap} style={{ marginLeft: siderWidth }}>
-          <Content className={styles.content}><Outlet /></Content>
+        {/* ============================================
+             主体区域
+        ============================================ */}
+        <Layout
+          className={styles.mainWrap}
+          style={{
+            marginLeft: siderWidth,
+          }}
+        >
+          <Content className={styles.content}>
+            <Outlet />
+          </Content>
         </Layout>
       </Layout>
 
+      {/* ============================================
+           个人信息弹窗
+      ============================================ */}
       <Modal
         title="个人信息"
         open={profileModalVisible}
         onOk={handleProfileSave}
-        onCancel={() => setProfileModalVisible(false)}
+        onCancel={() =>
+          setProfileModalVisible(false)
+        }
         width={520}
         confirmLoading={loading}
         destroyOnClose
@@ -282,11 +591,17 @@ export default function AdminLayout() {
         <Form
           form={profileForm}
           layout="vertical"
-          labelAlign="left"
           size="middle"
-          style={{ marginTop: 4 }}
+          labelAlign="left"
+          style={{
+            marginTop: 4,
+          }}
         >
-          <Form.Item label="头像" name="avatar">
+          {/* 头像 */}
+          <Form.Item
+            label="头像"
+            name="avatar"
+          >
             <Upload
               name="avatar"
               listType="picture-card"
@@ -294,57 +609,126 @@ export default function AdminLayout() {
               action="/sysUser/uploadAvatar"
               onChange={(info) => {
                 if (info.file.status === 'done') {
-                  message.success('头像上传成功');
-                  profileForm.setFieldValue('avatar', info.file.response.data);
+                  const url =
+                    info.file.response?.data;
+
+                  if (url) {
+                    profileForm.setFieldValue(
+                      'avatar',
+                      url,
+                    );
+
+                    message.success(
+                      '头像上传成功',
+                    );
+                  }
                 }
               }}
             >
               <div>
                 <UploadOutlined />
-                <div style={{ marginTop: 4, fontSize: 12 }}>点击上传</div>
+
+                <div
+                  style={{
+                    marginTop: 4,
+                    fontSize: 12,
+                  }}
+                >
+                  点击上传
+                </div>
               </div>
             </Upload>
           </Form.Item>
 
+          {/* 用户名 */}
           <Form.Item label="用户名">
-            <Input value={loginUser?.userName} disabled />
+            <Input
+              value={loginUser?.userName}
+              disabled
+            />
           </Form.Item>
 
-          <Form.Item name="nickName" label="昵称">
+          {/* 昵称 */}
+          <Form.Item
+            name="nickName"
+            label="昵称"
+          >
             <Input placeholder="请输入昵称" />
           </Form.Item>
 
-          <div style={{ display: 'flex', gap: 16 }}>
-            <Form.Item name="sex" label="性别" style={{ flex: 1, marginBottom: 16 }}>
+          {/* 性别 + 年龄 */}
+          <div
+            style={{
+              display: 'flex',
+              gap: 16,
+            }}
+          >
+            <Form.Item
+              name="sex"
+              label="性别"
+              style={{
+                flex: 1,
+              }}
+            >
               <Select
-                style={{ width: '100%' }}
                 options={[
-                  { label: '未知', value: 0 },
-                  { label: '男', value: 1 },
-                  { label: '女', value: 2 }
+                  {
+                    label: '未知',
+                    value: 0,
+                  },
+                  {
+                    label: '男',
+                    value: 1,
+                  },
+                  {
+                    label: '女',
+                    value: 2,
+                  },
                 ]}
               />
             </Form.Item>
 
-            <Form.Item name="age" label="年龄" style={{ flex: 1, marginBottom: 16 }}>
-              <Input type="number" placeholder="请输入年龄" />
+            <Form.Item
+              name="age"
+              label="年龄"
+              style={{
+                flex: 1,
+              }}
+            >
+              <Input
+                type="number"
+                placeholder="请输入年龄"
+              />
             </Form.Item>
           </div>
 
-          <Form.Item name="phone" label="手机号" rules={phoneRules}>
+          {/* 手机号 */}
+          <Form.Item
+            name="phone"
+            label="手机号"
+            rules={phoneRules}
+          >
             <Input placeholder="请输入手机号" />
           </Form.Item>
 
-          <Form.Item name="email" label="邮箱">
+          {/* 邮箱 */}
+          <Form.Item
+            name="email"
+            label="邮箱"
+          >
             <Input placeholder="请输入邮箱" />
           </Form.Item>
 
-          <div style={{ height: 10 }} />
-
-          <Form.Item name="password" label="新密码" rules={passwordRules}>
+          {/* 新密码 */}
+          <Form.Item
+            name="password"
+            label="新密码"
+            rules={passwordRules}
+          >
             <Input.Password placeholder="留空则不修改密码" />
           </Form.Item>
 
+          {/* 确认密码 */}
           <Form.Item
             name="confirmPassword"
             label="确认密码"
@@ -352,15 +736,22 @@ export default function AdminLayout() {
             rules={[
               ({ getFieldValue }) => ({
                 validator(_, value) {
-                  if (!value || getFieldValue('password') === value) {
+                  if (
+                    !value ||
+                    getFieldValue('password') ===
+                      value
+                  ) {
                     return Promise.resolve();
                   }
-                  return Promise.reject(new Error('两次输入密码不一致'));
+
+                  return Promise.reject(
+                    new Error('两次输入密码不一致'),
+                  );
                 },
               }),
             ]}
           >
-            <Input.Password placeholder="再次输入新密码" />
+            <Input.Password placeholder="再次输入密码" />
           </Form.Item>
         </Form>
       </Modal>
