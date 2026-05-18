@@ -31,7 +31,7 @@ export default function RegisterPage() {
         phone: values.phone || '',
       };
   
-      const res: any = await request.post('/sysUser/register', params);
+      const res: any = await request.post('/auth/register', params);
   
       // 成功
       if (res.code === 0) {

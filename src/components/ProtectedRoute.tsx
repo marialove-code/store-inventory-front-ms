@@ -5,16 +5,17 @@ import { Navigate } from 'react-router-dom';
  * 检查本地存储中是否存在用户信息标识
  */
 const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
-  // 🟢 这里的 Key 必须和 LoginPage 存入的一模一样
-  const isLogin = !!localStorage.getItem('loginUser');
+  const token = sessionStorage.getItem('token');
+  console.log('ProtectedRoute 检查 token:', token);  // 🔥 加这行
+  
+  const isLogin = !!token;
 
   if (!isLogin) {
-    // 如果没有 loginUser，重定向到登录页
     console.warn('检测到未登录，拦截并跳转至登录页');
     return <Navigate to="/login" replace />;
   }
 
-  // 已登录，正常渲染子组件（如 AdminLayout）
+  console.log('已登录，渲染子组件');  // 🔥 加这行
   return children;
 };
 

@@ -18,7 +18,6 @@ export default function LoginPage() {
     try {
       const res: any = await request.post('/auth/login', values);
 
-      // 后端统一成功码 200
       if (res.code === 200) {
         const user = res.data.user;
         const token = res.data.token;
@@ -32,12 +31,10 @@ export default function LoginPage() {
         navigate('/dashboard', { replace: true });
 
       } else {
-        // 这里直接显示后端返回的 message，比如“用户名或密码错误”
         message.error(res.message || '登录失败');
       }
     } catch (err: any) {
       console.error('登录异常:', err);
-      // 接口请求失败时，优先拿后端返回的错误信息
       const backendMsg = err?.response?.data?.message || err?.response?.data?.msg;
       message.error(backendMsg || '网络连接失败');
     }
