@@ -11,7 +11,6 @@ import {
   Typography,
   Form,
   TreeSelect,
-  Spin
 } from 'antd';
 
 import type { ColumnsType } from 'antd/es/table';
@@ -20,7 +19,6 @@ import type { DataNode } from 'antd/es/tree';
 import {
   SearchOutlined,
   ReloadOutlined,
-  DeleteOutlined,
   PlusOutlined,
   EditOutlined
 } from '@ant-design/icons';
