@@ -43,6 +43,36 @@ import ModulePlaceholderPage from './pages/Dashboard/ModulePlaceholderPage';
  */
 import UserManagementPage from './pages/UserManagement/UserManagementPage';
 
+
+/**
+ * ============================================
+ * 角色管理
+ * ============================================
+ */
+import RoleManagementPage from './pages/RoleManagement/RoleManagementPage';
+
+
+/**
+ * ============================================
+ * 权限管理
+ * ============================================
+ */
+import PermissionManagementPage from './pages/PermissionManagement/PermissionManagementPage';
+
+
+
+/**
+ * ============================================
+ * 菜单管理
+ * ============================================
+ */
+
+import MenuManagementPage from './pages/MenuManagement/MenuManagementPage';
+
+
+
+
+
 /**
  * ============================================
  * 路由配置类型
@@ -84,19 +114,19 @@ const adminRoutes: AppRouteItem[] = [
   {
     path: 'system/role',
     title: '角色管理',
-    element: <ModulePlaceholderPage title="角色管理" />,
+    element: <RoleManagementPage />,
   },
 
   {
     path: 'system/permission',
     title: '权限管理',
-    element: <ModulePlaceholderPage title="权限管理" />,
+    element: <PermissionManagementPage />,
   },
 
   {
     path: 'system/menu',
     title: '菜单管理',
-    element: <ModulePlaceholderPage title="菜单管理" />,
+    element: <MenuManagementPage />,
   },
 
   {

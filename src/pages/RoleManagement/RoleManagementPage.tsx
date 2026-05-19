@@ -1,0 +1,566 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Table,
+  Button,
+  Input,
+  message,
+  Modal,
+  Switch,
+  Space,
+  Card,
+  Typography,
+  Form,
+  Tree,
+  Spin
+} from 'antd';
+
+import type { ColumnsType } from 'antd/es/table';
+import type { DataNode } from 'antd/es/tree';
+
+import {
+  SearchOutlined,
+  ReloadOutlined,
+  DeleteOutlined,
+  PlusOutlined,
+  EditOutlined,
+  SafetyOutlined
+} from '@ant-design/icons';
+
+import request from '../../utils/request';
+
+const { Text } = Typography;
+
+/**
+ * 角色实体
+ */
+interface Role {
+  id: string;
+  roleName: string;
+  roleCode: string;
+  remark: string;
+  status: number;
+  createTime: string;
+}
+
+/**
+ * 权限树节点
+ */
+interface PermissionTreeNode extends DataNode {
+  title: string;
+  key: React.Key;
+  children?: PermissionTreeNode[];
+}
+
+const RoleManagementPage: React.FC = () => {
+
+  /**
+   * 基础状态
+   */
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // 单个状态切换 loading
+  const [statusLoadingId, setStatusLoadingId] = useState('');
+
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+
+  const [searchParams, setSearchParams] = useState({
+    keyword: ''
+  });
+
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 10,
+    total: 0
+  });
+
+  /**
+   * 新增/编辑角色
+   */
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
+  const [form] = Form.useForm();
+
+  /**
+   * 分配权限
+   */
+  const [permModalVisible, setPermModalVisible] = useState(false);
+  const [currentRoleId, setCurrentRoleId] = useState('');
+  const [permissionTree, setPermissionTree] = useState<PermissionTreeNode[]>([]);
+  const [checkedPermIds, setCheckedPermIds] = useState<React.Key[]>([]);
+  const [permLoading, setPermLoading] = useState(false);
+
+  // 👇 👇 👇 【关键】递归获取所有节点 key
+  const getAllNodeKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
+    let keys: React.Key[] = [];
+    nodes.forEach(node => {
+      keys.push(node.key);
+      if (node.children && node.children.length > 0) {
+        keys = keys.concat(getAllNodeKeys(node.children));
+      }
+    });
+    return keys;
+  };
+
+  /**
+   * 加载角色列表
+   */
+  const loadRoles = async (pageNum = 1, pageSize = 10) => {
+    setLoading(true);
+    try {
+      const res = await request.get('/sysRole/list', {
+        params: {
+          keyword: searchParams.keyword,
+          pageNum,
+          pageSize
+        }
+      }) as any;
+
+      if (res?.code === 200) {
+        const pageData = res.data;
+        setRoles(pageData.records || []);
+        setPagination({
+          current: Number(pageData.current) || pageNum,
+          pageSize: Number(pageData.size) || pageSize,
+          total: Number(pageData.total) || 0
+        });
+      } else {
+        message.error(res?.message || '获取角色列表失败');
+      }
+    } catch (err: any) {
+      console.error(err);
+      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+        message.error('无权限访问');
+      } else {
+        message.error('加载角色列表失败');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /**
+   * 页面初始化
+   */
+  useEffect(() => {
+    loadRoles();
+  }, []);
+
+  /**
+   * 搜索
+   */
+  const handleSearch = () => {
+    loadRoles(1, pagination.pageSize);
+  };
+
+  /**
+   * 重置
+   */
+  const handleReset = () => {
+    setSearchParams({ keyword: '' });
+    setSelectedRowKeys([]);
+    loadRoles(1, 10);
+  };
+
+  /**
+   * 打开新增
+   */
+  const handleAdd = () => {
+    setEditingRole(null);
+    form.resetFields();
+    form.setFieldsValue({ status: true });
+    setModalVisible(true);
+  };
+
+  /**
+   * 打开编辑
+   */
+  const handleEdit = (record: Role) => {
+    setEditingRole(record);
+    form.setFieldsValue({
+      roleName: record.roleName,
+      roleCode: record.roleCode,
+      remark: record.remark,
+      status: record.status === 1
+    });
+    setModalVisible(true);
+  };
+
+  /**
+   * 保存角色
+   */
+  const handleSave = async () => {
+    try {
+      const values = await form.validateFields();
+      const submitData = {
+        ...values,
+        status: values.status ? 1 : 0
+      };
+
+      if (editingRole) {
+        await request.put(`/sysRole/${editingRole.id}`, submitData);
+        message.success('编辑成功');
+      } else {
+        await request.post('/sysRole', submitData);
+        message.success('新增成功');
+      }
+
+      setModalVisible(false);
+      loadRoles(pagination.current, pagination.pageSize);
+    } catch (err) {
+      message.error(editingRole ? '编辑失败' : '新增失败');
+    }
+  };
+
+  /**
+   * 删除角色
+   */
+  const handleDelete = (id: string) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: '确定删除该角色吗？',
+      okText: '确定',
+      okType: 'danger',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          await request.delete(`/sysRole/${id}`);
+          message.success('删除成功');
+          loadRoles(pagination.current, pagination.pageSize);
+        } catch (err: any) {
+          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+            message.error('无权限访问');
+          } else {
+            message.error('删除失败');
+          }
+        }
+      }
+    });
+  };
+
+  /**
+   * 批量删除
+   */
+  const handleBatchDelete = () => {
+    Modal.confirm({
+      title: '批量删除',
+      content: `确认删除选中的 ${selectedRowKeys.length} 个角色吗？`,
+      okText: '确认删除',
+      okType: 'danger',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          await request.delete('/sysRole/batch', { data: selectedRowKeys });
+          message.success('批量删除成功');
+          setSelectedRowKeys([]);
+          loadRoles(1, pagination.pageSize);
+        } catch (err: any) {
+          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+            message.error('无权限访问');
+          } else {
+            message.error('批量删除失败');
+          }
+        }
+      }
+    });
+  };
+
+  /**
+   * 修改角色状态
+   */
+  const handleStatusChange = async (id: string, status: number) => {
+    try {
+      setStatusLoadingId(id);
+      await request.put(`/sysRole/${id}/status`, null, { params: { status } });
+      message.success('状态更新成功');
+      setRoles(prev => prev.map(item => item.id === id ? { ...item, status } : item));
+    } catch (err: any) {
+      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+        message.error('无权限访问');
+      } else {
+        message.error('状态修改失败');
+      }
+    } finally {
+      setStatusLoadingId('');
+    }
+  };
+
+  /**
+   * 打开权限弹窗
+   */
+  const handleOpenPermModal = async (roleId: string) => {
+    setCurrentRoleId(roleId);
+    setPermModalVisible(true);
+    setPermLoading(true);
+    setCheckedPermIds([]);
+
+    try {
+      // 查询权限树
+      const treeRes = await request.get('/sysRole/permission/tree') as any;
+      if (treeRes.code === 200) {
+        const convertTree = (nodes: any[]): PermissionTreeNode[] => {
+          return nodes.map(node => ({
+            key: node.id,
+            title: node.permName,
+            children: node.children && node.children.length > 0 ? convertTree(node.children) : undefined
+          }));
+        };
+        setPermissionTree(convertTree(treeRes.data));
+      }
+
+      // 查询角色已有权限
+      const idsRes = await request.get(`/sysRole/${roleId}/permissionIds`) as any;
+      if (idsRes.code === 200) {
+        setCheckedPermIds(idsRes.data);
+      }
+    } catch (err) {
+      message.error('加载权限数据失败');
+    } finally {
+      setPermLoading(false);
+    }
+  };
+
+  /**
+   * 关闭权限弹窗
+   */
+  const handleClosePermModal = () => {
+    setPermModalVisible(false);
+    setCurrentRoleId('');
+    setCheckedPermIds([]);
+    setPermissionTree([]);
+  };
+
+  /**
+   * 保存权限
+   */
+  const handleSavePerm = async () => {
+    try {
+      const uniquePermIds = [...new Set(checkedPermIds)];
+      await request.post(`/sysRole/${currentRoleId}/permission`, uniquePermIds);
+      message.success('权限分配成功');
+      handleClosePermModal();
+    } catch (err) {
+      message.error('权限分配失败');
+    }
+  };
+
+  /**
+   * 表格列配置
+   */
+  const columns: ColumnsType<Role> = [
+    {
+      title: '#',
+      key: 'index',
+      width: 60,
+      render: (_, __, index) => (pagination.current - 1) * pagination.pageSize + index + 1
+    },
+    {
+      title: '角色名称',
+      dataIndex: 'roleName',
+      key: 'roleName'
+    },
+    {
+      title: '角色编码',
+      dataIndex: 'roleCode',
+      key: 'roleCode'
+    },
+    {
+      title: '备注',
+      dataIndex: 'remark',
+      key: 'remark'
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      key: 'createTime'
+    },
+    {
+      title: '状态',
+      dataIndex: 'status',
+      key: 'status',
+      width: 120,
+      render: (st, record) => (
+        <Switch
+          checked={st === 1}
+          loading={statusLoadingId === record.id}
+          checkedChildren="正常"
+          unCheckedChildren="禁用"
+          onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)}
+        />
+      )
+    },
+    {
+      title: '操作',
+      key: 'action',
+      width: 320,
+      fixed: 'right',
+      render: (_, record) => (
+        <Space size="small">
+          <Button
+            type="link"
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => handleEdit(record)}
+          >
+            编辑
+          </Button>
+          <Button
+            type="link"
+            size="small"
+            icon={<SafetyOutlined />}
+            onClick={() => handleOpenPermModal(record.id)}
+          >
+            分配权限
+          </Button>
+          <Button
+            type="link"
+            size="small"
+            danger
+            onClick={() => handleDelete(record.id)}
+          >
+            删除
+          </Button>
+        </Space>
+      )
+    }
+  ];
+
+  return (
+    <Card bordered={false} style={{ minHeight: '100%' }}>
+      {/* 搜索栏 */}
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16, flexWrap: 'wrap' }}>
+        <Input
+          placeholder="输入角色名称/编码查询"
+          allowClear
+          value={searchParams.keyword}
+          onChange={(e) => setSearchParams({ keyword: e.target.value })}
+          onPressEnter={handleSearch}
+          style={{ width: 240 }}
+        />
+        <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
+          搜索
+        </Button>
+        <Button icon={<ReloadOutlined />} onClick={handleReset}>
+          重置
+        </Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+          新增角色
+        </Button>
+        <Button
+          type="primary"
+          danger
+          icon={<DeleteOutlined />}
+          disabled={selectedRowKeys.length === 0}
+          onClick={handleBatchDelete}
+        >
+          批量删除
+        </Button>
+        {selectedRowKeys.length > 0 && (
+          <Text type="secondary">已选 {selectedRowKeys.length} 项</Text>
+        )}
+      </div>
+
+      {/* 列表表格 */}
+      <Table<Role>
+        rowKey="id"
+        loading={loading}
+        columns={columns}
+        dataSource={roles}
+        scroll={{ x: 1000 }}
+        rowSelection={{
+          selectedRowKeys,
+          onChange: (keys) => setSelectedRowKeys(keys)
+        }}
+        pagination={{
+          current: pagination.current,
+          pageSize: pagination.pageSize,
+          total: pagination.total,
+          showSizeChanger: true,
+          showTotal: (total) => `共 ${total} 条`,
+          onChange: (page, pageSize) => loadRoles(page, pageSize)
+        }}
+      />
+
+      {/* 新增/编辑角色模态框 */}
+      <Modal
+        title={editingRole ? '编辑角色' : '新增角色'}
+        open={modalVisible}
+        onOk={handleSave}
+        onCancel={() => setModalVisible(false)}
+        maskClosable={false}
+      >
+        <Form form={form} layout="vertical">
+          <Form.Item
+            name="roleName"
+            label="角色名称"
+            rules={[{ required: true, message: '请输入角色名称' }]}
+          >
+            <Input placeholder="请输入角色名称" />
+          </Form.Item>
+          <Form.Item
+            name="roleCode"
+            label="角色编码"
+            rules={[{ required: true, message: '请输入角色编码' }]}
+          >
+            <Input placeholder="例如：admin" disabled={!!editingRole} />
+          </Form.Item>
+          <Form.Item name="status" label="状态" valuePropName="checked">
+            <Switch checkedChildren="正常" unCheckedChildren="禁用" />
+          </Form.Item>
+          <Form.Item name="remark" label="备注">
+            <Input.TextArea rows={3} placeholder="请输入备注" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* 权限分配模态框 */}
+      <Modal
+        title="分配权限"
+        open={permModalVisible}
+        onOk={handleSavePerm}
+        onCancel={handleClosePermModal}
+        width={500}
+        maskClosable={false}
+      >
+        <Spin spinning={permLoading}>
+          <Tree
+            checkable
+            // ✅ 修复：默认展开根节点
+            expandedKeys={permissionTree.map(item => item.key)}
+            treeData={permissionTree}
+            checkedKeys={checkedPermIds}
+            onCheck={(checkedKeys) => {
+              const currentKeys = Array.isArray(checkedKeys)
+                ? checkedKeys
+                : (checkedKeys?.checked || []);
+
+              // 👇 👇 👇 【关键：自动识别“所有权限”节点】
+              const allPermNode = permissionTree.find(n => n.title === '所有权限');
+              if (!allPermNode) {
+                setCheckedPermIds(currentKeys);
+                return;
+              }
+
+              const allKey = allPermNode.key;
+              const wasChecked = checkedPermIds.includes(allKey);
+              const nowChecked = currentKeys.includes(allKey);
+
+              if (nowChecked && !wasChecked) {
+                // 勾选：全选
+                setCheckedPermIds(getAllNodeKeys(permissionTree));
+              } else if (!nowChecked && wasChecked) {
+                // 取消：全清空
+                setCheckedPermIds([]);
+              } else {
+                // 正常选择
+                setCheckedPermIds(currentKeys);
+              }
+            }}
+          />
+        </Spin>
+      </Modal>
+    </Card>
+  );
+};
+
+export default RoleManagementPage;

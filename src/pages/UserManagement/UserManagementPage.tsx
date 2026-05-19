@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Table, Button, Input, message, Modal, Switch, Space, Card, Typography
+  Table, Button, Input, message, Modal, Switch, Space, Card, Typography, Checkbox, Spin
 } from 'antd';
 import {
-  SearchOutlined, ReloadOutlined, DeleteOutlined
+  SearchOutlined, ReloadOutlined, DeleteOutlined, UserOutlined
 } from '@ant-design/icons';
 import request from '../../utils/request';
 
@@ -20,6 +20,14 @@ interface User {
   createTime: string;
 }
 
+// 角色实体
+interface Role {
+  id: string;
+  roleName: string;
+  roleCode: string;
+  status: number;
+}
+
 const UserManagementPage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
@@ -30,6 +38,13 @@ const UserManagementPage: React.FC = () => {
     pageSize: 10,
     total: 0
   });
+
+  // ========== 新增：分配角色弹窗状态 ==========
+  const [roleModalVisible, setRoleModalVisible] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string>('');
+  const [allRoles, setAllRoles] = useState<Role[]>([]);
+  const [checkedRoleIds, setCheckedRoleIds] = useState<React.Key[]>([]);
+  const [roleLoading, setRoleLoading] = useState(false);
 
   const dataFetchedRef = useRef(false);
 
@@ -47,7 +62,6 @@ const UserManagementPage: React.FC = () => {
         }
       });
 
-      // ====================== ✅ 【唯一修改：后端成功码是 200】 ======================
       if (res?.code === 200) {
         const pageData = res.data;
         setUsers(pageData.records || []);
@@ -59,7 +73,6 @@ const UserManagementPage: React.FC = () => {
       } else {
         message.error(res?.message || '获取数据失败');
       }
-      // ============================================================================
 
     } catch (err: any) {
       console.error('Fetch Error:', err);
@@ -173,6 +186,54 @@ const UserManagementPage: React.FC = () => {
     }
   };
 
+  // ========== 新增：打开分配角色弹窗 ==========
+  /**
+   * 打开分配角色弹窗
+   * 1. 加载系统所有正常状态的角色
+   * 2. 加载该用户已拥有的角色ID，自动回显勾选
+   */
+  const handleOpenRoleModal = async (userId: string) => {
+    setCurrentUserId(userId);
+    setRoleModalVisible(true);
+    setRoleLoading(true);
+    setCheckedRoleIds([]);
+
+    try {
+      // 第一步：获取系统所有正常角色
+      const rolesRes = await request.get('/sysRole/listAll') as any;
+      if (rolesRes.code === 200) {
+        // 只显示正常状态的角色
+        setAllRoles(rolesRes.data.filter((role: Role) => role.status === 1));
+      }
+
+      // 第二步：获取该用户已拥有的角色ID
+      const idsRes = await request.get(`/sysUser/${userId}/roleIds`) as any;
+      if (idsRes.code === 200) {
+        setCheckedRoleIds(idsRes.data);
+      }
+
+    } catch (err) {
+      message.error('加载角色数据失败，请稍后重试');
+    } finally {
+      setRoleLoading(false);
+    }
+  };
+
+  // ========== 新增：保存用户角色分配 ==========
+  /**
+   * 保存用户的角色分配
+   * 采用"先删后插"的逻辑，简单高效
+   */
+  const handleSaveUserRole = async () => {
+    try {
+      await request.post(`/sysUser/${currentUserId}/role`, checkedRoleIds) as any;
+      message.success('角色分配成功');
+      setRoleModalVisible(false);
+    } catch (err) {
+      message.error('角色分配失败，请稍后重试');
+    }
+  };
+
   const columns = [
     {
       title: '#',
@@ -215,10 +276,19 @@ const UserManagementPage: React.FC = () => {
       title: '操作',
       key: 'action',
       fixed: 'right' as const,
-      width: 160,
+      width: 240, // 调整宽度，放下三个按钮
       render: (_: any, record: User) => (
         <Space size="small">
           <Button type="link" size="small" onClick={() => handleResetPwd(record.id)}>重置密码</Button>
+          {/* ========== 新增：分配角色按钮 ========== */}
+          <Button 
+            type="link" 
+            size="small" 
+            icon={<UserOutlined />} 
+            onClick={() => handleOpenRoleModal(record.id)}
+          >
+            分配角色
+          </Button>
           <Button type="link" size="small" danger onClick={() => handleDelete(record.id)}>删除</Button>
         </Space>
       ),
@@ -280,6 +350,32 @@ const UserManagementPage: React.FC = () => {
           onChange: (keys) => setSelectedRowKeys(keys),
         }}
       />
+
+      {/* ========== 新增：分配角色弹窗 ========== */}
+      <Modal
+        title="分配角色"
+        open={roleModalVisible}
+        onOk={handleSaveUserRole}
+        onCancel={() => setRoleModalVisible(false)}
+        maskClosable={false}
+        width={400}
+      >
+        <Spin spinning={roleLoading}>
+          <Checkbox.Group
+            value={checkedRoleIds}
+            onChange={(values) => setCheckedRoleIds(values)}
+            style={{ width: '100%' }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {allRoles.map(role => (
+                <Checkbox key={role.id} value={role.id}>
+                  {role.roleName}
+                </Checkbox>
+              ))}
+            </div>
+          </Checkbox.Group>
+        </Spin>
+      </Modal>
     </Card>
   );
 };
