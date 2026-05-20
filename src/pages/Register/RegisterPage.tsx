@@ -34,7 +34,7 @@ export default function RegisterPage() {
       const res: any = await request.post('/auth/register', params);
   
       // 成功
-      if (res.code === 0) {
+      if (res.code === 200) {
         message.success('注册成功，即将跳转登录页');
         // 2秒后跳登录
         setTimeout(() => {

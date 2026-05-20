@@ -123,3 +123,20 @@
     padding: 16px 14px 24px;
   }
 }
+
+.avatarMask {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.avatarUploadWrapper:hover .avatarMask {
+  opacity: 1 !important;
+}
+
+.avatarUploadWrapper img {
+  transition: all 0.3s ease;
+}
+
+.avatarUploadWrapper:hover img {
+  transform: scale(1.05);
+}

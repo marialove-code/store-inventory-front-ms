@@ -18,7 +18,7 @@ import {
   Upload,
 } from 'antd';
 
-import type { MenuProps } from 'antd';
+import type { MenuProps, UploadFile } from 'antd';
 import type { MenuInfo } from 'rc-menu/lib/interface';
 
 import {
@@ -45,9 +45,12 @@ import {
 } from '@ant-design/icons';
 
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+// 引入裁剪组件
+import ImgCrop from 'antd-img-crop';
 
 import { ADMIN_PRIMARY, ADMIN_SIDEBAR_BG } from '../constants/adminTheme';
 import styles from './AdminLayout.module.css';
+
 import request from '../utils/request';
 
 const { Header, Sider, Content } = Layout;
@@ -105,6 +108,19 @@ const phoneRules = [
   },
 ];
 
+// 头像上传配置
+const AVATAR_CONFIG = {
+  // 允许的格式
+  accept: '.png,.jpg,.jpeg,.gif',
+  // 大小限制：2MB
+  maxSize: 2 * 1024 * 1024,
+  // 裁剪尺寸（正方形）
+  cropWidth: 200,
+  cropHeight: 200,
+  // 后端地址前缀，拼接头像路径用
+  baseUrl: 'http://localhost:8080',
+};
+
 /**
  * 【优化后】清洗菜单路径，使其跟 App.tsx 路由表的子路径完全一致
  */
@@ -119,7 +135,7 @@ const convertBackendMenuToAnt = (
 
     return {
       // 用不带斜杠的标准路径作为 key，防止高亮检测冲突
-      key: cleanedPath, 
+      key: cleanedPath,
       label: item.permName,
       icon: iconMap[item.icon || ''] || <AppstoreOutlined />,
       children:
@@ -148,6 +164,7 @@ export default function AdminLayout() {
   const [loginUser, setLoginUser] = useState<any>(null);
   const [userLoading, setUserLoading] = useState(true);
   const [menuItems, setMenuItems] = useState<any[]>([]);
+  const [avatarUrl, setAvatarUrl] = useState('');
 
   /**
    * 获取当前登录用户
@@ -185,7 +202,7 @@ export default function AdminLayout() {
   useEffect(() => {
     // 如果已经有用户信息，不再重复加载
     if (loginUser) return;
-    
+
     loadCurrentUser().then(() => {
       if (sessionStorage.getItem('token')) {
         loadDynamicMenu();
@@ -221,6 +238,73 @@ export default function AdminLayout() {
   }, [navigate]);
 
   /**
+   * 头像上传前校验：格式 + 大小
+   */
+  const beforeAvatarUpload = useCallback((file: File) => {
+    const isAllowedFormat = AVATAR_CONFIG.accept.split(',').some(type => {
+      return file.name.toLowerCase().endsWith(type);
+    });
+    if (!isAllowedFormat) {
+      message.error(`只允许上传 ${AVATAR_CONFIG.accept} 格式的图片`);
+      return false;
+    }
+
+    const isLtMaxSize = file.size <= AVATAR_CONFIG.maxSize;
+    if (!isLtMaxSize) {
+      message.error(`图片大小不能超过 ${AVATAR_CONFIG.maxSize / 1024 / 1024}MB`);
+      return false;
+    }
+
+    return true;
+  }, []);
+
+  // 先定义自定义上传函数
+  const customUploadRequest = useCallback(
+    async ({ file, onSuccess, onError }: any) => {
+      const formData = new FormData();
+
+      formData.append('avatar', file);
+
+      try {
+        const res: any = await request.post(
+          '/sysUser/uploadAvatar',
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          },
+        );
+
+        // 后端返回头像路径
+        const avatarPath = res.data || res;
+
+        // Upload 成功回调
+        onSuccess(avatarPath);
+
+        // 更新表单
+        profileForm.setFieldValue('avatar', avatarPath);
+
+        // 更新头像状态（关键）
+        setAvatarUrl(avatarPath);
+
+        message.success('头像上传成功');
+      } catch (err) {
+        onError(err);
+        message.error('头像上传失败');
+      }
+    },
+    [profileForm],
+  );
+
+  /**
+   * 处理头像上传成功（现在已经合并到 customUploadRequest 里了）
+   */
+  const handleAvatarChange = useCallback((info: { file: UploadFile }) => {
+    // 这里可以留空，或者做额外的状态更新
+  }, []);
+
+  /**
    * 打开个人信息弹窗
    */
   const openProfile = useCallback(async () => {
@@ -238,6 +322,9 @@ export default function AdminLayout() {
         phone: userInfo.phone,
         email: userInfo.email,
       });
+
+      // 同步头像
+      setAvatarUrl(userInfo.avatar || '');
     } catch (err) {
       message.error('获取用户信息失败');
     } finally {
@@ -364,7 +451,12 @@ export default function AdminLayout() {
                   cursor: 'pointer',
                 }}
                 icon={<UserOutlined />}
-              />
+                // 同步显示用户头像
+                src={
+                  loginUser?.avatar
+                    ? `${AVATAR_CONFIG.baseUrl}/api${loginUser.avatar}?t=${Date.now()}`
+                    : undefined
+                } />
             </Dropdown>
 
             <Badge count={0}>
@@ -450,28 +542,119 @@ export default function AdminLayout() {
           style={{ marginTop: 4 }}
         >
           <Form.Item label="头像" name="avatar">
-            <Upload
-              name="avatar"
-              listType="picture-card"
-              showUploadList={false}
-              action="/sysUser/uploadAvatar"
-              onChange={(info) => {
-                if (info.file.status === 'done') {
-                  const url = info.file.response?.data;
-                  if (url) {
-                    profileForm.setFieldValue('avatar', url);
-                    message.success('头像上传成功');
-                  }
-                }
+            <div
+              className={styles.avatarUploadWrapper}
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                marginBottom: 20,
               }}
             >
-              <div>
-                <UploadOutlined />
-                <div style={{ marginTop: 4, fontSize: 12 }}>
-                  点击上传
-                </div>
-              </div>
-            </Upload>
+              <ImgCrop
+                rotationSlider
+                aspect={1}
+                cropShape="round"
+                showGrid={false}
+                modalTitle="裁剪头像"
+                modalOk="确定"
+                modalCancel="取消"
+              >
+                <Upload
+                  name="avatar"
+                  showUploadList={false}
+                  accept={AVATAR_CONFIG.accept}
+                  beforeUpload={beforeAvatarUpload}
+                  customRequest={customUploadRequest}
+                >
+                  <div
+                    style={{
+                      width: 140,
+                      height: 140,
+                      borderRadius: '50%',
+                      overflow: 'hidden',
+                      position: 'relative',
+                      cursor: 'pointer',
+                      border: '1px solid #d9d9d9',
+                      background: '#fafafa',
+                    }}
+                  >
+                    {/* 已有头像 */}
+                    {avatarUrl ? (
+                      <>
+                        <img
+                          src={`${AVATAR_CONFIG.baseUrl}/api${avatarUrl}`}
+                          alt="avatar"
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                          }}
+                        />
+
+                        {/* hover 蒙版 */}
+                        <div
+                          className={styles.avatarMask}
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            background: 'rgba(0,0,0,0.38)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#fff',
+                            opacity: 0,
+                            transition: 'opacity 0.25s ease',
+                            borderRadius: '50%',
+                            backdropFilter: 'blur(1px)',
+                          }}
+                        >
+                          <UploadOutlined
+                            style={{
+                              fontSize: 26,
+                              marginBottom: 6,
+                            }}
+                          />
+                          <div
+                            style={{
+                              fontSize: 13,
+                              fontWeight: 500,
+                              letterSpacing: 1,
+                            }}
+                          >
+                            更换头像
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      /* 无头像 */
+                      <div
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#999',
+                        }}
+                      >
+                        <UploadOutlined style={{ fontSize: 32 }} />
+
+                        <div
+                          style={{
+                            marginTop: 10,
+                            fontSize: 14,
+                          }}
+                        >
+                          点击上传
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </Upload>
+              </ImgCrop>
+            </div>
           </Form.Item>
 
           <Form.Item label="用户名">
