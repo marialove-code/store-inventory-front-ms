@@ -3,9 +3,12 @@ import {
   Table, Button, Input, message, Modal, Switch, Space, Card, Typography, Checkbox, Spin
 } from 'antd';
 import {
-  SearchOutlined, ReloadOutlined, DeleteOutlined, UserOutlined
+  SearchOutlined, ReloadOutlined, DeleteOutlined, UserOutlined, PlusOutlined, EditOutlined
 } from '@ant-design/icons';
 import request from '../../utils/request';
+
+import { useLoginUser } from '@/context/LoginUserContext';
+import { usePermission } from '@/hooks/usePermission';
 
 const { Text } = Typography;
 
@@ -20,7 +23,6 @@ interface User {
   createTime: string;
 }
 
-// 角色实体
 interface Role {
   id: string;
   roleName: string;
@@ -29,6 +31,20 @@ interface Role {
 }
 
 const UserManagementPage: React.FC = () => {
+  const loginUser = useLoginUser();
+
+  // 直接写死权限标识，和后端返回完全对齐
+  const canAdd = usePermission('system:user:add') || usePermission('system:user:manage');
+  const canEdit = usePermission('system:user:edit') || usePermission('system:user:manage');
+  const canDelete = usePermission('system:user:delete') || usePermission('system:user:manage');
+  const canBatchDelete = usePermission('system:user:batchDelete') || usePermission('system:user:manage');
+  const canAssign = usePermission('system:user:assign') || usePermission('system:user:manage');
+  const canResetPwd = usePermission('system:user:resetPwd') || usePermission('system:user:manage');
+  const canChangeStatus = usePermission('system:user:changeStatus') || usePermission('system:user:manage');
+
+  // 调试用：查看权限判断结果
+  console.log('用户页权限判断:', { canAdd, canEdit, canDelete, canBatchDelete, canAssign, canResetPwd, canChangeStatus });
+
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
@@ -39,7 +55,6 @@ const UserManagementPage: React.FC = () => {
     total: 0
   });
 
-  // ========== 新增：分配角色弹窗状态 ==========
   const [roleModalVisible, setRoleModalVisible] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string>('');
   const [allRoles, setAllRoles] = useState<Role[]>([]);
@@ -48,9 +63,14 @@ const UserManagementPage: React.FC = () => {
 
   const dataFetchedRef = useRef(false);
 
-  /**
-   * 加载用户列表
-   */
+  if (!loginUser || !loginUser.permissions || loginUser.permissions.length === 0) {
+    return (
+      <Card bordered={false} style={{ minHeight: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <Spin tip="正在配置安全沙箱权限..." size="large" />
+      </Card>
+    );
+  }
+
   const loadUsers = async (pageNum = 1, pageSize = 10) => {
     setLoading(true);
     try {
@@ -73,14 +93,9 @@ const UserManagementPage: React.FC = () => {
       } else {
         message.error(res?.message || '获取数据失败');
       }
-
     } catch (err: any) {
       console.error('Fetch Error:', err);
-      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-        message.error('无权限访问');
-      } else {
-        message.error('加载用户列表失败，请检查网络或登录状态');
-      }
+      message.error('加载用户列表失败，请检查网络或登录状态');
     } finally {
       setLoading(false);
     }
@@ -99,7 +114,7 @@ const UserManagementPage: React.FC = () => {
   const handleReset = () => {
     setSearchParams({ keyword: '' });
     setSelectedRowKeys([]);
-    loadUsers(1, 10);
+    loadUsers(1, pagination.pageSize);
   };
 
   const handleDelete = (id: string) => {
@@ -115,11 +130,7 @@ const UserManagementPage: React.FC = () => {
           message.success('删除成功');
           loadUsers(pagination.current, pagination.pageSize);
         } catch (err: any) {
-          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-            message.error('无权限访问');
-          } else {
-            message.error('删除失败');
-          }
+          message.error('删除失败');
         }
       },
     });
@@ -141,11 +152,7 @@ const UserManagementPage: React.FC = () => {
           setSelectedRowKeys([]);
           loadUsers(1, pagination.pageSize);
         } catch (err: any) {
-          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-            message.error('无权限访问');
-          } else {
-            message.error('批量删除失败');
-          }
+          message.error('批量删除失败');
         }
       },
     });
@@ -160,11 +167,7 @@ const UserManagementPage: React.FC = () => {
           await request.put(`/sysUser/${id}/resetPassword`);
           message.success('密码重置成功');
         } catch (err: any) {
-          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-            message.error('无权限访问');
-          } else {
-            message.error('重置失败');
-          }
+          message.error('重置失败');
         }
       },
     });
@@ -178,20 +181,10 @@ const UserManagementPage: React.FC = () => {
       message.success('状态更新成功');
       setUsers(prev => prev.map(u => u.id === id ? { ...u, status } : u));
     } catch (err: any) {
-      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-        message.error('无权限访问');
-      } else {
-        message.error('状态修改失败');
-      }
+      message.error('状态修改失败');
     }
   };
 
-  // ========== 新增：打开分配角色弹窗 ==========
-  /**
-   * 打开分配角色弹窗
-   * 1. 加载系统所有正常状态的角色
-   * 2. 加载该用户已拥有的角色ID，自动回显勾选
-   */
   const handleOpenRoleModal = async (userId: string) => {
     setCurrentUserId(userId);
     setRoleModalVisible(true);
@@ -199,19 +192,15 @@ const UserManagementPage: React.FC = () => {
     setCheckedRoleIds([]);
 
     try {
-      // 第一步：获取系统所有正常角色
       const rolesRes = await request.get('/sysRole/listAll') as any;
       if (rolesRes.code === 200) {
-        // 只显示正常状态的角色
         setAllRoles(rolesRes.data.filter((role: Role) => role.status === 1));
       }
 
-      // 第二步：获取该用户已拥有的角色ID
       const idsRes = await request.get(`/sysUser/${userId}/roleIds`) as any;
       if (idsRes.code === 200) {
         setCheckedRoleIds(idsRes.data);
       }
-
     } catch (err) {
       message.error('加载角色数据失败，请稍后重试');
     } finally {
@@ -219,11 +208,6 @@ const UserManagementPage: React.FC = () => {
     }
   };
 
-  // ========== 新增：保存用户角色分配 ==========
-  /**
-   * 保存用户的角色分配
-   * 采用"先删后插"的逻辑，简单高效
-   */
   const handleSaveUserRole = async () => {
     try {
       await request.post(`/sysUser/${currentUserId}/role`, checkedRoleIds) as any;
@@ -261,35 +245,41 @@ const UserManagementPage: React.FC = () => {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
-      width: 100,
-      render: (st: number, record: User) => (
+      width: 120,
+      render: (st: number, record: User) => canChangeStatus ? (
         <Switch
           checked={st === 1}
-          loading={loading}
           onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)}
           checkedChildren="正常"
           unCheckedChildren="禁用"
         />
+      ) : (
+        <span>{st === 1 ? '正常' : '禁用'}</span>
       ),
     },
     {
       title: '操作',
       key: 'action',
       fixed: 'right' as const,
-      width: 240, // 调整宽度，放下三个按钮
+      width: 320,
       render: (_: any, record: User) => (
         <Space size="small">
-          <Button type="link" size="small" onClick={() => handleResetPwd(record.id)}>重置密码</Button>
-          {/* ========== 新增：分配角色按钮 ========== */}
-          <Button 
-            type="link" 
-            size="small" 
-            icon={<UserOutlined />} 
-            onClick={() => handleOpenRoleModal(record.id)}
-          >
-            分配角色
-          </Button>
-          <Button type="link" size="small" danger onClick={() => handleDelete(record.id)}>删除</Button>
+          {canResetPwd && (
+            <Button type="link" size="small" onClick={() => handleResetPwd(record.id)}>重置密码</Button>
+          )}
+          {canAssign && (
+            <Button 
+              type="link" 
+              size="small" 
+              icon={<UserOutlined />} 
+              onClick={() => handleOpenRoleModal(record.id)}
+            >
+              分配角色
+            </Button>
+          )}
+          {canDelete && (
+            <Button type="link" size="small" danger onClick={() => handleDelete(record.id)}>删除</Button>
+          )}
         </Space>
       ),
     },
@@ -314,15 +304,17 @@ const UserManagementPage: React.FC = () => {
           重置
         </Button>
 
-        <Button
-          type="primary"
-          danger
-          icon={<DeleteOutlined />}
-          disabled={selectedRowKeys.length === 0}
-          onClick={handleBatchDelete}
-        >
-          批量删除
-        </Button>
+        {canBatchDelete && (
+          <Button
+            type="primary"
+            danger
+            icon={<DeleteOutlined />}
+            disabled={selectedRowKeys.length === 0}
+            onClick={handleBatchDelete}
+          >
+            批量删除
+          </Button>
+        )}
         
         {selectedRowKeys.length > 0 && (
           <Text type="secondary">
@@ -351,7 +343,6 @@ const UserManagementPage: React.FC = () => {
         }}
       />
 
-      {/* ========== 新增：分配角色弹窗 ========== */}
       <Modal
         title="分配角色"
         open={roleModalVisible}

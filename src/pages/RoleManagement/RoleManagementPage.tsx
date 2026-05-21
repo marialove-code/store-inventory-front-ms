@@ -58,10 +58,11 @@ interface PermissionTreeNode extends DataNode {
 const RoleManagementPage: React.FC = () => {
   const loginUser = useLoginUser();
 
-  // 🚨 新增：声明五个细粒度操作权限变量
+  // 🚨 新增：声明六个细粒度操作权限变量
   const canAdd = usePermission(PERMISSIONS.ROLE.ADD);
   const canEdit = usePermission(PERMISSIONS.ROLE.EDIT);
   const canDelete = usePermission(PERMISSIONS.ROLE.DELETE);
+  const canBatchDelete = usePermission(PERMISSIONS.ROLE.BATCH_DELETE); // 👈 已加
   const canChangeStatus = usePermission(PERMISSIONS.ROLE.STATUS);
   const canAssignPerm = usePermission(PERMISSIONS.ROLE.ASSIGN);
 
@@ -199,7 +200,7 @@ const RoleManagementPage: React.FC = () => {
   const handleReset = () => {
     setSearchParams({ keyword: '' });
     setSelectedRowKeys([]);
-    loadRoles(1, 10);
+    loadRoles(1, pagination.pageSize);
   };
 
   /**
@@ -504,8 +505,8 @@ const RoleManagementPage: React.FC = () => {
           </Button>
         )}
         
-        {/* 🚨 修改：批量删除按钮加上 canDelete 权限判断 */}
-        {canDelete && (
+        {/* 🚨 批量删除 + 权限控制 */}
+        {canBatchDelete && (
           <Button
             type="primary"
             danger
@@ -516,6 +517,7 @@ const RoleManagementPage: React.FC = () => {
             批量删除
           </Button>
         )}
+
         {selectedRowKeys.length > 0 && (
           <Text type="secondary">已选 {selectedRowKeys.length} 项</Text>
         )}

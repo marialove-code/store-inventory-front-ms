@@ -8,14 +8,13 @@ import {
   Switch,
   Space,
   Card,
-  Typography,
   Form,
   TreeSelect,
+  Select,
+  Spin
 } from 'antd';
-
 import type { ColumnsType } from 'antd/es/table';
 import type { DataNode } from 'antd/es/tree';
-
 import {
   SearchOutlined,
   ReloadOutlined,
@@ -24,8 +23,12 @@ import {
 } from '@ant-design/icons';
 
 import request from '../../utils/request';
+// 全局安全上下文、权限判定 Hook 以及你的配置常量
+import { useLoginUser } from '@/context/LoginUserContext';
+import { usePermission } from '@/hooks/usePermission';
+import { PERMISSIONS } from '@/constants/permissions';
 
-const { Text } = Typography;
+const { Option } = Select;
 
 /**
  * 权限实体
@@ -54,19 +57,27 @@ interface PermissionTreeNode extends DataNode {
 }
 
 const PermissionManagementPage: React.FC = () => {
+  const loginUser = useLoginUser();
+
+  // 使用可选链 ?. 防御降级，确保就算常量文件缓存没更新也绝不挂掉白屏
+  const canAdd = usePermission(PERMISSIONS?.PERMISSION?.ADD || 'system:permission:add');
+  const canEdit = usePermission(PERMISSIONS?.PERMISSION?.EDIT || 'system:permission:edit');
+  const canDelete = usePermission(PERMISSIONS?.PERMISSION?.DELETE || 'system:permission:delete');
+  const canChangeStatus = usePermission(PERMISSIONS?.PERMISSION?.STATUS || 'system:permission:changeStatus');
 
   /**
    * 基础状态
    */
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [loading, setLoading] = useState(false);
+  const [statusLoadingId, setStatusLoadingId] = useState('');
 
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-
+  // 🛠️ 删除了 selectedRowKeys 状态，不再记录选中的行
   const [searchParams, setSearchParams] = useState({
-    keyword: ''
+    keyword: '',
+    permType: undefined as string | undefined,
+    status: undefined as number | undefined
   });
-
   const [pagination, setPagination] = useState({
     current: 1,
     pageSize: 10,
@@ -84,6 +95,15 @@ const PermissionManagementPage: React.FC = () => {
   const [permTreeData, setPermTreeData] = useState<PermissionTreeNode[]>([]);
   const [treeLoading, setTreeLoading] = useState(false);
 
+  // ====================== ⚡ 异步数据防闪烁安全沙箱 ======================
+  if (!loginUser || !loginUser.permissions || loginUser.permissions.length === 0) {
+    return (
+      <Card bordered={false} style={{ minHeight: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <Spin tip="正在配置安全沙箱权限..." size="large" />
+      </Card>
+    );
+  }
+
   /**
    * 加载权限列表
    */
@@ -93,11 +113,12 @@ const PermissionManagementPage: React.FC = () => {
       const res = await request.get('/sysPermission/list', {
         params: {
           keyword: searchParams.keyword,
+          permType: searchParams.permType,
+          status: searchParams.status,
           pageNum,
           pageSize
         }
       }) as any;
-
       if (res?.code === 200) {
         const pageData = res.data;
         setPermissions(pageData.records || []);
@@ -111,14 +132,18 @@ const PermissionManagementPage: React.FC = () => {
       }
     } catch (err: any) {
       console.error(err);
-      message.error('加载权限列表失败');
+      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+        message.error('无权限访问');
+      } else {
+        message.error('加载权限列表失败');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   /**
-   * 加载权限树（用于上级选择）
+   * 加载权限树
    */
   const loadPermTree = async () => {
     setTreeLoading(true);
@@ -129,7 +154,7 @@ const PermissionManagementPage: React.FC = () => {
           return nodes.map(node => ({
             key: node.id,
             title: node.permName,
-            value: node.id, // TreeSelect 需要 value 属性
+            value: node.id, 
             children: node.children && node.children.length > 0 ? convertTree(node.children) : undefined
           }));
         };
@@ -142,44 +167,28 @@ const PermissionManagementPage: React.FC = () => {
     }
   };
 
-  /**
-   * 页面初始化
-   */
   useEffect(() => {
     loadPermissions();
     loadPermTree();
   }, []);
 
-  /**
-   * 搜索
-   */
   const handleSearch = () => {
     loadPermissions(1, pagination.pageSize);
   };
 
-  /**
-   * 重置
-   */
   const handleReset = () => {
-    setSearchParams({ keyword: '' });
-    setSelectedRowKeys([]);
+    setSearchParams({ keyword: '', permType: undefined, status: undefined });
+    // 🛠️ 移除了重置多选 key 的操作
     loadPermissions(1, 10);
   };
 
-  /**
-   * 打开新增
-   */
   const handleAdd = () => {
     setEditingPerm(null);
     form.resetFields();
-    // 默认值：类型为菜单(C)，状态为正常
     form.setFieldsValue({ status: true, permType: 'C', sort: 0 });
     setModalVisible(true);
   };
 
-  /**
-   * 打开编辑
-   */
   const handleEdit = (record: Permission) => {
     setEditingPerm(record);
     form.setFieldsValue({
@@ -196,9 +205,6 @@ const PermissionManagementPage: React.FC = () => {
     setModalVisible(true);
   };
 
-  /**
-   * 保存权限
-   */
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
@@ -217,16 +223,12 @@ const PermissionManagementPage: React.FC = () => {
 
       setModalVisible(false);
       loadPermissions(pagination.current, pagination.pageSize);
-      // 保存后刷新上级树，避免新增后上级列表没更新
       loadPermTree();
     } catch (err) {
       message.error(editingPerm ? '编辑失败' : '新增失败');
     }
   };
 
-  /**
-   * 删除权限
-   */
   const handleDelete = (id: string) => {
     Modal.confirm({
       title: '确认删除',
@@ -241,15 +243,33 @@ const PermissionManagementPage: React.FC = () => {
           loadPermissions(pagination.current, pagination.pageSize);
           loadPermTree();
         } catch (err: any) {
-          message.error('删除失败');
+          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+            message.error('无权限访问');
+          } else {
+            message.error('删除失败');
+          }
         }
       }
     });
   };
 
-  /**
-   * 表格列配置
-   */
+  const handleStatusChange = async (id: string, status: number) => {
+    try {
+      setStatusLoadingId(id);
+      await request.put(`/sysPermission/${id}/status`, null, { params: { status } });
+      message.success('状态更新成功');
+      setPermissions(prev => prev.map(item => item.id === id ? { ...item, status } : item));
+    } catch (err: any) {
+      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+        message.error('无权限访问');
+      } else {
+        message.error('状态修改失败');
+      }
+    } finally {
+      setStatusLoadingId('');
+    }
+  };
+
   const columns: ColumnsType<Permission> = [
     {
       title: '#',
@@ -298,8 +318,16 @@ const PermissionManagementPage: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       width: 100,
-      render: (st) => (
-        <Switch checked={st === 1} checkedChildren="正常" unCheckedChildren="禁用" disabled />
+      render: (st, record) => canChangeStatus ? (
+        <Switch
+          checked={st === 1}
+          loading={statusLoadingId === record.id}
+          checkedChildren="正常"
+          unCheckedChildren="禁用"
+          onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)}
+        />
+      ) : (
+        <span>{st === 1 ? '正常' : '禁用'}</span>
       )
     },
     {
@@ -314,22 +342,26 @@ const PermissionManagementPage: React.FC = () => {
       fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          <Button
-            type="link"
-            size="small"
-            icon={<EditOutlined />}
-            onClick={() => handleEdit(record)}
-          >
-            编辑
-          </Button>
-          <Button
-            type="link"
-            size="small"
-            danger
-            onClick={() => handleDelete(record.id)}
-          >
-            删除
-          </Button>
+          {canEdit && (
+            <Button
+              type="link"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(record)}
+            >
+              编辑
+            </Button>
+          )}
+          {canDelete && (
+            <Button
+              type="link"
+              size="small"
+              danger
+              onClick={() => handleDelete(record.id)}
+            >
+              删除
+            </Button>
+          )}
         </Space>
       )
     }
@@ -337,41 +369,60 @@ const PermissionManagementPage: React.FC = () => {
 
   return (
     <Card bordered={false} style={{ minHeight: '100%' }}>
-      {/* 搜索栏 */}
+      {/* 条件过滤过滤栏 */}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16, flexWrap: 'wrap' }}>
         <Input
           placeholder="输入权限名称查询"
           allowClear
           value={searchParams.keyword}
-          onChange={(e) => setSearchParams({ keyword: e.target.value })}
+          onChange={(e) => setSearchParams({ ...searchParams, keyword: e.target.value })}
           onPressEnter={handleSearch}
-          style={{ width: 240 }}
+          style={{ width: 200 }}
         />
+        <Select
+          placeholder="请选择类型"
+          allowClear
+          style={{ width: 120 }}
+          value={searchParams.permType}
+          onChange={(val) => setSearchParams({ ...searchParams, permType: val })}
+        >
+          <Option value="M">目录</Option>
+          <Option value="C">菜单</Option>
+          <Option value="F">按钮</Option>
+        </Select>
+        <Select
+          placeholder="请选择状态"
+          allowClear
+          style={{ width: 120 }}
+          value={searchParams.status}
+          onChange={(val) => setSearchParams({ ...searchParams, status: val })}
+        >
+          <Option value={1}>正常</Option>
+          <Option value={0}>禁用</Option>
+        </Select>
         <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
           搜索
         </Button>
         <Button icon={<ReloadOutlined />} onClick={handleReset}>
           重置
         </Button>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增权限
-        </Button>
-        {selectedRowKeys.length > 0 && (
-          <Text type="secondary">已选 {selectedRowKeys.length} 项</Text>
+        
+        {canAdd && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+            新增权限
+          </Button>
         )}
+        {/* 🛠️ 移除了底部的已选 X 项提示 */}
       </div>
 
-      {/* 列表表格 */}
+      {/* 表格数据 */}
       <Table<Permission>
         rowKey="id"
         loading={loading}
         columns={columns}
         dataSource={permissions}
         scroll={{ x: 1200 }}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: (keys) => setSelectedRowKeys(keys)
-        }}
+        // 🛠️ 彻底移除了 rowSelection 属性，这样就不会显示复选框列了
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
@@ -382,7 +433,7 @@ const PermissionManagementPage: React.FC = () => {
         }}
       />
 
-      {/* 新增/编辑权限模态框 */}
+      {/* 新增/编辑权限弹窗 */}
       <Modal
         title={editingPerm ? '编辑权限' : '新增权限'}
         open={modalVisible}
@@ -413,21 +464,19 @@ const PermissionManagementPage: React.FC = () => {
           >
             <Input placeholder="请输入权限名称" />
           </Form.Item>
+          
           <Form.Item
             name="permType"
             label="权限类型"
             rules={[{ required: true, message: '请选择权限类型' }]}
           >
-            <Input.Group>
-              <Form.Item name="permType" noStyle>
-                <select style={{ width: '100%', height: 32, borderRadius: 6, border: '1px solid #d9d9d9', padding: '0 11px' }}>
-                  <option value="M">目录</option>
-                  <option value="C">菜单</option>
-                  <option value="F">按钮</option>
-                </select>
-              </Form.Item>
-            </Input.Group>
+            <Select placeholder="请选择权限类型">
+              <Option value="M">目录</Option>
+              <Option value="C">菜单</Option>
+              <Option value="F">按钮</Option>
+            </Select>
           </Form.Item>
+
           <Form.Item
             name="path"
             label="路由地址"

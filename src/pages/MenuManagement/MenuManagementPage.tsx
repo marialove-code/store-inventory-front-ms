@@ -1,24 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Table, Button, Input, message, Modal, Switch, Space, Card, Form, InputNumber, Select
+  Table, Button, Input, message, Modal, Switch, Space, Card, Form, InputNumber, Select, Spin
 } from 'antd';
 import {
-  SearchOutlined, ReloadOutlined, PlusOutlined, EditOutlined
+  SearchOutlined, ReloadOutlined, PlusOutlined, EditOutlined, DeleteOutlined
 } from '@ant-design/icons';
 import request from '../../utils/request';
 
-const { Option } = Select;
+// 🚨 权限依赖完全对齐
+import { useLoginUser } from '@/context/LoginUserContext';
+import { usePermission } from '@/hooks/usePermission';
+import { PERMISSIONS } from '@/constants/permissions';
+
 const FormItem = Form.Item;
 
 // 菜单实体
 interface Menu {
   id: string;
   parentId: string;
-  permName: string; 
+  permName: string;
   path?: string;
   component?: string;
   icon?: string;
-  permType: 'M' | 'C' | 'F'; // M:目录, C:菜单, F:按钮
+  permType: 'M' | 'C' | 'F';
   permCode?: string;
   sort: number;
   status: number;
@@ -32,8 +36,17 @@ interface MenuTreeNode extends Menu {
 }
 
 const MenuManagementPage: React.FC = () => {
+  const loginUser = useLoginUser();
+
+  // 🚨 权限标识降级链防御
+  const canAdd = usePermission(PERMISSIONS?.MENU?.ADD || PERMISSIONS?.PERMISSION?.ADD || 'system:menu:add');
+  const canEdit = usePermission(PERMISSIONS?.MENU?.EDIT || PERMISSIONS?.PERMISSION?.EDIT || 'system:menu:edit');
+  const canDelete = usePermission(PERMISSIONS?.MENU?.DELETE || PERMISSIONS?.PERMISSION?.DELETE || 'system:menu:delete');
+  const canChangeStatus = usePermission(PERMISSIONS?.MENU?.STATUS || PERMISSIONS?.PERMISSION?.STATUS || 'system:menu:changeStatus');
+
   const [menus, setMenus] = useState<Menu[]>([]);
   const [loading, setLoading] = useState(false);
+  const [statusLoadingId, setStatusLoadingId] = useState<string>('');
   const [searchParams, setSearchParams] = useState({ keyword: '' });
   const [treeData, setTreeData] = useState<MenuTreeNode[]>([]);
 
@@ -48,8 +61,17 @@ const MenuManagementPage: React.FC = () => {
 
   const dataFetchedRef = useRef(false);
 
+  // ====================== ⚡ 异步数据防闪烁骨架（完全对齐用户管理页） ======================
+  if (!loginUser || !loginUser.permissions || loginUser.permissions.length === 0) {
+    return (
+      <Card bordered={false} style={{ minHeight: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <Spin tip="正在配置安全沙箱权限..." size="large" />
+      </Card>
+    );
+  }
+
   /**
-   * 清洗树结构：如果 children 为空数组，将其设为 undefined，避免 Antd 表格显示无意义的展开箭头
+   * 清洗树结构
    */
   const cleanTreeData = (data: Menu[]): MenuTreeNode[] => {
     return data.map(item => {
@@ -57,7 +79,7 @@ const MenuManagementPage: React.FC = () => {
       if (item.children && item.children.length > 0) {
         node.children = cleanTreeData(item.children);
       } else {
-        node.children = undefined; // 斩断空子集，隐藏展开 [+ ] 图标
+        node.children = undefined;
       }
       return node;
     });
@@ -76,12 +98,8 @@ const MenuManagementPage: React.FC = () => {
       if (res?.code === 200) {
         const list: Menu[] = res.data || [];
         setMenus(list);
-        
-        // 清洗数据并设置表格源
         const cleanedData = cleanTreeData(list);
         setTreeData(cleanedData);
-
-        // 【核心修复】默认只展开一级菜单：提取第一层所有节点的 id
         const firstLevelIds = cleanedData.map(item => item.id);
         setExpandedRowKeys(firstLevelIds);
       } else {
@@ -89,7 +107,11 @@ const MenuManagementPage: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Fetch Error:', err);
-      message.error('加载菜单失败，请检查网络或登录状态');
+      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+        message.error('无权限访问');
+      } else {
+        message.error('加载菜单失败');
+      }
     } finally {
       setLoading(false);
     }
@@ -109,19 +131,9 @@ const MenuManagementPage: React.FC = () => {
   // 重置
   const handleReset = () => {
     setSearchParams({ keyword: '' });
-    // 注意：这里由于 setState 是异步的，直接传空对象去查询
-    setLoading(true);
-    request.get('/system/menu/list', { params: { keyword: '' } })
-      .then((res: any) => {
-        if (res?.code === 200) {
-          const list = res.data || [];
-          const cleaned = cleanTreeData(list);
-          setMenus(list);
-          setTreeData(cleaned);
-          setExpandedRowKeys(cleaned.map(item => item.id));
-        }
-      })
-      .finally(() => setLoading(false));
+    setTimeout(() => {
+      loadMenus();
+    }, 0);
   };
 
   // 新增菜单
@@ -132,7 +144,7 @@ const MenuManagementPage: React.FC = () => {
     form.setFieldsValue({
       parentId: '0',
       permType: 'M',
-      status: 1,
+      status: true, // true 对应正常（后端为 1）
       sort: 0
     });
     setModalVisible(true);
@@ -142,7 +154,11 @@ const MenuManagementPage: React.FC = () => {
   const handleEdit = (record: Menu) => {
     setModalTitle('编辑菜单');
     setCurrentMenu(record);
-    form.setFieldsValue({ ...record });
+    form.setFieldsValue({
+      ...record,
+      // ✅ 状态反置纠正：1 状态代表正常，对应 Switch 开关的 true 开
+      status: record.status === 1
+    });
     setModalVisible(true);
   };
 
@@ -156,131 +172,137 @@ const MenuManagementPage: React.FC = () => {
       cancelText: '取消',
       onOk: async () => {
         try {
-          await request.delete(`/sysMenu/${id}`);
+          await request.delete(`/system/menu/${id}`);
           message.success('删除成功');
           loadMenus();
         } catch (err: any) {
-          message.error('删除失败');
+          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
+            message.error('无权限访问');
+          } else {
+            message.error('删除失败');
+          }
         }
       }
     });
   };
 
-  // 修改状态
+  // ====================== ✅ 状态修改逻辑（完全拉齐用户页） ======================
   const handleStatusChange = async (id: string, status: number) => {
     try {
-      await request.put(`/sysMenu/${id}/status`, null, { params: { status } });
+      setStatusLoadingId(id);
+      // 调用后端 PUT 接口，对齐用户页传参规范
+      await request.put(`/system/menu/${id}/status`, null, {
+        params: { status }
+      });
       message.success('状态更新成功');
-      loadMenus();
-    } catch (err: any) {
+
+      // ✅ 树结构本地状态 map 局部清洗，彻底同步数据且防止刷新闪烁
+      const updateNode = (list: MenuTreeNode[]): MenuTreeNode[] =>
+        list.map(node => {
+          if (node.id === id) return { ...node, status };
+          if (node.children) return { ...node, children: updateNode(node.children) };
+          return node;
+        });
+
+      setTreeData(prev => updateNode(prev));
+    } catch (err) {
       message.error('状态修改失败');
+    } finally {
+      setStatusLoadingId('');
     }
   };
 
   // 保存菜单
   const handleSaveMenu = async () => {
     try {
-      const params = await form.validateFields();
+      const values = await form.validateFields();
+      const submitData = {
+        ...values,
+        // ✅ 表单向后端提交时，将 Switch 布尔值正常转成 1 或 0
+        status: values.status ? 1 : 0
+      };
+
       if (currentMenu) {
-        await request.put(`/sysMenu/${currentMenu.id}`, params);
+        await request.put(`/system/menu/${currentMenu.id}`, submitData);
         message.success('菜单更新成功');
       } else {
-        await request.post('/sysMenu', params);
+        await request.post('/system/menu', submitData);
         message.success('菜单新增成功');
       }
       setModalVisible(false);
       loadMenus();
-    } catch (err: any) {
-      // 表单校验失败或请求失败
+    } catch (err) {
+      message.error(currentMenu ? '更新失败' : '新增失败');
     }
   };
 
+  // 展平用于弹窗上级菜单选择（防止自身及按钮级循环嵌套）
+  const flattenMenuOptions = (list: Menu[]): Menu[] => {
+    let result: Menu[] = [];
+    list.forEach(item => {
+      if (currentMenu && item.id === currentMenu.id) return;
+      if (item.permType === 'F') return; // 按钮不能作为父节点
+      result.push(item);
+      if (item.children) result = result.concat(flattenMenuOptions(item.children));
+    });
+    return result;
+  };
+
+  const menuOptions = flattenMenuOptions(menus);
+
+  // ✅ 完全废弃旧版组件式 Option 写法，拥抱标准配置数组（防止 Antd5 环境挂载白屏）
+  const parentSelectOptions = [
+    { value: '0', label: '根目录' },
+    ...menuOptions.map(item => ({ value: item.id, label: item.permName }))
+  ];
+
+  const permTypeOptions = [
+    { value: 'M', label: '目录' },
+    { value: 'C', label: '菜单' },
+    { value: 'F', label: '按钮' }
+  ];
+  console.log('canChangeStatus:', canChangeStatus);
+
   // 表格列定义
   const columns = [
+    { title: '菜单名称', dataIndex: 'permName', key: 'permName', width: 220 },
+    { title: '图标', dataIndex: 'icon', key: 'icon', width: 80, render: (i: string) => i || '-' },
+    { title: '路由地址', dataIndex: 'path', key: 'path', width: 180, render: (p: string) => p || '-' },
+    { title: '组件路径', dataIndex: 'component', key: 'component', width: 220, render: (c: string) => c || '-' },
+    { title: '权限标识', dataIndex: 'permCode', key: 'permCode', width: 200, render: (code: string) => code || '-' },
     {
-      title: '菜单名称',
-      dataIndex: 'permName',
-      key: 'permName',
-      width: 220
+      title: '类型', dataIndex: 'permType', key: 'permType', width: 100,
+      render: (t: string) => ({ M: '目录', C: '菜单', F: '按钮' }[t] || t)
     },
-    {
-      title: '图标',
-      dataIndex: 'icon',
-      key: 'icon',
-      width: 80,
-      render: (i: string) => i || '-'
-    },
-    {
-      title: '路由地址',
-      dataIndex: 'path',
-      key: 'path',
-      width: 180,
-      render: (p: string) => p || '-'
-    },
-    {
-      title: '组件路径',
-      dataIndex: 'component',
-      key: 'component',
-      width: 220,
-      render: (c: string) => c || '-'
-    },
-    {
-      title: '权限标识',
-      dataIndex: 'permCode',
-      key: 'permCode',
-      width: 200,
-      render: (code: string) => code || '-'
-    },
-    {
-      title: '类型',
-      dataIndex: 'permType',
-      key: 'permType',
-      width: 100,
-      render: (t: string) => {
-        // 【核心修复】对应后端的真实映射关系：M为目录，C为菜单，F为按钮
-        const map: Record<string, string> = { M: '目录', C: '菜单', F: '按钮' };
-        return map[t] || t;
-      }
-    },
-    {
-      title: '排序',
-      dataIndex: 'sort',
-      key: 'sort',
-      width: 80
-    },
+    { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
+
+    // ====================== ✅ 状态开关颜色与交互（与用户管理页 100% 对齐） ======================
     {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
-      width: 100,
-      render: (st: number, record: Menu) => (
-        <Switch
-          checked={st === 1}
-          onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)}
-          checkedChildren="正常"
-          unCheckedChildren="禁用"
-        />
-      )
+      width: 120,
+      render: (st: number, record: Menu) =>
+        canChangeStatus ? (
+          <Switch
+            checked={st === 1} // 1 代表正常启用
+            loading={statusLoadingId === record.id}
+            onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)} // val 为开（true）传 1，关传 0
+            checkedChildren="正常"
+            unCheckedChildren="禁用"
+          />
+        ) : (
+          <span>{st === 1 ? '正常' : '禁用'}</span>
+        )
     },
+
+    { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180, render: (t: string) => t || '-' },
     {
-      title: '创建时间',
-      dataIndex: 'createTime',
-      key: 'createTime',
-      width: 180,
-      render: (time: string) => time || '-'
-    },
-    {
-      title: '操作',
-      key: 'action',
-      width: 220,
+      title: '操作', key: 'action', width: 160, fixed: 'right' as const,
       render: (_: any, record: Menu) => (
         <Space size="small">
-          <Button type="link" size="small" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
-            编辑
-          </Button>
-          <Button type="link" size="small" danger onClick={() => handleDelete(record.id)}>
-            删除
-          </Button>
+          {canEdit && <Button type="link" size="small" icon={<EditOutlined />} onClick={() => handleEdit(record)}>编辑</Button>}
+          {canDelete && <Button type="link" size="small" danger onClick={() => handleDelete(record.id)}>删除</Button>}
         </Space>
       )
     }
@@ -298,15 +320,9 @@ const MenuManagementPage: React.FC = () => {
           onPressEnter={handleSearch}
           style={{ width: 240 }}
         />
-        <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
-          搜索
-        </Button>
-        <Button icon={<ReloadOutlined />} onClick={handleReset}>
-          重置
-        </Button>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增菜单
-        </Button>
+        <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>搜索</Button>
+        <Button icon={<ReloadOutlined />} onClick={handleReset}>重置</Button>
+        {canAdd && <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>新增菜单</Button>}
       </div>
 
       {/* 树形表格 */}
@@ -318,9 +334,8 @@ const MenuManagementPage: React.FC = () => {
         pagination={false}
         scroll={{ x: 1500 }}
         expandable={{
-          expandedRowKeys: expandedRowKeys,
-          onExpandedRowsChange: (keys) => setExpandedRowKeys(keys as string[]),
-          expandRowByClick: false, // 建议改为 false，点击行整行触发容易误触编辑/状态开关
+          expandedRowKeys,
+          onExpandedRowsChange: keys => setExpandedRowKeys(keys as string[]),
         }}
       />
 
@@ -333,53 +348,42 @@ const MenuManagementPage: React.FC = () => {
         maskClosable={false}
         width={600}
       >
-        <Form form={form} labelCol={{ span: 5 }} wrapperCol={{ span: 19 }}>
-          <FormItem label="上级菜单" name="parentId">
-            <Select placeholder="请选择上级菜单" allowClear>
-              <Option value="0">根目录</Option>
-              {menus.map(item => (
-                <Option key={item.id} value={item.id}>{item.permName}</Option>
-              ))}
-            </Select>
+        <Form form={form} layout="vertical">
+          {/* ✅ 改用安全且受控的 options 配置数据渲染下拉菜单 */}
+          <FormItem label="上级菜单" name="parentId" rules={[{ required: true, message: '请选择上级菜单' }]}>
+            <Select placeholder="请选择上级菜单" options={parentSelectOptions} />
           </FormItem>
 
           <FormItem label="菜单名称" name="permName" rules={[{ required: true, message: '请输入菜单名称' }]}>
             <Input placeholder="请输入菜单名称" />
           </FormItem>
 
-          <FormItem label="菜单类型" name="permType" rules={[{ required: true }]}>
-            <Select>
-              <Option value="M">目录</Option>
-              <Option value="C">菜单</Option>
-              <Option value="F">按钮</Option>
-            </Select>
+          <FormItem label="菜单类型" name="permType" rules={[{ required: true, message: '请选择菜单类型' }]}>
+            <Select placeholder="请选择菜单类型" options={permTypeOptions} />
           </FormItem>
 
           <FormItem label="路由地址" name="path">
-            <Input placeholder="/system/menu" />
+            <Input placeholder="请输入路由地址，例如：/system/menu" />
           </FormItem>
 
           <FormItem label="组件路径" name="component">
-            <Input placeholder="system/menu/index" />
+            <Input placeholder="请输入组件路径，例如：system/menu/index" />
           </FormItem>
 
           <FormItem label="权限标识" name="permCode">
-            <Input placeholder="system:menu:list" />
+            <Input placeholder="请输入权限标识，例如：system:menu:list" />
           </FormItem>
 
           <FormItem label="图标" name="icon">
-            <Input placeholder="MenuOutlined" />
+            <Input placeholder="请输入组件图标，例如：MenuOutlined" />
           </FormItem>
 
-          <FormItem label="排序" name="sort">
-            <InputNumber style={{ width: '100%' }} min={0} />
+          <FormItem label="排序" name="sort" rules={[{ required: true, message: '请填写排序号' }]}>
+            <InputNumber style={{ width: '100%' }} min={0} placeholder="值越小越靠前" />
           </FormItem>
 
-          <FormItem label="状态" name="status">
-            <Select>
-              <Option value={1}>正常</Option>
-              <Option value={0}>禁用</Option>
-            </Select>
+          <FormItem label="状态" name="status" valuePropName="checked">
+            <Switch checkedChildren="正常" unCheckedChildren="禁用" />
           </FormItem>
         </Form>
       </Modal>
