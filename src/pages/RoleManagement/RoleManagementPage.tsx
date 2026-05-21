@@ -106,6 +106,20 @@ const RoleManagementPage: React.FC = () => {
     return keys;
   };
 
+  // 获取前两级 key
+const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
+  let keys: React.Key[] = [];
+  nodes.forEach(node => {
+    keys.push(node.key); // 第一层
+    if (node.children && node.children.length > 0) {
+      node.children.forEach(child => {
+        keys.push(child.key); // 第二层
+      });
+    }
+  });
+  return keys;
+};
+
   /**
    * 加载角色列表
    */
@@ -338,9 +352,7 @@ const RoleManagementPage: React.FC = () => {
         /**
          * 默认展开一级
          */
-        setExpandedKeys(
-          treeData.map(item => item.key)
-        );
+        setExpandedKeys(getFirstTwoLevelKeys(treeData));
       }
     
       // 查询角色已有权限
