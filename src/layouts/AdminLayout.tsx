@@ -167,6 +167,11 @@ export default function AdminLayout() {
   const [avatarUrl, setAvatarUrl] = useState('');
 
   /**
+ * 菜单展开状态
+ */
+  const [openKeys, setOpenKeys] = useState<string[]>([]);
+
+  /**
    * 获取当前登录用户
    */
   const loadCurrentUser = useCallback(async () => {
@@ -191,6 +196,13 @@ export default function AdminLayout() {
       const data = res.data || res;
       const antMenu = convertBackendMenuToAnt(data);
       setMenuItems(antMenu || []);
+
+      /**
+       * 默认展开一级菜单
+       */
+      setOpenKeys(
+        (antMenu || []).map((item: any) => item.key)
+      );
     } catch (err) {
       console.error('菜单加载失败', err);
     }
@@ -487,10 +499,34 @@ export default function AdminLayout() {
             <Menu
               mode="inline"
               inlineCollapsed={collapsed}
-              // 【修复点】使用不带斜杠的键进行无冲突匹配
+
+              /**
+               * 默认展开一级菜单
+               */
+              openKeys={collapsed ? [] : openKeys}
+
+              /**
+               * 菜单展开收起
+               */
+              onOpenChange={(keys) =>
+                setOpenKeys(keys as string[])
+              }
+
+              /**
+               * 当前选中菜单
+               */
               selectedKeys={[currentSelectedKey]}
+
+              /**
+               * 菜单数据
+               */
               items={menuItems}
+
+              /**
+               * 点击菜单
+               */
               onClick={onMenuClick}
+
               style={{
                 borderRight: 0,
                 background: 'transparent',

@@ -74,6 +74,8 @@ const RoleManagementPage: React.FC = () => {
     total: 0
   });
 
+  const [submitPermIds, setSubmitPermIds] = useState<React.Key[]>([]);
+
   /**
    * 新增/编辑角色
    */
@@ -89,8 +91,10 @@ const RoleManagementPage: React.FC = () => {
   const [permissionTree, setPermissionTree] = useState<PermissionTreeNode[]>([]);
   const [checkedPermIds, setCheckedPermIds] = useState<React.Key[]>([]);
   const [permLoading, setPermLoading] = useState(false);
+  // 👇 新增：控制展开状态
+  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
 
-  // 👇 👇 👇 【关键】递归获取所有节点 key
+  // 递归获取所有节点 key
   const getAllNodeKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
     let keys: React.Key[] = [];
     nodes.forEach(node => {
@@ -293,30 +297,86 @@ const RoleManagementPage: React.FC = () => {
     setPermModalVisible(true);
     setPermLoading(true);
     setCheckedPermIds([]);
+    setExpandedKeys([]); // 打开时重置
 
     try {
+
+      /**
+       * 权限树数据
+       */
+      let treeData: PermissionTreeNode[] = [];
+    
       // 查询权限树
-      const treeRes = await request.get('/sysRole/permission/tree') as any;
+      const treeRes = await request.get(
+        '/sysRole/permission/tree'
+      ) as any;
+    
       if (treeRes.code === 200) {
-        const convertTree = (nodes: any[]): PermissionTreeNode[] => {
+    
+        const convertTree = (
+          nodes: any[]
+        ): PermissionTreeNode[] => {
+    
           return nodes.map(node => ({
             key: node.id,
             title: node.permName,
-            children: node.children && node.children.length > 0 ? convertTree(node.children) : undefined
+            children:
+              node.children &&
+              node.children.length > 0
+                ? convertTree(node.children)
+                : []
           }));
         };
-        setPermissionTree(convertTree(treeRes.data));
+    
+        treeData = convertTree(treeRes.data);
+    
+        /**
+         * 设置权限树
+         */
+        setPermissionTree(treeData);
+    
+        /**
+         * 默认展开一级
+         */
+        setExpandedKeys(
+          treeData.map(item => item.key)
+        );
       }
-
+    
       // 查询角色已有权限
-      const idsRes = await request.get(`/sysRole/${roleId}/permissionIds`) as any;
+      const idsRes = await request.get(
+        `/sysRole/${roleId}/permissionIds`
+      ) as any;
+    
       if (idsRes.code === 200) {
-        setCheckedPermIds(idsRes.data);
+    
+        /**
+         * Tree真正选中的key
+         */
+        const checkedKeys = filterCheckedKeys(
+          treeData,
+          idsRes.data
+        );
+    
+        /**
+         * 页面展示
+         */
+        setCheckedPermIds(checkedKeys);
+    
+        /**
+         * 后台提交
+         */
+        setSubmitPermIds(idsRes.data);
       }
+    
     } catch (err) {
+    
       message.error('加载权限数据失败');
+    
     } finally {
+    
       setPermLoading(false);
+    
     }
   };
 
@@ -326,19 +386,97 @@ const RoleManagementPage: React.FC = () => {
   const handleClosePermModal = () => {
     setPermModalVisible(false);
     setCurrentRoleId('');
+  
+    /**
+     * 页面选中
+     */
     setCheckedPermIds([]);
+  
+    /**
+     * 提交后台
+     */
+    setSubmitPermIds([]);
+  
+    /**
+     * 树数据
+     */
     setPermissionTree([]);
+  
+    /**
+     * 展开状态
+     */
+    setExpandedKeys([]);
   };
+
+
+  const filterCheckedKeys = (
+  tree: PermissionTreeNode[],
+  ids: React.Key[]
+): React.Key[] => {
+
+  const result: React.Key[] = [];
+
+  const loop = (nodes: PermissionTreeNode[]) => {
+
+    nodes.forEach(node => {
+
+      /**
+       * 子节点
+       */
+      if (!node.children || node.children.length === 0) {
+
+        if (ids.includes(node.key)) {
+          result.push(node.key);
+        }
+
+        return;
+      }
+
+      /**
+       * 判断是否全部子节点都存在
+       */
+      const childKeys = getAllNodeKeys(node.children);
+
+      const allChecked = childKeys.every(key =>
+        ids.includes(key)
+      );
+
+      /**
+       * 全部子节点都选中
+       * 才让父节点真选
+       */
+      if (allChecked && ids.includes(node.key)) {
+        result.push(node.key);
+      }
+
+      loop(node.children);
+    });
+  };
+
+  loop(tree);
+
+  return [...new Set(result)];
+};
+
+
 
   /**
    * 保存权限
    */
   const handleSavePerm = async () => {
     try {
-      const uniquePermIds = [...new Set(checkedPermIds)];
-      await request.post(`/sysRole/${currentRoleId}/permission`, uniquePermIds);
+  
+      const uniquePermIds = [...new Set(submitPermIds)];
+  
+      await request.post(
+        `/sysRole/${currentRoleId}/permission`,
+        uniquePermIds
+      );
+  
       message.success('权限分配成功');
+  
       handleClosePermModal();
+  
     } catch (err) {
       message.error('权限分配失败');
     }
@@ -523,40 +661,48 @@ const RoleManagementPage: React.FC = () => {
         maskClosable={false}
       >
         <Spin spinning={permLoading}>
-          <Tree
-            checkable
-            // ✅ 修复：默认展开根节点
-            expandedKeys={permissionTree.map(item => item.key)}
-            treeData={permissionTree}
-            checkedKeys={checkedPermIds}
-            onCheck={(checkedKeys) => {
-              const currentKeys = Array.isArray(checkedKeys)
-                ? checkedKeys
-                : (checkedKeys?.checked || []);
+        <Tree
+  checkable
+  expandedKeys={expandedKeys}
+  onExpand={(keys) => setExpandedKeys(keys)}
+  treeData={permissionTree}
 
-              // 👇 👇 👇 【关键：自动识别“所有权限”节点】
-              const allPermNode = permissionTree.find(n => n.title === '所有权限');
-              if (!allPermNode) {
-                setCheckedPermIds(currentKeys);
-                return;
-              }
+  /**
+   * 这里只放真正选中的
+   */
+  checkedKeys={checkedPermIds}
 
-              const allKey = allPermNode.key;
-              const wasChecked = checkedPermIds.includes(allKey);
-              const nowChecked = currentKeys.includes(allKey);
+  onCheck={(checkedKeys, info) => {
 
-              if (nowChecked && !wasChecked) {
-                // 勾选：全选
-                setCheckedPermIds(getAllNodeKeys(permissionTree));
-              } else if (!nowChecked && wasChecked) {
-                // 取消：全清空
-                setCheckedPermIds([]);
-              } else {
-                // 正常选择
-                setCheckedPermIds(currentKeys);
-              }
-            }}
-          />
+    /**
+     * 真正勾选
+     */
+    const checked = Array.isArray(checkedKeys)
+      ? checkedKeys
+      : checkedKeys.checked;
+
+    /**
+     * 半选
+     */
+    const halfChecked =
+  (info.halfCheckedKeys || []) as React.Key[];
+
+    /**
+     * Tree UI使用
+     */
+    setCheckedPermIds(checked);
+
+    /**
+     * 提交后台使用
+     */
+    setSubmitPermIds([
+      ...new Set([
+        ...checked,
+        ...halfChecked
+      ])
+    ]);
+  }}
+/>
         </Spin>
       </Modal>
     </Card>
