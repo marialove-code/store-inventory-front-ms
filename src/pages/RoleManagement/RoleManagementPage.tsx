@@ -27,6 +27,10 @@ import {
 } from '@ant-design/icons';
 
 import request from '../../utils/request';
+// 🚨 新增：引入用户 Context、权限 Hook 和常量配置
+import { useLoginUser } from '@/context/LoginUserContext';
+import { usePermission } from '@/hooks/usePermission';
+import { PERMISSIONS } from '@/constants/permissions';
 
 const { Text } = Typography;
 
@@ -52,6 +56,14 @@ interface PermissionTreeNode extends DataNode {
 }
 
 const RoleManagementPage: React.FC = () => {
+  const loginUser = useLoginUser();
+
+  // 🚨 新增：声明五个细粒度操作权限变量
+  const canAdd = usePermission(PERMISSIONS.ROLE.ADD);
+  const canEdit = usePermission(PERMISSIONS.ROLE.EDIT);
+  const canDelete = usePermission(PERMISSIONS.ROLE.DELETE);
+  const canChangeStatus = usePermission(PERMISSIONS.ROLE.STATUS);
+  const canAssignPerm = usePermission(PERMISSIONS.ROLE.ASSIGN);
 
   /**
    * 基础状态
@@ -91,8 +103,18 @@ const RoleManagementPage: React.FC = () => {
   const [permissionTree, setPermissionTree] = useState<PermissionTreeNode[]>([]);
   const [checkedPermIds, setCheckedPermIds] = useState<React.Key[]>([]);
   const [permLoading, setPermLoading] = useState(false);
-  // 👇 新增：控制展开状态
+  // 控制展开状态
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
+
+  // ====================== ⚡ 异步数据防闪烁骨架 ======================
+  // 避免全局用户信息还没注入时导致的控制台计算闪烁
+  if (!loginUser || !loginUser.permissions || loginUser.permissions.length === 0) {
+    return (
+      <Card bordered={false} style={{ minHeight: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <Spin tip="正在配置安全沙箱权限..." size="large" />
+      </Card>
+    );
+  }
 
   // 递归获取所有节点 key
   const getAllNodeKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
@@ -107,18 +129,18 @@ const RoleManagementPage: React.FC = () => {
   };
 
   // 获取前两级 key
-const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
-  let keys: React.Key[] = [];
-  nodes.forEach(node => {
-    keys.push(node.key); // 第一层
-    if (node.children && node.children.length > 0) {
-      node.children.forEach(child => {
-        keys.push(child.key); // 第二层
-      });
-    }
-  });
-  return keys;
-};
+  const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
+    let keys: React.Key[] = [];
+    nodes.forEach(node => {
+      keys.push(node.key); // 第一层
+      if (node.children && node.children.length > 0) {
+        node.children.forEach(child => {
+          keys.push(child.key); // 第二层
+        });
+      }
+    });
+    return keys;
+  };
 
   /**
    * 加载角色列表
@@ -311,84 +333,38 @@ const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
     setPermModalVisible(true);
     setPermLoading(true);
     setCheckedPermIds([]);
-    setExpandedKeys([]); // 打开时重置
+    setExpandedKeys([]);
 
     try {
-
-      /**
-       * 权限树数据
-       */
       let treeData: PermissionTreeNode[] = [];
-    
-      // 查询权限树
-      const treeRes = await request.get(
-        '/sysRole/permission/tree'
-      ) as any;
+      const treeRes = await request.get('/sysRole/permission/tree') as any;
     
       if (treeRes.code === 200) {
-    
-        const convertTree = (
-          nodes: any[]
-        ): PermissionTreeNode[] => {
-    
+        const convertTree = (nodes: any[]): PermissionTreeNode[] => {
           return nodes.map(node => ({
             key: node.id,
             title: node.permName,
-            children:
-              node.children &&
-              node.children.length > 0
-                ? convertTree(node.children)
-                : []
+            children: node.children && node.children.length > 0 ? convertTree(node.children) : []
           }));
         };
     
         treeData = convertTree(treeRes.data);
-    
-        /**
-         * 设置权限树
-         */
         setPermissionTree(treeData);
-    
-        /**
-         * 默认展开一级
-         */
         setExpandedKeys(getFirstTwoLevelKeys(treeData));
       }
     
-      // 查询角色已有权限
-      const idsRes = await request.get(
-        `/sysRole/${roleId}/permissionIds`
-      ) as any;
+      const idsRes = await request.get(`/sysRole/${roleId}/permissionIds`) as any;
     
       if (idsRes.code === 200) {
-    
-        /**
-         * Tree真正选中的key
-         */
-        const checkedKeys = filterCheckedKeys(
-          treeData,
-          idsRes.data
-        );
-    
-        /**
-         * 页面展示
-         */
+        const checkedKeys = filterCheckedKeys(treeData, idsRes.data);
         setCheckedPermIds(checkedKeys);
-    
-        /**
-         * 后台提交
-         */
         setSubmitPermIds(idsRes.data);
       }
     
     } catch (err) {
-    
       message.error('加载权限数据失败');
-    
     } finally {
-    
       setPermLoading(false);
-    
     }
   };
 
@@ -398,97 +374,43 @@ const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
   const handleClosePermModal = () => {
     setPermModalVisible(false);
     setCurrentRoleId('');
-  
-    /**
-     * 页面选中
-     */
     setCheckedPermIds([]);
-  
-    /**
-     * 提交后台
-     */
     setSubmitPermIds([]);
-  
-    /**
-     * 树数据
-     */
     setPermissionTree([]);
-  
-    /**
-     * 展开状态
-     */
     setExpandedKeys([]);
   };
 
-
-  const filterCheckedKeys = (
-  tree: PermissionTreeNode[],
-  ids: React.Key[]
-): React.Key[] => {
-
-  const result: React.Key[] = [];
-
-  const loop = (nodes: PermissionTreeNode[]) => {
-
-    nodes.forEach(node => {
-
-      /**
-       * 子节点
-       */
-      if (!node.children || node.children.length === 0) {
-
-        if (ids.includes(node.key)) {
+  const filterCheckedKeys = (tree: PermissionTreeNode[], ids: React.Key[]): React.Key[] => {
+    const result: React.Key[] = [];
+    const loop = (nodes: PermissionTreeNode[]) => {
+      nodes.forEach(node => {
+        if (!node.children || node.children.length === 0) {
+          if (ids.includes(node.key)) {
+            result.push(node.key);
+          }
+          return;
+        }
+        const childKeys = getAllNodeKeys(node.children);
+        const allChecked = childKeys.every(key => ids.includes(key));
+        if (allChecked && ids.includes(node.key)) {
           result.push(node.key);
         }
-
-        return;
-      }
-
-      /**
-       * 判断是否全部子节点都存在
-       */
-      const childKeys = getAllNodeKeys(node.children);
-
-      const allChecked = childKeys.every(key =>
-        ids.includes(key)
-      );
-
-      /**
-       * 全部子节点都选中
-       * 才让父节点真选
-       */
-      if (allChecked && ids.includes(node.key)) {
-        result.push(node.key);
-      }
-
-      loop(node.children);
-    });
+        loop(node.children);
+      });
+    };
+    loop(tree);
+    return [...new Set(result)];
   };
-
-  loop(tree);
-
-  return [...new Set(result)];
-};
-
-
 
   /**
    * 保存权限
    */
   const handleSavePerm = async () => {
     try {
-  
       const uniquePermIds = [...new Set(submitPermIds)];
-  
-      await request.post(
-        `/sysRole/${currentRoleId}/permission`,
-        uniquePermIds
-      );
-  
+      await request.post(`/sysRole/${currentRoleId}/permission`, uniquePermIds);
       message.success('权限分配成功');
-  
       handleClosePermModal();
-  
     } catch (err) {
       message.error('权限分配失败');
     }
@@ -504,32 +426,17 @@ const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
       width: 60,
       render: (_, __, index) => (pagination.current - 1) * pagination.pageSize + index + 1
     },
-    {
-      title: '角色名称',
-      dataIndex: 'roleName',
-      key: 'roleName'
-    },
-    {
-      title: '角色编码',
-      dataIndex: 'roleCode',
-      key: 'roleCode'
-    },
-    {
-      title: '备注',
-      dataIndex: 'remark',
-      key: 'remark'
-    },
-    {
-      title: '创建时间',
-      dataIndex: 'createTime',
-      key: 'createTime'
-    },
+    { title: '角色名称', dataIndex: 'roleName', key: 'roleName' },
+    { title: '角色编码', dataIndex: 'roleCode', key: 'roleCode' },
+    { title: '备注', dataIndex: 'remark', key: 'remark' },
+    { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
     {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
       width: 120,
-      render: (st, record) => (
+      // 🚨 修改：根据 canChangeStatus 权限变量受控渲染
+      render: (st, record) => canChangeStatus ? (
         <Switch
           checked={st === 1}
           loading={statusLoadingId === record.id}
@@ -537,6 +444,8 @@ const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
           unCheckedChildren="禁用"
           onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)}
         />
+      ) : (
+        <span>{st === 1 ? '正常' : '禁用'}</span>
       )
     },
     {
@@ -546,30 +455,24 @@ const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
       fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          <Button
-            type="link"
-            size="small"
-            icon={<EditOutlined />}
-            onClick={() => handleEdit(record)}
-          >
-            编辑
-          </Button>
-          <Button
-            type="link"
-            size="small"
-            icon={<SafetyOutlined />}
-            onClick={() => handleOpenPermModal(record.id)}
-          >
-            分配权限
-          </Button>
-          <Button
-            type="link"
-            size="small"
-            danger
-            onClick={() => handleDelete(record.id)}
-          >
-            删除
-          </Button>
+          {/* 🚨 修改：编辑按钮加上 canEdit 权限判断 */}
+          {canEdit && (
+            <Button type="link" size="small" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
+              编辑
+            </Button>
+          )}
+          {/* 🚨 修改：分配权限按钮加上 canAssignPerm 权限判断 */}
+          {canAssignPerm && (
+            <Button type="link" size="small" icon={<SafetyOutlined />} onClick={() => handleOpenPermModal(record.id)}>
+              分配权限
+            </Button>
+          )}
+          {/* 🚨 修改：删除按钮加上 canDelete 权限判断 */}
+          {canDelete && (
+            <Button type="link" size="small" danger onClick={() => handleDelete(record.id)}>
+              删除
+            </Button>
+          )}
         </Space>
       )
     }
@@ -593,18 +496,26 @@ const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
         <Button icon={<ReloadOutlined />} onClick={handleReset}>
           重置
         </Button>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增角色
-        </Button>
-        <Button
-          type="primary"
-          danger
-          icon={<DeleteOutlined />}
-          disabled={selectedRowKeys.length === 0}
-          onClick={handleBatchDelete}
-        >
-          批量删除
-        </Button>
+        
+        {/* 🚨 修改：新增角色按钮加上 canAdd 权限判断 */}
+        {canAdd && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+            新增角色
+          </Button>
+        )}
+        
+        {/* 🚨 修改：批量删除按钮加上 canDelete 权限判断 */}
+        {canDelete && (
+          <Button
+            type="primary"
+            danger
+            icon={<DeleteOutlined />}
+            disabled={selectedRowKeys.length === 0}
+            onClick={handleBatchDelete}
+          >
+            批量删除
+          </Button>
+        )}
         {selectedRowKeys.length > 0 && (
           <Text type="secondary">已选 {selectedRowKeys.length} 项</Text>
         )}
@@ -631,7 +542,7 @@ const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
         }}
       />
 
-      {/* 新增/编辑角色模态框 */}
+      {/* 新增/编辑角色模态框保持原本稳定逻辑 */}
       <Modal
         title={editingRole ? '编辑角色' : '新增角色'}
         open={modalVisible}
@@ -663,7 +574,7 @@ const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
         </Form>
       </Modal>
 
-      {/* 权限分配模态框 */}
+      {/* 权限分配模态框保持原本稳定逻辑 */}
       <Modal
         title="分配权限"
         open={permModalVisible}
@@ -673,48 +584,19 @@ const getFirstTwoLevelKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
         maskClosable={false}
       >
         <Spin spinning={permLoading}>
-        <Tree
-  checkable
-  expandedKeys={expandedKeys}
-  onExpand={(keys) => setExpandedKeys(keys)}
-  treeData={permissionTree}
-
-  /**
-   * 这里只放真正选中的
-   */
-  checkedKeys={checkedPermIds}
-
-  onCheck={(checkedKeys, info) => {
-
-    /**
-     * 真正勾选
-     */
-    const checked = Array.isArray(checkedKeys)
-      ? checkedKeys
-      : checkedKeys.checked;
-
-    /**
-     * 半选
-     */
-    const halfChecked =
-  (info.halfCheckedKeys || []) as React.Key[];
-
-    /**
-     * Tree UI使用
-     */
-    setCheckedPermIds(checked);
-
-    /**
-     * 提交后台使用
-     */
-    setSubmitPermIds([
-      ...new Set([
-        ...checked,
-        ...halfChecked
-      ])
-    ]);
-  }}
-/>
+          <Tree
+            checkable
+            expandedKeys={expandedKeys}
+            onExpand={(keys) => setExpandedKeys(keys)}
+            treeData={permissionTree}
+            checkedKeys={checkedPermIds}
+            onCheck={(checkedKeys, info) => {
+              const checked = Array.isArray(checkedKeys) ? checkedKeys : checkedKeys.checked;
+              const halfChecked = (info.halfCheckedKeys || []) as React.Key[];
+              setCheckedPermIds(checked);
+              setSubmitPermIds([...new Set([...checked, ...halfChecked])]);
+            }}
+          />
         </Spin>
       </Modal>
     </Card>

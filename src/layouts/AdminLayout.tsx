@@ -52,6 +52,7 @@ import { ADMIN_PRIMARY, ADMIN_SIDEBAR_BG } from '../constants/adminTheme';
 import styles from './AdminLayout.module.css';
 
 import request from '../utils/request';
+import { LoginUserContext } from '@/context/LoginUserContext'; // 你新建的 context 文件
 
 const { Header, Sider, Content } = Layout;
 
@@ -171,16 +172,44 @@ export default function AdminLayout() {
  */
   const [openKeys, setOpenKeys] = useState<string[]>([]);
 
+  
   /**
    * 获取当前登录用户
    */
   const loadCurrentUser = useCallback(async () => {
     try {
       setUserLoading(true);
+
       const res: any = await request.get('/auth/current');
+      
+      // 🚨 先打印一下，看看拦截器剥皮后，res 和 res.data 到底哪个长得像真正的用户信息对象
+      console.log('=== 【接口原始返回】 res ===', res);
+      console.log('=== 【接口返回的 data】 res.data ===', res?.data);
+
       const userData = res.data || res;
-      setLoginUser(userData);
+
+      // ====================== 判断状态码 ======================
+      if (userData.code === 1002 || userData.code === 1109) {
+        // token失效或用户未登录 → 跳转登录页
+        navigate('/login', { replace: true });
+        return;
+      }
+
+      // ====================== 正常用户数据 ======================
+      // 🛠️ 核心修改：明确解构并映射字段，确保 permissions 安全、准确地存入全局 Context
+      setLoginUser({
+        id: userData.id,
+        userName: userData.userName,
+        nickName: userData.nickName,
+        avatar: userData.avatar,
+        roleIds: userData.roleIds || [],
+        // ✨ 这里是重中之重！强行兜底：如果 userData 身上没有，就去原始 res 身上找
+        permissions: userData.permissions || res?.permissions || res?.data?.permissions || []
+      });
+
     } catch (err) {
+      console.error('获取用户信息失败异常:', err);
+      // 请求异常也跳转登录页
       navigate('/login', { replace: true });
     } finally {
       setUserLoading(false);
@@ -554,7 +583,9 @@ export default function AdminLayout() {
           style={{ marginLeft: siderWidth }}
         >
           <Content className={styles.content}>
-            <Outlet />
+            <LoginUserContext.Provider value={loginUser}>
+              <Outlet />
+            </LoginUserContext.Provider>
           </Content>
         </Layout>
       </Layout>

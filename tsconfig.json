@@ -15,7 +15,12 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+
+    "baseUrl": ".",           // ✅ 必须
+    "paths": {
+      "@/*": ["src/*"]       // ✅ alias
+    }
   },
   "include": ["src"]
 }
