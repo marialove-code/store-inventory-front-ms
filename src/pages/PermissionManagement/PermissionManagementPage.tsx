@@ -23,10 +23,11 @@ import {
 } from '@ant-design/icons';
 
 import request from '../../utils/request';
-// 全局安全上下文、权限判定 Hook 以及你的配置常量
-import { useLoginUser } from '@/context/LoginUserContext';
+
+// 权限 Hook
 import { usePermission } from '@/hooks/usePermission';
-import { PERMISSIONS } from '@/constants/permissions';
+// 无权限页面
+import NoPermissionPage from '@/pages/NoPermissionPage';
 
 const { Option } = Select;
 
@@ -57,13 +58,23 @@ interface PermissionTreeNode extends DataNode {
 }
 
 const PermissionManagementPage: React.FC = () => {
-  const loginUser = useLoginUser();
+  // ======================
+  // 🔥 严格按你的要求：必须有 list 才能进页面
+  // ======================
+  const canList = usePermission('system:permission:list');
 
-  // 使用可选链 ?. 防御降级，确保就算常量文件缓存没更新也绝不挂掉白屏
-  const canAdd = usePermission(PERMISSIONS?.PERMISSION?.ADD || 'system:permission:add');
-  const canEdit = usePermission(PERMISSIONS?.PERMISSION?.EDIT || 'system:permission:edit');
-  const canDelete = usePermission(PERMISSIONS?.PERMISSION?.DELETE || 'system:permission:delete');
-  const canChangeStatus = usePermission(PERMISSIONS?.PERMISSION?.STATUS || 'system:permission:changeStatus');
+  // 🔥 权限格式统一修改
+  const canAdd = usePermission('system:permission:add');
+  const canEdit = usePermission('system:permission:edit');
+  const canDelete = usePermission('system:permission:delete');
+  const canChangeStatus = usePermission('system:permission:changeStatus');
+
+  // ======================
+  // 🔥 没有 list 直接显示无权限页面
+  // ======================
+  if (!canList) {
+    return <NoPermissionPage />;
+  }
 
   /**
    * 基础状态
@@ -72,7 +83,6 @@ const PermissionManagementPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [statusLoadingId, setStatusLoadingId] = useState('');
 
-  // 🛠️ 删除了 selectedRowKeys 状态，不再记录选中的行
   const [searchParams, setSearchParams] = useState({
     keyword: '',
     permType: undefined as string | undefined,
@@ -94,15 +104,6 @@ const PermissionManagementPage: React.FC = () => {
   // 上级权限树数据
   const [permTreeData, setPermTreeData] = useState<PermissionTreeNode[]>([]);
   const [treeLoading, setTreeLoading] = useState(false);
-
-  // ====================== ⚡ 异步数据防闪烁安全沙箱 ======================
-  if (!loginUser || !loginUser.permissions || loginUser.permissions.length === 0) {
-    return (
-      <Card bordered={false} style={{ minHeight: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <Spin tip="正在配置安全沙箱权限..." size="large" />
-      </Card>
-    );
-  }
 
   /**
    * 加载权限列表
@@ -154,7 +155,7 @@ const PermissionManagementPage: React.FC = () => {
           return nodes.map(node => ({
             key: node.id,
             title: node.permName,
-            value: node.id, 
+            value: node.id,
             children: node.children && node.children.length > 0 ? convertTree(node.children) : undefined
           }));
         };
@@ -178,7 +179,6 @@ const PermissionManagementPage: React.FC = () => {
 
   const handleReset = () => {
     setSearchParams({ keyword: '', permType: undefined, status: undefined });
-    // 🛠️ 移除了重置多选 key 的操作
     loadPermissions(1, 10);
   };
 
@@ -369,7 +369,6 @@ const PermissionManagementPage: React.FC = () => {
 
   return (
     <Card bordered={false} style={{ minHeight: '100%' }}>
-      {/* 条件过滤过滤栏 */}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16, flexWrap: 'wrap' }}>
         <Input
           placeholder="输入权限名称查询"
@@ -406,23 +405,20 @@ const PermissionManagementPage: React.FC = () => {
         <Button icon={<ReloadOutlined />} onClick={handleReset}>
           重置
         </Button>
-        
+
         {canAdd && (
           <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
             新增权限
           </Button>
         )}
-        {/* 🛠️ 移除了底部的已选 X 项提示 */}
       </div>
 
-      {/* 表格数据 */}
       <Table<Permission>
         rowKey="id"
         loading={loading}
         columns={columns}
         dataSource={permissions}
         scroll={{ x: 1200 }}
-        // 🛠️ 彻底移除了 rowSelection 属性，这样就不会显示复选框列了
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
@@ -433,7 +429,6 @@ const PermissionManagementPage: React.FC = () => {
         }}
       />
 
-      {/* 新增/编辑权限弹窗 */}
       <Modal
         title={editingPerm ? '编辑权限' : '新增权限'}
         open={modalVisible}
@@ -464,7 +459,7 @@ const PermissionManagementPage: React.FC = () => {
           >
             <Input placeholder="请输入权限名称" />
           </Form.Item>
-          
+
           <Form.Item
             name="permType"
             label="权限类型"

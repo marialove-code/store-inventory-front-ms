@@ -1,21 +1,36 @@
-// constants/permissions.ts
-
 export const PERMISSIONS = {
-    ROLE: {
-      LIST: 'system:role:list',          // 列表权限，页面访问控制
-      ADD: 'system:role:add',            // 新增按钮
-      EDIT: 'system:role:edit',          // 编辑按钮
-      DELETE: 'system:role:delete',  // 删除按钮
-      ASSIGN: 'system:role:assign',     // 分配权限
-      STATUS: 'system:role:changeStatus' // 改变状态按钮
-    },
-    USER: {
-      LIST: 'system:user:list',           // 列表权限，页面访问控制
-      ADD: 'system:user:add',             // 新增按钮
-      EDIT: 'system:user:edit',           // 编辑按钮
-      DELETE: 'system:user:delete',   
-      ASSIGN: 'system:user:assign',     // 分配角色
-      RESET_PWD: 'system:user:resetPwd',  // 重置密码按钮
-      STATUS: 'system:user:changeStatus'  // 改变状态按钮
-    }
-  };
+  ROLE: {
+    LIST: 'system:role:list',          // 列表权限，页面访问控制
+    ADD: 'system:role:add',            // 新增按钮
+    EDIT: 'system:role:edit',          // 编辑按钮
+    DELETE: 'system:role:delete',      // 删除按钮
+    BATCH_DELETE: 'system:role:batchDelete', // 批量删除按钮
+    ASSIGN: 'system:role:assign',      // 分配权限
+    STATUS: 'system:role:changeStatus' // 改变状态按钮
+  },
+  USER: {
+    LIST: 'system:user:list',           // 列表访问
+    EDIT: 'system:user:edit',            // 编辑
+    DELETE: 'system:user:delete',        // 删除
+    BATCH_DELETE: 'system:user:batchDelete', // 批量删除
+    ASSIGN: 'system:user:assign',      // 分配角色
+    RESET_PWD: 'system:user:resetPwd',   // 重置密码
+    STATUS: 'system:user:changeStatus'   // 修改状态
+  },
+  PERMISSION: {
+    LIST: 'system:permission:list',           // 列表权限，页面访问控制
+    ADD: 'system:permission:add',             // 新增按钮
+    EDIT: 'system:permission:edit',           // 编辑按钮
+    DELETE: 'system:permission:delete',       // 删除按钮
+    BATCH_DELETE: 'system:permission:batchDelete', // 批量删除按钮
+    STATUS: 'system:permission:changeStatus' // 改变状态按钮
+  },
+  // 👇 新增：菜单管理模块（完全对齐你的项目规范）
+  MENU: {
+    LIST: 'system:menu:list',           // 列表权限，页面访问控制
+    ADD: 'system:menu:add',             // 新增按钮
+    EDIT: 'system:menu:edit',           // 编辑按钮
+    DELETE: 'system:menu:delete',       // 删除按钮
+    STATUS: 'system:menu:changeStatus'  // 改变状态按钮
+  }
+};

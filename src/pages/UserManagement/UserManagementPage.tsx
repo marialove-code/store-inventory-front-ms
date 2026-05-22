@@ -3,12 +3,12 @@ import {
   Table, Button, Input, message, Modal, Switch, Space, Card, Typography, Checkbox, Spin
 } from 'antd';
 import {
-  SearchOutlined, ReloadOutlined, DeleteOutlined, UserOutlined, PlusOutlined, EditOutlined
+  SearchOutlined, ReloadOutlined, DeleteOutlined, UserOutlined
 } from '@ant-design/icons';
 import request from '../../utils/request';
 
-import { useLoginUser } from '@/context/LoginUserContext';
 import { usePermission } from '@/hooks/usePermission';
+import NoPermissionPage from '@/pages/NoPermissionPage';
 
 const { Text } = Typography;
 
@@ -31,19 +31,26 @@ interface Role {
 }
 
 const UserManagementPage: React.FC = () => {
-  const loginUser = useLoginUser();
 
-  // 直接写死权限标识，和后端返回完全对齐
-  const canAdd = usePermission('system:user:add') || usePermission('system:user:manage');
-  const canEdit = usePermission('system:user:edit') || usePermission('system:user:manage');
-  const canDelete = usePermission('system:user:delete') || usePermission('system:user:manage');
-  const canBatchDelete = usePermission('system:user:batchDelete') || usePermission('system:user:manage');
-  const canAssign = usePermission('system:user:assign') || usePermission('system:user:manage');
-  const canResetPwd = usePermission('system:user:resetPwd') || usePermission('system:user:manage');
-  const canChangeStatus = usePermission('system:user:changeStatus') || usePermission('system:user:manage');
+  // ======================
+  // 🔥 严格按你的要求：必须有 list 才能进页面
+  // ======================
+  const canList = usePermission('system:user:list');
 
-  // 调试用：查看权限判断结果
-  console.log('用户页权限判断:', { canAdd, canEdit, canDelete, canBatchDelete, canAssign, canResetPwd, canChangeStatus });
+  // 🔥 权限格式统一修改
+  const canEdit = usePermission('system:user:update');
+  const canDelete = usePermission('system:user:delete');
+  const canBatchDelete = usePermission('system:user:batchDelete');
+  const canAssign = usePermission('system:user:assign');
+  const canResetPwd = usePermission('system:user:resetPwd');
+  const canChangeStatus = usePermission('system:user:changeStatus');
+
+  // ======================
+  // 🔥 没有 list 直接显示无权限页面
+  // ======================
+  if (!canList) {
+    return <NoPermissionPage />;
+  }
 
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
@@ -62,14 +69,6 @@ const UserManagementPage: React.FC = () => {
   const [roleLoading, setRoleLoading] = useState(false);
 
   const dataFetchedRef = useRef(false);
-
-  if (!loginUser || !loginUser.permissions || loginUser.permissions.length === 0) {
-    return (
-      <Card bordered={false} style={{ minHeight: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <Spin tip="正在配置安全沙箱权限..." size="large" />
-      </Card>
-    );
-  }
 
   const loadUsers = async (pageNum = 1, pageSize = 10) => {
     setLoading(true);
@@ -223,7 +222,7 @@ const UserManagementPage: React.FC = () => {
       title: '#',
       key: 'index',
       width: 60,
-      render: (_: any, __: any, index: number) => 
+      render: (_: any, __: any, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1
     },
     { title: '用户名', dataIndex: 'userName', key: 'userName' },
@@ -261,17 +260,20 @@ const UserManagementPage: React.FC = () => {
       title: '操作',
       key: 'action',
       fixed: 'right' as const,
-      width: 320,
+      width: 380,
       render: (_: any, record: User) => (
         <Space size="small">
+          {canEdit && (
+            <Button type="link" size="small">编辑</Button>
+          )}
           {canResetPwd && (
             <Button type="link" size="small" onClick={() => handleResetPwd(record.id)}>重置密码</Button>
           )}
           {canAssign && (
-            <Button 
-              type="link" 
-              size="small" 
-              icon={<UserOutlined />} 
+            <Button
+              type="link"
+              size="small"
+              icon={<UserOutlined />}
               onClick={() => handleOpenRoleModal(record.id)}
             >
               分配角色
@@ -315,7 +317,7 @@ const UserManagementPage: React.FC = () => {
             批量删除
           </Button>
         )}
-        
+
         {selectedRowKeys.length > 0 && (
           <Text type="secondary">
             已选 {selectedRowKeys.length} 项
@@ -324,7 +326,7 @@ const UserManagementPage: React.FC = () => {
       </div>
 
       <Table<User>
-        rowKey="id" 
+        rowKey="id"
         loading={loading}
         columns={columns}
         dataSource={users}

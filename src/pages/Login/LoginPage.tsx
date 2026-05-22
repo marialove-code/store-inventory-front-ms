@@ -6,6 +6,8 @@ import card from '../auth/authFormCard.module.css';
 import ForkliftHeroIllustration from '../auth/ForkliftHeroIllustration';
 import { AUTH_BRAND_SUBTITLE } from '../auth/authBrandSubtitle';
 import request from '../../utils/request';
+// 👇 新增
+import useAuthStore from '@/store/useAuthStore';
 
 const { Text, Link: TypographyLink } = Typography;
 
@@ -15,6 +17,9 @@ export default function LoginPage() {
 
   // 登录提交
   const handleLogin = async (values: any) => {
+    // 新增：获取 zustand 方法
+    const setPermissions = useAuthStore.getState().setPermissions;
+
     try {
       const res: any = await request.post('/auth/login', values);
 
@@ -27,9 +32,22 @@ export default function LoginPage() {
         sessionStorage.setItem('token', token);
         sessionStorage.setItem('refreshToken', refreshToken);
 
-        message.success('登录成功，正在进入系统', 1.5);
-        navigate('/dashboard', { replace: true });
+        // ======================
+        // 🔥 修复：正确读取权限并存入 Zustand
+        // ======================
+        console.log('====================================');
+        console.log('👤 登录成功，用户信息：', user);
+        console.log('🔐 用户权限：', user.permissions);
 
+        // ✅ 正确写法：直接取 user.permissions
+        const permissions = user.permissions || [];
+        setPermissions(permissions);
+
+        console.log('✅ 已存入 ZUSTAND：', useAuthStore.getState().permissions);
+        console.log('====================================');
+
+        message.success('登录成功，正在进入系统', 1.5);
+        navigate('/index', { replace: true });
       } else {
         message.error(res.message || '登录失败');
       }

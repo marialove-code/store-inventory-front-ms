@@ -1,17 +1,17 @@
-import { useLoginUser } from '@/context/LoginUserContext';
+// 只替换这里：context → zustand store
+import useAuthStore from '@/store/useAuthStore';
 import { useMemo } from 'react';
 
 export function usePermission(permission: string): boolean {
-  const loginUser = useLoginUser();
+  // 从 zustand 获取权限列表
+  const { permissions } = useAuthStore();
 
-  // 🛠️ 用 useMemo 监听 loginUser 的变化，强制打破异步闭包
+  // 🛠️ 原有逻辑完全保留！一模一样！
   return useMemo(() => {
     // 1. 安全校验
-    if (!loginUser || !loginUser.permissions) {
+    if (!permissions) {
       return false;
     }
-
-    const permissions = loginUser.permissions;
 
     // 2. 超级管理员通配符
     if (permissions.includes('*:*:*')) {
@@ -21,5 +21,5 @@ export function usePermission(permission: string): boolean {
     // 3. 精确匹配
     return permissions.includes(permission);
     
-  }, [loginUser, permission]); // 👈 只要用户信息变了，这里会重新计算并强制通知页面渲染
+  }, [permissions, permission]);
 }

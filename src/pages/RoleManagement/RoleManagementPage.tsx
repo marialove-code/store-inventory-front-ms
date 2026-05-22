@@ -27,10 +27,11 @@ import {
 } from '@ant-design/icons';
 
 import request from '../../utils/request';
-// 🚨 新增：引入用户 Context、权限 Hook 和常量配置
-import { useLoginUser } from '@/context/LoginUserContext';
+
+// 权限 Hook
 import { usePermission } from '@/hooks/usePermission';
-import { PERMISSIONS } from '@/constants/permissions';
+// 无权限页面
+import NoPermissionPage from '@/pages/NoPermissionPage';
 
 const { Text } = Typography;
 
@@ -56,15 +57,25 @@ interface PermissionTreeNode extends DataNode {
 }
 
 const RoleManagementPage: React.FC = () => {
-  const loginUser = useLoginUser();
+  // ======================
+  // 🔥 严格按你的要求：必须有 list 才能进页面
+  // ======================
+  const canList = usePermission('system:role:list');
 
-  // 🚨 新增：声明六个细粒度操作权限变量
-  const canAdd = usePermission(PERMISSIONS.ROLE.ADD);
-  const canEdit = usePermission(PERMISSIONS.ROLE.EDIT);
-  const canDelete = usePermission(PERMISSIONS.ROLE.DELETE);
-  const canBatchDelete = usePermission(PERMISSIONS.ROLE.BATCH_DELETE); // 👈 已加
-  const canChangeStatus = usePermission(PERMISSIONS.ROLE.STATUS);
-  const canAssignPerm = usePermission(PERMISSIONS.ROLE.ASSIGN);
+  // 🔥 权限格式统一修改
+  const canAdd = usePermission('system:role:add');
+  const canEdit = usePermission('system:role:edit');
+  const canDelete = usePermission('system:role:delete');
+  const canBatchDelete = usePermission('system:role:batchDelete');
+  const canChangeStatus = usePermission('system:role:changeStatus');
+  const canAssignPerm = usePermission('system:role:assign');
+
+  // ======================
+  // 🔥 没有 list 直接显示无权限页面
+  // ======================
+  if (!canList) {
+    return <NoPermissionPage />;
+  }
 
   /**
    * 基础状态
@@ -106,16 +117,6 @@ const RoleManagementPage: React.FC = () => {
   const [permLoading, setPermLoading] = useState(false);
   // 控制展开状态
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
-
-  // ====================== ⚡ 异步数据防闪烁骨架 ======================
-  // 避免全局用户信息还没注入时导致的控制台计算闪烁
-  if (!loginUser || !loginUser.permissions || loginUser.permissions.length === 0) {
-    return (
-      <Card bordered={false} style={{ minHeight: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <Spin tip="正在配置安全沙箱权限..." size="large" />
-      </Card>
-    );
-  }
 
   // 递归获取所有节点 key
   const getAllNodeKeys = (nodes: PermissionTreeNode[]): React.Key[] => {
@@ -339,7 +340,7 @@ const RoleManagementPage: React.FC = () => {
     try {
       let treeData: PermissionTreeNode[] = [];
       const treeRes = await request.get('/sysRole/permission/tree') as any;
-    
+
       if (treeRes.code === 200) {
         const convertTree = (nodes: any[]): PermissionTreeNode[] => {
           return nodes.map(node => ({
@@ -348,20 +349,20 @@ const RoleManagementPage: React.FC = () => {
             children: node.children && node.children.length > 0 ? convertTree(node.children) : []
           }));
         };
-    
+
         treeData = convertTree(treeRes.data);
         setPermissionTree(treeData);
         setExpandedKeys(getFirstTwoLevelKeys(treeData));
       }
-    
+
       const idsRes = await request.get(`/sysRole/${roleId}/permissionIds`) as any;
-    
+
       if (idsRes.code === 200) {
         const checkedKeys = filterCheckedKeys(treeData, idsRes.data);
         setCheckedPermIds(checkedKeys);
         setSubmitPermIds(idsRes.data);
       }
-    
+
     } catch (err) {
       message.error('加载权限数据失败');
     } finally {
@@ -436,7 +437,6 @@ const RoleManagementPage: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       width: 120,
-      // 🚨 修改：根据 canChangeStatus 权限变量受控渲染
       render: (st, record) => canChangeStatus ? (
         <Switch
           checked={st === 1}
@@ -456,19 +456,16 @@ const RoleManagementPage: React.FC = () => {
       fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          {/* 🚨 修改：编辑按钮加上 canEdit 权限判断 */}
           {canEdit && (
             <Button type="link" size="small" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
               编辑
             </Button>
           )}
-          {/* 🚨 修改：分配权限按钮加上 canAssignPerm 权限判断 */}
           {canAssignPerm && (
             <Button type="link" size="small" icon={<SafetyOutlined />} onClick={() => handleOpenPermModal(record.id)}>
               分配权限
             </Button>
           )}
-          {/* 🚨 修改：删除按钮加上 canDelete 权限判断 */}
           {canDelete && (
             <Button type="link" size="small" danger onClick={() => handleDelete(record.id)}>
               删除
@@ -481,7 +478,6 @@ const RoleManagementPage: React.FC = () => {
 
   return (
     <Card bordered={false} style={{ minHeight: '100%' }}>
-      {/* 搜索栏 */}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16, flexWrap: 'wrap' }}>
         <Input
           placeholder="输入角色名称/编码查询"
@@ -497,15 +493,13 @@ const RoleManagementPage: React.FC = () => {
         <Button icon={<ReloadOutlined />} onClick={handleReset}>
           重置
         </Button>
-        
-        {/* 🚨 修改：新增角色按钮加上 canAdd 权限判断 */}
+
         {canAdd && (
           <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
             新增角色
           </Button>
         )}
-        
-        {/* 🚨 批量删除 + 权限控制 */}
+
         {canBatchDelete && (
           <Button
             type="primary"
@@ -523,7 +517,6 @@ const RoleManagementPage: React.FC = () => {
         )}
       </div>
 
-      {/* 列表表格 */}
       <Table<Role>
         rowKey="id"
         loading={loading}
@@ -544,7 +537,6 @@ const RoleManagementPage: React.FC = () => {
         }}
       />
 
-      {/* 新增/编辑角色模态框保持原本稳定逻辑 */}
       <Modal
         title={editingRole ? '编辑角色' : '新增角色'}
         open={modalVisible}
@@ -576,7 +568,6 @@ const RoleManagementPage: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* 权限分配模态框保持原本稳定逻辑 */}
       <Modal
         title="分配权限"
         open={permModalVisible}

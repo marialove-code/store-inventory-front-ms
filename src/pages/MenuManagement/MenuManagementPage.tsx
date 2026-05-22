@@ -3,14 +3,14 @@ import {
   Table, Button, Input, message, Modal, Switch, Space, Card, Form, InputNumber, Select, Spin
 } from 'antd';
 import {
-  SearchOutlined, ReloadOutlined, PlusOutlined, EditOutlined, DeleteOutlined
+  SearchOutlined, ReloadOutlined, PlusOutlined, EditOutlined
 } from '@ant-design/icons';
 import request from '../../utils/request';
 
-// 🚨 权限依赖完全对齐
-import { useLoginUser } from '@/context/LoginUserContext';
+// 权限 Hook
 import { usePermission } from '@/hooks/usePermission';
-import { PERMISSIONS } from '@/constants/permissions';
+// 无权限页面
+import NoPermissionPage from '@/pages/NoPermissionPage';
 
 const FormItem = Form.Item;
 
@@ -36,13 +36,19 @@ interface MenuTreeNode extends Menu {
 }
 
 const MenuManagementPage: React.FC = () => {
-  const loginUser = useLoginUser();
+  // ======================
+  // 🔥 权限格式 100% 按你要求
+  const canList = usePermission('system:menu:list');
 
-  // 🚨 权限标识降级链防御
-  const canAdd = usePermission(PERMISSIONS?.MENU?.ADD || PERMISSIONS?.PERMISSION?.ADD || 'system:menu:add');
-  const canEdit = usePermission(PERMISSIONS?.MENU?.EDIT || PERMISSIONS?.PERMISSION?.EDIT || 'system:menu:edit');
-  const canDelete = usePermission(PERMISSIONS?.MENU?.DELETE || PERMISSIONS?.PERMISSION?.DELETE || 'system:menu:delete');
-  const canChangeStatus = usePermission(PERMISSIONS?.MENU?.STATUS || PERMISSIONS?.PERMISSION?.STATUS || 'system:menu:changeStatus');
+  const canAdd = usePermission('system:menu:add');
+  const canEdit = usePermission('system:menu:edit');
+  const canDelete = usePermission('system:menu:delete');
+  const canChangeStatus = usePermission('system:menu:changeStatus');
+
+  // 🔥 核心：没有 list → 直接无权限
+  if (!canList) {
+    return <NoPermissionPage />;
+  }
 
   const [menus, setMenus] = useState<Menu[]>([]);
   const [loading, setLoading] = useState(false);
@@ -60,15 +66,6 @@ const MenuManagementPage: React.FC = () => {
   const [currentMenu, setCurrentMenu] = useState<Menu | null>(null);
 
   const dataFetchedRef = useRef(false);
-
-  // ====================== ⚡ 异步数据防闪烁骨架（完全对齐用户管理页） ======================
-  if (!loginUser || !loginUser.permissions || loginUser.permissions.length === 0) {
-    return (
-      <Card bordered={false} style={{ minHeight: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <Spin tip="正在配置安全沙箱权限..." size="large" />
-      </Card>
-    );
-  }
 
   /**
    * 清洗树结构
@@ -144,7 +141,7 @@ const MenuManagementPage: React.FC = () => {
     form.setFieldsValue({
       parentId: '0',
       permType: 'M',
-      status: true, // true 对应正常（后端为 1）
+      status: true,
       sort: 0
     });
     setModalVisible(true);
@@ -156,7 +153,6 @@ const MenuManagementPage: React.FC = () => {
     setCurrentMenu(record);
     form.setFieldsValue({
       ...record,
-      // ✅ 状态反置纠正：1 状态代表正常，对应 Switch 开关的 true 开
       status: record.status === 1
     });
     setModalVisible(true);
@@ -186,17 +182,15 @@ const MenuManagementPage: React.FC = () => {
     });
   };
 
-  // ====================== ✅ 状态修改逻辑（完全拉齐用户页） ======================
+  // 状态修改
   const handleStatusChange = async (id: string, status: number) => {
     try {
       setStatusLoadingId(id);
-      // 调用后端 PUT 接口，对齐用户页传参规范
       await request.put(`/system/menu/${id}/status`, null, {
         params: { status }
       });
       message.success('状态更新成功');
 
-      // ✅ 树结构本地状态 map 局部清洗，彻底同步数据且防止刷新闪烁
       const updateNode = (list: MenuTreeNode[]): MenuTreeNode[] =>
         list.map(node => {
           if (node.id === id) return { ...node, status };
@@ -218,7 +212,6 @@ const MenuManagementPage: React.FC = () => {
       const values = await form.validateFields();
       const submitData = {
         ...values,
-        // ✅ 表单向后端提交时，将 Switch 布尔值正常转成 1 或 0
         status: values.status ? 1 : 0
       };
 
@@ -236,12 +229,12 @@ const MenuManagementPage: React.FC = () => {
     }
   };
 
-  // 展平用于弹窗上级菜单选择（防止自身及按钮级循环嵌套）
+  // 展平用于弹窗上级菜单选择
   const flattenMenuOptions = (list: Menu[]): Menu[] => {
     let result: Menu[] = [];
     list.forEach(item => {
       if (currentMenu && item.id === currentMenu.id) return;
-      if (item.permType === 'F') return; // 按钮不能作为父节点
+      if (item.permType === 'F') return;
       result.push(item);
       if (item.children) result = result.concat(flattenMenuOptions(item.children));
     });
@@ -250,7 +243,6 @@ const MenuManagementPage: React.FC = () => {
 
   const menuOptions = flattenMenuOptions(menus);
 
-  // ✅ 完全废弃旧版组件式 Option 写法，拥抱标准配置数组（防止 Antd5 环境挂载白屏）
   const parentSelectOptions = [
     { value: '0', label: '根目录' },
     ...menuOptions.map(item => ({ value: item.id, label: item.permName }))
@@ -261,7 +253,6 @@ const MenuManagementPage: React.FC = () => {
     { value: 'C', label: '菜单' },
     { value: 'F', label: '按钮' }
   ];
-  console.log('canChangeStatus:', canChangeStatus);
 
   // 表格列定义
   const columns = [
@@ -275,8 +266,6 @@ const MenuManagementPage: React.FC = () => {
       render: (t: string) => ({ M: '目录', C: '菜单', F: '按钮' }[t] || t)
     },
     { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
-
-    // ====================== ✅ 状态开关颜色与交互（与用户管理页 100% 对齐） ======================
     {
       title: '状态',
       dataIndex: 'status',
@@ -285,9 +274,9 @@ const MenuManagementPage: React.FC = () => {
       render: (st: number, record: Menu) =>
         canChangeStatus ? (
           <Switch
-            checked={st === 1} // 1 代表正常启用
+            checked={st === 1}
             loading={statusLoadingId === record.id}
-            onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)} // val 为开（true）传 1，关传 0
+            onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)}
             checkedChildren="正常"
             unCheckedChildren="禁用"
           />
@@ -295,7 +284,6 @@ const MenuManagementPage: React.FC = () => {
           <span>{st === 1 ? '正常' : '禁用'}</span>
         )
     },
-
     { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180, render: (t: string) => t || '-' },
     {
       title: '操作', key: 'action', width: 160, fixed: 'right' as const,
@@ -349,7 +337,6 @@ const MenuManagementPage: React.FC = () => {
         width={600}
       >
         <Form form={form} layout="vertical">
-          {/* ✅ 改用安全且受控的 options 配置数据渲染下拉菜单 */}
           <FormItem label="上级菜单" name="parentId" rules={[{ required: true, message: '请选择上级菜单' }]}>
             <Select placeholder="请选择上级菜单" options={parentSelectOptions} />
           </FormItem>
