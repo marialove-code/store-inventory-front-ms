@@ -1,3 +1,4 @@
+import React, { useEffect } from 'react'; // 🔥 添加 React 和 useEffect 导入
 import { Button, Form, Input, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
@@ -6,7 +7,6 @@ import card from '../auth/authFormCard.module.css';
 import ForkliftHeroIllustration from '../auth/ForkliftHeroIllustration';
 import { AUTH_BRAND_SUBTITLE } from '../auth/authBrandSubtitle';
 import request from '../../utils/request';
-// 👇 新增
 import useAuthStore from '@/store/useAuthStore';
 
 const { Text, Link: TypographyLink } = Typography;
@@ -15,9 +15,16 @@ export default function LoginPage() {
   const [form] = Form.useForm();
   const navigate = useNavigate();
 
+  // 🔥 登录页初始化：清理残留 token + 清空权限
+  useEffect(() => {
+    localStorage.removeItem('loginUser');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('refreshToken');
+    useAuthStore.getState().setPermissions([]);
+  }, []);
+
   // 登录提交
   const handleLogin = async (values: any) => {
-    // 新增：获取 zustand 方法
     const setPermissions = useAuthStore.getState().setPermissions;
 
     try {
@@ -32,14 +39,10 @@ export default function LoginPage() {
         sessionStorage.setItem('token', token);
         sessionStorage.setItem('refreshToken', refreshToken);
 
-        // ======================
-        // 🔥 修复：正确读取权限并存入 Zustand
-        // ======================
         console.log('====================================');
         console.log('👤 登录成功，用户信息：', user);
         console.log('🔐 用户权限：', user.permissions);
 
-        // ✅ 正确写法：直接取 user.permissions
         const permissions = user.permissions || [];
         setPermissions(permissions);
 
