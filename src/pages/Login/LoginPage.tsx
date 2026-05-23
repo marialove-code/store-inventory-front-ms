@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'; // 🔥 添加 React 和 useEffect 导入
+import React, { useEffect } from 'react';
 import { Button, Form, Input, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
@@ -15,18 +15,20 @@ export default function LoginPage() {
   const [form] = Form.useForm();
   const navigate = useNavigate();
 
-  // 🔥 登录页初始化：清理残留 token + 清空权限
+  // 从 store 取出方法
+  const { setPermissions, setCurrentUser } = useAuthStore.getState();
+
+  // 登录页初始化：清理残留 token + 清空权限
   useEffect(() => {
     localStorage.removeItem('loginUser');
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('refreshToken');
     useAuthStore.getState().setPermissions([]);
+    useAuthStore.getState().setCurrentUser(null); // 清空用户信息
   }, []);
 
   // 登录提交
   const handleLogin = async (values: any) => {
-    const setPermissions = useAuthStore.getState().setPermissions;
-
     try {
       const res: any = await request.post('/auth/login', values);
 
@@ -46,7 +48,14 @@ export default function LoginPage() {
         const permissions = user.permissions || [];
         setPermissions(permissions);
 
-        console.log('✅ 已存入 ZUSTAND：', useAuthStore.getState().permissions);
+        // ==========================================
+        // 🔥 只加这一句：把用户信息存入 store
+        // ==========================================
+        setCurrentUser(user);
+        console.log('【登录页日志】存入 store 的用户信息：', useAuthStore.getState().currentUser);
+
+        console.log('✅ 已存入 ZUSTAND 权限：', useAuthStore.getState().permissions);
+        console.log('✅ 已存入 ZUSTAND 用户：', useAuthStore.getState().currentUser);
         console.log('====================================');
 
         message.success('登录成功，正在进入系统', 1.5);

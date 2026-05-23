@@ -10,6 +10,9 @@ import UserManagementPage from './pages/UserManagement/UserManagementPage';
 import RoleManagementPage from './pages/RoleManagement/RoleManagementPage';
 import PermissionManagementPage from './pages/PermissionManagement/PermissionManagementPage';
 import MenuManagementPage from './pages/MenuManagement/MenuManagementPage';
+import OnlineUserPage from './pages/OnlineUser/OnlineUserPage';
+
+
 
 interface AppRouteItem {
   path: string;
@@ -53,7 +56,7 @@ function App() {
     {
       path: 'system/online',
       title: '在线用户',
-      element: <ModulePlaceholderPage title="在线用户" />,
+      element: <OnlineUserPage />,
     },
     {
       path: 'system/loginlog',

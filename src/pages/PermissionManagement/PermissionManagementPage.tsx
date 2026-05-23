@@ -10,9 +10,7 @@ import {
   Card,
   Form,
   TreeSelect,
-  Select,
-  Spin
-} from 'antd';
+  Select} from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { DataNode } from 'antd/es/tree';
 import {
@@ -28,6 +26,9 @@ import request from '../../utils/request';
 import { usePermission } from '@/hooks/usePermission';
 // 无权限页面
 import NoPermissionPage from '@/pages/NoPermissionPage';
+
+import { PERMISSIONS } from '@/constants/permissions'; // 👈 引入权限常量
+
 
 const { Option } = Select;
 
@@ -61,13 +62,13 @@ const PermissionManagementPage: React.FC = () => {
   // ======================
   // 🔥 严格按你的要求：必须有 list 才能进页面
   // ======================
-  const canList = usePermission('system:permission:list');
+  const canList = usePermission(PERMISSIONS.PERMISSION.LIST);
 
   // 🔥 权限格式统一修改
-  const canAdd = usePermission('system:permission:add');
-  const canEdit = usePermission('system:permission:edit');
-  const canDelete = usePermission('system:permission:delete');
-  const canChangeStatus = usePermission('system:permission:changeStatus');
+  const canAdd = usePermission(PERMISSIONS.PERMISSION.ADD);
+  const canEdit = usePermission(PERMISSIONS.PERMISSION.EDIT);
+  const canDelete = usePermission(PERMISSIONS.PERMISSION.DELETE);
+  const canChangeStatus = usePermission(PERMISSIONS.PERMISSION.STATUS);
 
   // ======================
   // 🔥 没有 list 直接显示无权限页面

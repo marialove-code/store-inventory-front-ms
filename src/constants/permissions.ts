@@ -22,7 +22,6 @@ export const PERMISSIONS = {
     ADD: 'system:permission:add',             // 新增按钮
     EDIT: 'system:permission:edit',           // 编辑按钮
     DELETE: 'system:permission:delete',       // 删除按钮
-    BATCH_DELETE: 'system:permission:batchDelete', // 批量删除按钮
     STATUS: 'system:permission:changeStatus' // 改变状态按钮
   },
   // 👇 新增：菜单管理模块（完全对齐你的项目规范）
@@ -32,5 +31,13 @@ export const PERMISSIONS = {
     EDIT: 'system:menu:edit',           // 编辑按钮
     DELETE: 'system:menu:delete',       // 删除按钮
     STATUS: 'system:menu:changeStatus'  // 改变状态按钮
+  },
+
+  // 👇 新增：在线用户模块（完全对齐你的项目规范）
+  ONLINE_USER: {
+    LIST: 'system:online:list',             // 在线用户列表访问
+    FORCE_LOGOUT: 'system:online:forceLogout', // 强制下线
+    REDIS_LIST: 'system:online:redis:list',    // Redis面板查看
+    REDIS_DELETE: 'system:online:redis:delete'  // 删除Redis Key
   }
 };

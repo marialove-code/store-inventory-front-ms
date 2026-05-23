@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Table, Button, Input, message, Modal, Switch, Space, Card, Form, InputNumber, Select, Spin
-} from 'antd';
+  Table, Button, Input, message, Modal, Switch, Space, Card, Form, InputNumber, Select} from 'antd';
 import {
   SearchOutlined, ReloadOutlined, PlusOutlined, EditOutlined
 } from '@ant-design/icons';
@@ -11,6 +10,9 @@ import request from '../../utils/request';
 import { usePermission } from '@/hooks/usePermission';
 // 无权限页面
 import NoPermissionPage from '@/pages/NoPermissionPage';
+
+import { PERMISSIONS } from '@/constants/permissions'; // 👈 引入权限常量
+
 
 const FormItem = Form.Item;
 
@@ -38,12 +40,12 @@ interface MenuTreeNode extends Menu {
 const MenuManagementPage: React.FC = () => {
   // ======================
   // 🔥 权限格式 100% 按你要求
-  const canList = usePermission('system:menu:list');
+  const canList = usePermission(PERMISSIONS.MENU.LIST);
 
-  const canAdd = usePermission('system:menu:add');
-  const canEdit = usePermission('system:menu:edit');
-  const canDelete = usePermission('system:menu:delete');
-  const canChangeStatus = usePermission('system:menu:changeStatus');
+  const canAdd = usePermission(PERMISSIONS.MENU.ADD);
+  const canEdit = usePermission(PERMISSIONS.MENU.EDIT);
+  const canDelete = usePermission(PERMISSIONS.MENU.DELETE);
+  const canChangeStatus = usePermission(PERMISSIONS.MENU.STATUS);
 
   // 🔥 核心：没有 list → 直接无权限
   if (!canList) {

@@ -10,6 +10,9 @@ import request from '../../utils/request';
 import { usePermission } from '@/hooks/usePermission';
 import NoPermissionPage from '@/pages/NoPermissionPage';
 
+import { PERMISSIONS } from '@/constants/permissions'; // 👈 引入权限常量
+
+
 const { Text } = Typography;
 
 interface User {
@@ -35,15 +38,15 @@ const UserManagementPage: React.FC = () => {
   // ======================
   // 🔥 严格按你的要求：必须有 list 才能进页面
   // ======================
-  const canList = usePermission('system:user:list');
+  const canList = usePermission(PERMISSIONS.USER.LIST);
 
   // 🔥 权限格式统一修改
-  const canEdit = usePermission('system:user:update');
-  const canDelete = usePermission('system:user:delete');
-  const canBatchDelete = usePermission('system:user:batchDelete');
-  const canAssign = usePermission('system:user:assign');
-  const canResetPwd = usePermission('system:user:resetPwd');
-  const canChangeStatus = usePermission('system:user:changeStatus');
+  const canEdit = usePermission(PERMISSIONS.USER.EDIT);
+  const canDelete = usePermission(PERMISSIONS.USER.DELETE);
+  const canBatchDelete = usePermission(PERMISSIONS.USER.BATCH_DELETE);
+  const canAssign = usePermission(PERMISSIONS.USER.ASSIGN);
+  const canResetPwd = usePermission(PERMISSIONS.USER.RESET_PWD);
+  const canChangeStatus = usePermission(PERMISSIONS.USER.STATUS);
 
   // ======================
   // 🔥 没有 list 直接显示无权限页面

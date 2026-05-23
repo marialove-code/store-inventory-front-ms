@@ -33,6 +33,13 @@ import { usePermission } from '@/hooks/usePermission';
 // 无权限页面
 import NoPermissionPage from '@/pages/NoPermissionPage';
 
+import { PERMISSIONS } from '@/constants/permissions'; // 👈 引入权限常量
+
+// 👇 只加这一句，获取你已经登录的用户
+// 👇 改成用你现有的 authStore
+import useAuthStore from '@/store/useAuthStore';
+
+
 const { Text } = Typography;
 
 /**
@@ -60,15 +67,22 @@ const RoleManagementPage: React.FC = () => {
   // ======================
   // 🔥 严格按你的要求：必须有 list 才能进页面
   // ======================
-  const canList = usePermission('system:role:list');
+  const canList = usePermission(PERMISSIONS.ROLE.LIST);
 
   // 🔥 权限格式统一修改
-  const canAdd = usePermission('system:role:add');
-  const canEdit = usePermission('system:role:edit');
-  const canDelete = usePermission('system:role:delete');
-  const canBatchDelete = usePermission('system:role:batchDelete');
-  const canChangeStatus = usePermission('system:role:changeStatus');
-  const canAssignPerm = usePermission('system:role:assign');
+  const canAdd = usePermission(PERMISSIONS.ROLE.ADD);
+  const canEdit = usePermission(PERMISSIONS.ROLE.EDIT);
+  const canDelete = usePermission(PERMISSIONS.ROLE.DELETE);
+  const canBatchDelete = usePermission(PERMISSIONS.ROLE.BATCH_DELETE);
+  const canChangeStatus = usePermission(PERMISSIONS.ROLE.STATUS);
+  const canAssignPerm = usePermission(PERMISSIONS.ROLE.ASSIGN);
+
+  // 👇 只加这一句，获取当前登录用户（你登录时已经存好了）
+  // 👇 加这行日志，看用户信息有没有拿到
+  const { currentUser } = useAuthStore();
+  console.log('【角色页日志】当前登录用户信息：', currentUser);
+  console.log('【角色页日志】用户角色：', currentUser?.roles);
+  console.log('【角色页日志】是否包含 SUPER_ADMIN：', currentUser?.roles?.includes('SUPER_ADMIN'));
 
   // ======================
   // 🔥 没有 list 直接显示无权限页面
@@ -143,6 +157,7 @@ const RoleManagementPage: React.FC = () => {
     });
     return keys;
   };
+  
 
   /**
    * 加载角色列表
@@ -437,42 +452,83 @@ const RoleManagementPage: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       width: 120,
-      render: (st, record) => canChangeStatus ? (
-        <Switch
-          checked={st === 1}
-          loading={statusLoadingId === record.id}
-          checkedChildren="正常"
-          unCheckedChildren="禁用"
-          onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)}
-        />
-      ) : (
-        <span>{st === 1 ? '正常' : '禁用'}</span>
-      )
+      render: (st, record) => {
+        // ==============================================
+        // 🔥 你要的最终规则：只有非超管登录才禁用 SUPER_ADMIN
+        const isLoginSuperAdmin = currentUser?.roles?.includes('SUPER_ADMIN') ?? false;
+        const isRowSuperAdmin = record.roleCode === 'SUPER_ADMIN';
+        const disabled = !isLoginSuperAdmin && isRowSuperAdmin;
+        // ==============================================
+         // 👇 加日志，看每一行的判断结果
+  console.log(`【角色页日志】行ID=${record.id}，角色编码=${record.roleCode}，isLoginSuperAdmin=${isLoginSuperAdmin}，disabled=${disabled}`);
+
+        return canChangeStatus ? (
+          <Switch
+            checked={st === 1}
+            loading={statusLoadingId === record.id}
+            checkedChildren="正常"
+            unCheckedChildren="禁用"
+            onChange={(val) => handleStatusChange(record.id, val ? 1 : 0)}
+            disabled={disabled}
+          />
+        ) : (
+          <span>{st === 1 ? '正常' : '禁用'}</span>
+        );
+      }
     },
     {
       title: '操作',
       key: 'action',
       width: 320,
       fixed: 'right',
-      render: (_, record) => (
-        <Space size="small">
-          {canEdit && (
-            <Button type="link" size="small" icon={<EditOutlined />} onClick={() => handleEdit(record)}>
-              编辑
-            </Button>
-          )}
-          {canAssignPerm && (
-            <Button type="link" size="small" icon={<SafetyOutlined />} onClick={() => handleOpenPermModal(record.id)}>
-              分配权限
-            </Button>
-          )}
-          {canDelete && (
-            <Button type="link" size="small" danger onClick={() => handleDelete(record.id)}>
-              删除
-            </Button>
-          )}
-        </Space>
-      )
+      render: (_, record) => {
+        // ==============================================
+        // 🔥 你要的最终规则：只有非超管登录才禁用 SUPER_ADMIN
+        const isLoginSuperAdmin = currentUser?.roles?.includes('SUPER_ADMIN');
+        const isRowSuperAdmin = record.roleCode === 'SUPER_ADMIN';
+        const disabled = !isLoginSuperAdmin && isRowSuperAdmin;
+        // ==============================================
+        // 👇 加日志
+  console.log(`【角色页日志】操作列 - 行ID=${record.id}，disabled=${disabled}`);
+
+        return (
+          <Space size="small">
+            {canEdit && (
+              <Button
+                type="link"
+                size="small"
+                icon={<EditOutlined />}
+                onClick={() => handleEdit(record)}
+                disabled={disabled}
+              >
+                编辑
+              </Button>
+            )}
+            {canAssignPerm && (
+              <Button
+                type="link"
+                size="small"
+                icon={<SafetyOutlined />}
+                onClick={() => handleOpenPermModal(record.id)}
+                disabled={disabled}
+              >
+                分配权限
+              </Button>
+            )}
+            {canDelete && (
+              <Button
+                type="link"
+                size="small"
+                danger
+                onClick={() => handleDelete(record.id)}
+                disabled={disabled}
+              >
+                删除
+              </Button>
+            )}
+          </Space>
+        );
+      }
     }
   ];
 
@@ -505,7 +561,13 @@ const RoleManagementPage: React.FC = () => {
             type="primary"
             danger
             icon={<DeleteOutlined />}
-            disabled={selectedRowKeys.length === 0}
+            disabled={
+              selectedRowKeys.length === 0 ||
+              roles.some(r => {
+                const isLoginSuperAdmin = currentUser?.roles?.includes('SUPER_ADMIN');
+                return selectedRowKeys.includes(r.id) && !isLoginSuperAdmin && r.roleCode === 'SUPER_ADMIN';
+              })
+            }
             onClick={handleBatchDelete}
           >
             批量删除
