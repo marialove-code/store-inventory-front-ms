@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Table, Button, Input, message, Modal, Space, Card, Typography, Row, Col, Statistic
+  Table, Button, Input, message, Modal, Space, Card, Row, Col, Statistic
 } from 'antd';
 import {
   SearchOutlined, ReloadOutlined, LogoutOutlined, DatabaseOutlined
@@ -11,7 +11,6 @@ import { usePermission } from '@/hooks/usePermission';
 import NoPermissionPage from '@/pages/NoPermissionPage';
 import { PERMISSIONS } from '@/constants/permissions'; // 👈 引入权限常量
 
-const { Text } = Typography;
 
 interface OnlineUser {
   tokenKey: string;
