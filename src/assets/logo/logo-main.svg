@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="76 50 248 220" fill="none" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="lm-solid-top" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#69B1FF"/>
+      <stop offset="100%" stop-color="#4096FF"/>
+    </linearGradient>
+    <linearGradient id="lm-solid-left" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3B82FF"/>
+      <stop offset="100%" stop-color="#1677FF"/>
+    </linearGradient>
+    <linearGradient id="lm-solid-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5EA8FF"/>
+      <stop offset="100%" stop-color="#1677FF"/>
+    </linearGradient>
+    <linearGradient id="lm-glass-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#91CAFF" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="lm-glass-left" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#69B1FF" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="lm-glass-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B7D9FF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#4096FF" stop-opacity="0.18"/>
+    </linearGradient>
+    <radialGradient id="lm-inner-glow" cx="50%" cy="55%" r="50%">
+      <stop offset="0%" stop-color="#1677FF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#1677FF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lm-core-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g transform="translate(200 138)">
+    <g opacity="0.38">
+      <polygon points="0,36 92,82 0,128 -92,82" fill="#1677FF" fill-opacity="0.05" stroke="#91CAFF" stroke-opacity="0.22" stroke-width="0.75"/>
+      <polygon points="0,24 78,70 0,116 -78,70" fill="#1677FF" fill-opacity="0.07" stroke="#91CAFF" stroke-opacity="0.3" stroke-width="0.75"/>
+      <polygon points="0,12 64,58 0,104 -64,58" fill="#FFFFFF" fill-opacity="0.42" stroke="#69B1FF" stroke-opacity="0.4" stroke-width="0.75"/>
+    </g>
+    <ellipse cx="0" cy="-8" rx="58" ry="48" fill="url(#lm-inner-glow)"/>
+    <g opacity="0.72">
+      <g transform="translate(-58 2)">
+        <polygon points="0,-14 20,0 0,14 -20,0" fill="url(#lm-glass-top)" fill-opacity="0.42" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="0.9"/>
+        <polygon points="20,0 0,14 0,32 20,18" fill="url(#lm-glass-right)" fill-opacity="0.32" stroke="#91CAFF" stroke-opacity="0.35" stroke-width="0.7"/>
+        <polygon points="0,-14 20,0 0,32 -20,18" fill="url(#lm-glass-left)" fill-opacity="0.28" stroke="#69B1FF" stroke-opacity="0.3" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(58 2)">
+        <polygon points="0,-14 20,0 0,14 -20,0" fill="url(#lm-glass-top)" fill-opacity="0.42" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="0.9"/>
+        <polygon points="20,0 0,14 0,32 20,18" fill="url(#lm-glass-right)" fill-opacity="0.32" stroke="#91CAFF" stroke-opacity="0.35" stroke-width="0.7"/>
+        <polygon points="0,-14 20,0 0,32 -20,18" fill="url(#lm-glass-left)" fill-opacity="0.28" stroke="#69B1FF" stroke-opacity="0.3" stroke-width="0.7"/>
+      </g>
+    </g>
+    <g opacity="0.35">
+      <polygon points="-98,-42 -90,-37 -98,-32 -106,-37" fill="#91CAFF" fill-opacity="0.5" stroke="#69B1FF" stroke-width="0.5" stroke-opacity="0.4"/>
+      <polygon points="98,-38 106,-33 98,-28 90,-33" fill="#91CAFF" fill-opacity="0.5" stroke="#69B1FF" stroke-width="0.5" stroke-opacity="0.4"/>
+    </g>
+    <g transform="translate(0 6)" filter="url(#lm-core-glow)">
+      <polygon points="0,-24 38,0 0,24 -38,0" fill="url(#lm-solid-left)"/>
+      <polygon points="38,0 0,24 0,56 38,32" fill="url(#lm-solid-right)"/>
+      <polygon points="0,-24 38,0 0,56 -38,32" fill="url(#lm-solid-top)"/>
+      <polygon points="0,-24 38,0" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="-8" cy="-20" r="4.5" fill="#FFFFFF" fill-opacity="0.92"/>
+    </g>
+    <g transform="translate(0 -44)">
+      <polygon points="0,-20 32,0 0,20 -32,0" fill="url(#lm-glass-top)" fill-opacity="0.55" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"/>
+      <polygon points="32,0 0,20 0,46 32,26" fill="url(#lm-glass-right)" fill-opacity="0.38" stroke="#91CAFF" stroke-opacity="0.45" stroke-width="0.8"/>
+      <polygon points="0,-20 32,0 0,46 -32,26" fill="url(#lm-glass-left)" fill-opacity="0.3" stroke="#69B1FF" stroke-opacity="0.4" stroke-width="0.8"/>
+    </g>
+  </g>
+</svg>

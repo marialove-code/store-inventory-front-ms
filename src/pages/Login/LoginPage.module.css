@@ -1,0 +1,541 @@
+/**
+ * 智联数贸平台 · 科技风登录页
+ */
+
+.pageRoot {
+  --primary: #1e5eff;
+  --primary-hover: #1a4ed9;
+  --primary-active: #1540b8;
+  --text-title: #1d2129;
+  --text-label: #4e5969;
+  --text-muted: #86909c;
+  --border-input: #e5e7eb;
+  --font-round: 'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-round);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: radial-gradient(ellipse 100% 80% at 50% -10%, #e8f2ff 0%, transparent 55%),
+    linear-gradient(160deg, #f0f7ff 0%, #ffffff 42%, #f8fbff 100%);
+}
+
+/* 全局继承圆润无衬线（不影响 Ant Design 图标字体） */
+.pageRoot :global(.ant-form-item-label > label),
+.pageRoot :global(.ant-input),
+.pageRoot :global(.ant-input-affix-wrapper),
+.pageRoot :global(.ant-input-affix-wrapper input),
+.pageRoot :global(.ant-input-password),
+.pageRoot :global(.ant-btn),
+.pageRoot :global(.ant-typography),
+.pageRoot :global(.ant-typography a) {
+  font-family: var(--font-round) !important;
+}
+
+/* —— 科技感背景：渐变 + 电路网格 —— */
+.bgDecor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bgGrid {
+  position: absolute;
+  inset: -8%;
+  opacity: 0.55;
+  background-image:
+    linear-gradient(rgba(22, 119, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 119, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, #000 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, #000 10%, transparent 78%);
+}
+
+.bgGrid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(60deg, rgba(22, 119, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(-60deg, rgba(22, 119, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: 0.8;
+}
+
+.bgCircuit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+}
+
+.bgLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.65;
+}
+
+.bgGlow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+  opacity: 0.35;
+}
+
+.bgGlow1 {
+  width: 320px;
+  height: 320px;
+  top: 8%;
+  left: 12%;
+  background: rgba(22, 119, 255, 0.12);
+}
+
+.bgGlow2 {
+  width: 280px;
+  height: 280px;
+  bottom: 15%;
+  right: 8%;
+  background: rgba(105, 192, 255, 0.15);
+}
+
+.bgNode {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(22, 119, 255, 0.5);
+  box-shadow: 0 0 10px rgba(22, 119, 255, 0.35);
+}
+
+.bgNode1 {
+  width: 6px;
+  height: 6px;
+  top: 24%;
+  left: 16%;
+}
+
+.bgNode2 {
+  width: 8px;
+  height: 8px;
+  top: 56%;
+  left: 28%;
+}
+
+.bgNode3 {
+  width: 5px;
+  height: 5px;
+  top: 34%;
+  right: 38%;
+}
+
+.bgNode4 {
+  width: 6px;
+  height: 6px;
+  bottom: 28%;
+  left: 48%;
+}
+
+.bgCube {
+  position: absolute;
+  border: 1px solid rgba(22, 119, 255, 0.15);
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  transform: rotate(45deg);
+  opacity: 0.4;
+}
+
+.bgCube1 {
+  width: 12px;
+  height: 12px;
+  top: 26%;
+  left: 40%;
+}
+
+.bgCube2 {
+  width: 8px;
+  height: 8px;
+  bottom: 34%;
+  left: 20%;
+}
+
+.bgCube3 {
+  width: 10px;
+  height: 10px;
+  top: 16%;
+  right: 26%;
+}
+
+.bgCube4 {
+  width: 9px;
+  height: 9px;
+  bottom: 22%;
+  right: 32%;
+}
+
+/* —— 左上角小 Logo —— */
+.topBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px clamp(16px, 3vw, 40px);
+}
+
+.topLogoImg {
+  flex-shrink: 0;
+  width: 48px;
+  height: auto;
+}
+
+.topBrandName {
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--font-round);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #1d2129;
+  letter-spacing: 0.02em;
+}
+
+/* —— 主内容区（左右对称） —— */
+.mainLayout {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 6vw, 88px);
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 0;
+  padding: 64px clamp(20px, 4vw, 56px) 80px;
+  box-sizing: border-box;
+}
+
+.brandPanel {
+  flex: 1 1 58%;
+  max-width: 720px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 2vh, 24px);
+}
+
+.brandMain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 720px;
+  text-align: center;
+}
+
+.mainLogoImg {
+  width: 100%;
+  max-width: min(720px, 52vw);
+  margin-bottom: 28px;
+}
+
+.platformName {
+  margin: 0;
+  font-family: var(--font-round);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #1677ff;
+  letter-spacing: 0.05em;
+}
+
+.slogan {
+  margin: 16px 0 0;
+  font-family: var(--font-round);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: #86909c;
+  letter-spacing: 0.08em;
+}
+
+/* —— 右侧表单 —— */
+.formPanel {
+  flex: 1 1 55%;
+  max-width: 560px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 2vh, 24px);
+}
+
+.formCard {
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 32px 28px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.pageTitle {
+  margin: 0 0 24px;
+  font-family: var(--font-round);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--text-title);
+}
+
+.form :global(.ant-form-item) {
+  margin-bottom: 18px;
+}
+
+.form :global(.ant-form-item-label > label) {
+  height: auto;
+  color: var(--text-label) !important;
+  font-family: var(--font-round) !important;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.form :global(.ant-form-item-label) {
+  padding-bottom: 6px;
+}
+
+.form :global(.ant-form-item-required)::before {
+  color: #ff4d4f !important;
+}
+
+.form :global(.ant-input-affix-wrapper),
+.form :global(.ant-input-outlined) {
+  height: 40px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-color: var(--border-input) !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form :global(.ant-input-affix-wrapper .ant-input) {
+  height: 38px !important;
+  line-height: 38px !important;
+  font-family: var(--font-round) !important;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.form :global(.ant-input-affix-wrapper:hover),
+.form :global(.ant-input-outlined:hover) {
+  border-color: #d1d5db !important;
+}
+
+.form :global(.ant-input-affix-wrapper-focused),
+.form :global(.ant-input-outlined:focus-within) {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.12) !important;
+}
+
+.form :global(.ant-input-prefix) {
+  color: #9ca3af;
+  margin-inline-end: 8px;
+}
+
+.form :global(.ant-input::placeholder),
+.form :global(input.ant-input::placeholder) {
+  color: #c9cdd4 !important;
+  font-family: var(--font-round) !important;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.submitRow {
+  margin-bottom: 0 !important;
+  margin-top: 8px;
+}
+
+.submit {
+  width: 100%;
+  height: 40px !important;
+  font-family: var(--font-round) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em;
+  border-radius: 6px !important;
+  border: none !important;
+  color: #ffffff !important;
+  background: var(--primary) !important;
+  box-shadow: none !important;
+  transition: background 0.2s ease;
+}
+
+.submit:hover,
+.submit:focus {
+  color: #ffffff !important;
+  background: var(--primary-hover) !important;
+}
+
+.submit:active {
+  color: #ffffff !important;
+  background: var(--primary-active) !important;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 20px;
+  font-family: var(--font-round);
+  font-size: 12px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+}
+
+.linkRight {
+  text-align: right;
+}
+
+.linkMuted {
+  color: #86909c !important;
+  font-family: var(--font-round) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em;
+}
+
+.linkMuted:hover {
+  color: #6b7280 !important;
+}
+
+.linkRegister {
+  color: #1e5eff !important;
+  font-family: var(--font-round) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em;
+}
+
+.linkRegister:hover {
+  color: var(--primary-hover) !important;
+}
+
+/* —— 页脚 —— */
+.pageFooter {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.pageFooterText {
+  margin: 0;
+  font-family: var(--font-round);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.75;
+  color: #86909c;
+  letter-spacing: 0.03em;
+}
+
+/* —— 移动端 —— */
+@media (max-width: 768px) {
+  .topBar {
+    position: relative;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) 16px 4px;
+  }
+
+  .mainLayout {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 16px 64px;
+  }
+
+  .brandPanel {
+    flex: 0 0 auto;
+    max-width: none;
+    padding: 8px 0 4px;
+  }
+
+  .brandMain {
+    max-width: 100%;
+  }
+
+  .mainLayout {
+    gap: 0;
+  }
+
+  .mainLogoImg {
+    width: 100%;
+    max-width: min(520px, 94vw);
+    margin-bottom: 20px;
+  }
+
+  .platformName {
+    font-size: 24px;
+  }
+
+  .slogan {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+
+  .formPanel {
+    flex: 1 1 auto;
+    max-width: none;
+    padding: 12px 0 0;
+  }
+
+  .formCard {
+    max-width: 100%;
+    padding: 28px 22px 22px;
+  }
+
+  .pageFooter {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .pageFooterText {
+    font-size: 11px;
+    line-height: 1.7;
+    word-break: break-all;
+  }
+
+  .bgGlow1,
+  .bgGlow2 {
+    opacity: 0.25;
+  }
+
+  .bgCube3,
+  .bgCube4 {
+    display: none;
+  }
+}

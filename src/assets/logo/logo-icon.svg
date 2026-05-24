@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="i-core-top" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#5EA8FF"/>
+      <stop offset="100%" stop-color="#3B82FF"/>
+    </linearGradient>
+    <linearGradient id="i-core-left" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3B82FF"/>
+      <stop offset="100%" stop-color="#1E5EFF"/>
+    </linearGradient>
+    <linearGradient id="i-core-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5EA8FF"/>
+      <stop offset="100%" stop-color="#1E5EFF"/>
+    </linearGradient>
+    <linearGradient id="i-glass-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#5EA8FF" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="i-glass-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5EA8FF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#1E5EFF" stop-opacity="0.15"/>
+    </linearGradient>
+    <radialGradient id="i-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5EA8FF" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#1E5EFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#FFFFFF"/>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#E8EEF8" stroke-width="1"/>
+
+  <g transform="translate(64 68)">
+    <ellipse cx="0" cy="18" rx="38" ry="6" fill="#1E5EFF" opacity="0.07"/>
+    <ellipse cx="0" cy="-4" rx="42" ry="28" fill="url(#i-glow)"/>
+
+    <polygon points="0,14 32,30 0,46 -32,30" fill="#FFFFFF" fill-opacity="0.5" stroke="#5EA8FF" stroke-opacity="0.25" stroke-width="0.5"/>
+
+    <g transform="translate(0 -6)">
+      <polygon points="0,-12 18,0 0,12 -18,0" fill="url(#i-core-left)"/>
+      <polygon points="18,0 0,12 0,28 18,16" fill="url(#i-core-right)"/>
+      <polygon points="0,-12 18,0 0,28 -18,16" fill="url(#i-core-top)"/>
+      <circle cx="-4" cy="-10" r="2" fill="#FFFFFF" opacity="0.85"/>
+    </g>
+
+    <g transform="translate(0 -28)" opacity="0.85">
+      <polygon points="0,-9 14,0 0,9 -14,0" fill="url(#i-glass-top)" fill-opacity="0.55" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.6"/>
+      <polygon points="14,0 0,9 0,20 14,11" fill="url(#i-glass-right)" fill-opacity="0.35"/>
+    </g>
+
+    <polygon points="0,-22 16,0 0,22 -16,0" fill="none" stroke="#5EA8FF" stroke-width="0.8" stroke-opacity="0.4"/>
+  </g>
+</svg>
