@@ -36,16 +36,19 @@
 }
 
 .brandMark {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #165dff 0%, #4080ff 100%);
+  width: 40px;
+  height: auto;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  font-size: 18px;
-  flex-shrink: 0;
+  line-height: 0;
+}
+
+.brandLogo {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .brandTitle {

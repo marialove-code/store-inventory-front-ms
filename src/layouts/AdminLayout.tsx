@@ -36,7 +36,6 @@ import {
   MenuUnfoldOutlined,
   BellOutlined,
   LogoutOutlined,
-  ForkOutlined,
   EditOutlined,
   UploadOutlined,
   HomeOutlined,
@@ -51,6 +50,7 @@ import { ADMIN_PRIMARY, ADMIN_SIDEBAR_BG } from '../constants/adminTheme';
 import styles from './AdminLayout.module.css';
 import request from '../utils/request';
 import { LoginUserContext } from '@/context/LoginUserContext';
+import LogoMarkStatic from '@/components/brand/LogoMarkStatic';
 
 const { Header, Sider, Content } = Layout;
 
@@ -265,8 +265,10 @@ export default function AdminLayout() {
       <Layout className={styles.shell} hasSider>
         <Header className={styles.header}>
           <div className={styles.brand}>
-            <div className={styles.brandMark}><ForkOutlined /></div>
-            <h1 className={styles.brandTitle}>铲车叉车配件门店管理系统</h1>
+            <div className={styles.brandMark}>
+              <LogoMarkStatic className={styles.brandLogo} />
+            </div>
+            <h1 className={styles.brandTitle}>智联数贸平台</h1>
           </div>
           <div className={styles.headerRight}>
             <span className={styles.userName}>{displayName}</span>
