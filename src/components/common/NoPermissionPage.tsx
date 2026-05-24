@@ -1,10 +1,10 @@
-import React from 'react';
 import { Result, Button, Card, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 const { Text } = Typography;
 
-const NoPermissionPage: React.FC = () => {
+/** 无权限占位页 */
+export default function NoPermissionPage() {
   const navigate = useNavigate();
 
   return (
@@ -14,13 +14,9 @@ const NoPermissionPage: React.FC = () => {
         title={<span style={{ color: '#333' }}>无权访问</span>}
         subTitle={
           <div style={{ textAlign: 'left' }}>
-            <Text type="secondary">
-              抱歉，你当前角色没有访问此页面的权限。
-            </Text>
+            <Text type="secondary">抱歉，你当前角色没有访问此页面的权限。</Text>
             <br />
-            <Text type="secondary">
-              请联系管理员分配权限后再试。
-            </Text>
+            <Text type="secondary">请联系管理员分配权限后再试。</Text>
           </div>
         }
         extra={
@@ -31,6 +27,4 @@ const NoPermissionPage: React.FC = () => {
       />
     </Card>
   );
-};
-
-export default NoPermissionPage;
+}

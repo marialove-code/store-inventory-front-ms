@@ -45,12 +45,11 @@ import {
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import ImgCrop from 'antd-img-crop';
 
-import { ADMIN_PRIMARY } from '../constants/adminTheme';
-import { resolveDocumentTitle } from '../constants/appTitle';
+import { APP_TITLE } from '@/constants';
 import styles from './AdminLayout.module.css';
-import request from '@/api/request';
-import { LoginUserContext } from '@/contexts/LoginUserContext';
-import BrandLogo from '@/components/brand/BrandLogo';
+import { request } from '@/api';
+import { LoginUserContext } from '@/contexts';
+import { BrandLogo } from '@/components/brand';
 
 const { Header, Sider, Content } = Layout;
 
@@ -257,7 +256,7 @@ export default function AdminLayout() {
   const currentSelectedKey = useMemo(() => location.pathname.replace(/^\//, ''), [location.pathname]);
 
   useEffect(() => {
-    document.title = resolveDocumentTitle(location.pathname);
+    document.title = APP_TITLE;
   }, [location.pathname]);
 
   if (userLoading) {

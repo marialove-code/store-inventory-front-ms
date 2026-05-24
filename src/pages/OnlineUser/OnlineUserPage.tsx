@@ -5,11 +5,11 @@ import {
 import {
   SearchOutlined, ReloadOutlined, LogoutOutlined, DatabaseOutlined
 } from '@ant-design/icons';
-import request from '@/api/request';
+import { request } from '@/api';
 
-import { usePermission } from '@/hooks/usePermission';
-import NoPermissionPage from '@/pages/NoPermissionPage';
-import { PERMISSIONS } from '@/constants/permissions'; // 👈 引入权限常量
+import { usePermission } from '@/hooks';
+import { NoPermissionPage } from '@/components/common';
+import { PERMISSIONS } from '@/constants';
 
 
 interface OnlineUser {

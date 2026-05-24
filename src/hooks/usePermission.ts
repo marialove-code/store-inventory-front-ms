@@ -1,5 +1,5 @@
 // 只替换这里：context → zustand store
-import useAuthStore from '@/store/useAuthStore';
+import useAuthStore from '@/store';
 import { useMemo } from 'react';
 
 export function usePermission(permission: string): boolean {

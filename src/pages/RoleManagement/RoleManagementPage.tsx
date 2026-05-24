@@ -26,18 +26,18 @@ import {
   SafetyOutlined
 } from '@ant-design/icons';
 
-import request from '@/api/request';
+import { request } from '@/api';
 
 // 权限 Hook
-import { usePermission } from '@/hooks/usePermission';
+import { usePermission } from '@/hooks';
 // 无权限页面
-import NoPermissionPage from '@/pages/NoPermissionPage';
+import { NoPermissionPage } from '@/components/common';
 
-import { PERMISSIONS } from '@/constants/permissions'; // 👈 引入权限常量
+import { PERMISSIONS } from '@/constants';
 
 // 👇 只加这一句，获取你已经登录的用户
 // 👇 改成用你现有的 authStore
-import useAuthStore from '@/store/useAuthStore';
+import useAuthStore from '@/store';
 
 
 const { Text } = Typography;

@@ -1,0 +1,14 @@
+export {
+  adminAntdTheme,
+  ADMIN_PRIMARY,
+  ADMIN_PRIMARY_MID,
+  ADMIN_PRIMARY_LIGHT,
+  ADMIN_PRIMARY_ACTIVE,
+  ADMIN_PAGE_BG,
+  ADMIN_SIDEBAR_BG,
+  ADMIN_TEXT_TITLE,
+  ADMIN_TEXT_BODY,
+  ADMIN_TEXT_MUTED,
+  SAAS_CARD_STYLE,
+} from './adminTheme';export { APP_TITLE, resolveDocumentTitle } from './appTitle';
+export { PERMISSIONS } from './permissions';

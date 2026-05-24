@@ -1,4 +1,4 @@
-import layout from '@/pages/auth/styles/authPageLayout.module.css';
+import layout from '@/assets/styles/auth/authPageLayout.module.css';
 
 /** 登录 / 注册页背景 */
 export default function AuthPageBackground() {

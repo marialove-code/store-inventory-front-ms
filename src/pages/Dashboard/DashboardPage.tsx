@@ -13,7 +13,7 @@ import {
   ADMIN_TEXT_MUTED,
   ADMIN_TEXT_TITLE,
   SAAS_CARD_STYLE,
-} from '../../constants/adminTheme';
+} from '@/constants';
 import { hotPartsTop10, partsStockPie, salesTrend7d, todoList } from './mockChartData';
 
 const { Text, Title } = Typography;

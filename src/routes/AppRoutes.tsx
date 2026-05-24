@@ -1,8 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from '@/pages/auth/login/LoginPage';
 import RegisterPage from '@/pages/auth/register/RegisterPage';
-import AdminLayout from '@/layouts/AdminLayout';
-import ProtectedRoute from '@/components/common/ProtectedRoute';
+import { AdminLayout } from '@/layouts';
+import { ProtectedRoute } from '@/components/common';
 import { adminRoutes } from '@/routes/adminRoutes';
 
 export default function AppRoutes() {

@@ -14,7 +14,7 @@ export interface AdminRouteItem {
   permissionCode?: string;
 }
 
-/** 后台业务路由表（与 document.title 文案保持一致） */
+/** 后台业务路由表（title 为路由元数据，浏览器标题见 appTitle.ts） */
 export const adminRoutes: AdminRouteItem[] = [
   { path: 'index', title: '工作台', element: <DashboardPage /> },
   {

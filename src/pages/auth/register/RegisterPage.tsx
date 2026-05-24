@@ -1,13 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Form, Input, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined, MobileOutlined } from '@ant-design/icons';
-import layout from '@/pages/auth/styles/authPageLayout.module.css';
-import topBarStyles from '@/pages/auth/styles/authTopBar.module.css';
-import brand from '@/pages/auth/styles/authBranding.module.css';
-import AuthPageBackground from '@/pages/auth/components/AuthPageBackground';
-import request from '@/api/request';
-import BrandLogo from '@/components/brand/BrandLogo';
-import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import layout from '@/assets/styles/auth/authPageLayout.module.css';
+import topBarStyles from '@/assets/styles/auth/authTopBar.module.css';
+import brand from '@/assets/styles/auth/authBranding.module.css';
+import { AuthPageBackground } from '@/components/business';
+import { request } from '@/api';
+import { BrandLogo } from '@/components/brand';
+import { useDocumentTitle } from '@/hooks';
 import styles from './RegisterPage.module.css';
 
 const { Text } = Typography;
@@ -57,7 +57,9 @@ export default function RegisterPage() {
 
       <header className={topBarStyles.topBar}>
         <BrandLogo variant="mark" className={topBarStyles.topLogoImg} />
-        <span className={`${brand.brandFont} ${brand.header}`}>智联数贸平台</span>
+        <span className={`${brand.brandFont} ${brand.header} ${styles.registerTitleFont}`}>
+          智联数贸平台
+        </span>
       </header>
 
       <div className={layout.mainLayout}>
@@ -65,7 +67,9 @@ export default function RegisterPage() {
           <div className={layout.brandMain}>
             <BrandLogo variant="main" className={layout.mainLogoImg} />
             <div className={layout.brandText}>
-              <h1 className={`${brand.brandFont} ${brand.hero}`}>智联数贸平台</h1>
+              <h1 className={`${brand.brandFont} ${brand.hero} ${styles.registerTitleFont}`}>
+                智联数贸平台
+              </h1>
               <p className={brand.slogan}>智慧互联 · 数贸赋能</p>
             </div>
           </div>

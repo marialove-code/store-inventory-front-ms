@@ -1,5 +1,11 @@
 /** 注册页专属样式（布局见 authPageLayout.module.css） */
 
+/* 注册页标题字体 */
+.registerTitleFont {
+  font-family: 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-weight: 500;
+}
+
 .pageTitle {
   margin: 0 0 8px;
 }

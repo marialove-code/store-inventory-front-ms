@@ -5,12 +5,12 @@ import {
 import {
   SearchOutlined, ReloadOutlined, DeleteOutlined, UserOutlined
 } from '@ant-design/icons';
-import request from '@/api/request';
+import { request } from '@/api';
 
-import { usePermission } from '@/hooks/usePermission';
-import NoPermissionPage from '@/pages/NoPermissionPage';
+import { usePermission } from '@/hooks';
+import { NoPermissionPage } from '@/components/common';
 
-import { PERMISSIONS } from '@/constants/permissions'; // 👈 引入权限常量
+import { PERMISSIONS } from '@/constants';
 
 
 const { Text } = Typography;
