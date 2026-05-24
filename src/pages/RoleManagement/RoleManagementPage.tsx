@@ -26,7 +26,7 @@ import {
   SafetyOutlined
 } from '@ant-design/icons';
 
-import request from '../../utils/request';
+import request from '@/api/request';
 
 // 权限 Hook
 import { usePermission } from '@/hooks/usePermission';

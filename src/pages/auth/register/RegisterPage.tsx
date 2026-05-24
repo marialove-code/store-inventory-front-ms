@@ -1,14 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Form, Input, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined, MobileOutlined } from '@ant-design/icons';
-import layout from '../auth/authPageLayout.module.css';
-import styles from './RegisterPage.module.css';
-import topBarStyles from '../auth/authTopBar.module.css';
-import brand from '../auth/authBranding.module.css';
-import AuthPageBackground from '../auth/AuthPageBackground';
-import request from '../../utils/request';
+import layout from '@/pages/auth/styles/authPageLayout.module.css';
+import topBarStyles from '@/pages/auth/styles/authTopBar.module.css';
+import brand from '@/pages/auth/styles/authBranding.module.css';
+import AuthPageBackground from '@/pages/auth/components/AuthPageBackground';
+import request from '@/api/request';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import styles from './RegisterPage.module.css';
 
 const { Text } = Typography;
 

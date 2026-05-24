@@ -5,7 +5,7 @@ import {
 import {
   SearchOutlined, ReloadOutlined, DeleteOutlined, UserOutlined
 } from '@ant-design/icons';
-import request from '../../utils/request';
+import request from '@/api/request';
 
 import { usePermission } from '@/hooks/usePermission';
 import NoPermissionPage from '@/pages/NoPermissionPage';

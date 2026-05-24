@@ -2,15 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Button, Form, Input, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined, CheckOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
-import layout from '../auth/authPageLayout.module.css';
-import styles from './LoginPage.module.css';
-import topBarStyles from '../auth/authTopBar.module.css';
-import brand from '../auth/authBranding.module.css';
-import AuthPageBackground from '../auth/AuthPageBackground';
-import request from '../../utils/request';
+import layout from '@/pages/auth/styles/authPageLayout.module.css';
+import topBarStyles from '@/pages/auth/styles/authTopBar.module.css';
+import brand from '@/pages/auth/styles/authBranding.module.css';
+import AuthPageBackground from '@/pages/auth/components/AuthPageBackground';
+import request from '@/api/request';
 import useAuthStore from '@/store/useAuthStore';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import styles from './LoginPage.module.css';
 
 const { Text, Link: TypographyLink } = Typography;
 
@@ -54,17 +54,9 @@ export default function LoginPage() {
         sessionStorage.setItem('token', token);
         sessionStorage.setItem('refreshToken', refreshToken);
 
-        console.log('====================================');
-        console.log('👤 登录成功，用户信息：', user);
-        console.log('🔐 用户权限：', user.permissions);
-
         const permissions = user.permissions || [];
         setPermissions(permissions);
         setCurrentUser(user);
-        console.log('【登录页日志】存入 store 的用户信息：', useAuthStore.getState().currentUser);
-        console.log('✅ 已存入 ZUSTAND 权限：', useAuthStore.getState().permissions);
-        console.log('✅ 已存入 ZUSTAND 用户：', useAuthStore.getState().currentUser);
-        console.log('====================================');
 
         setLoginPhase('success');
         await new Promise((resolve) => setTimeout(resolve, LOGIN_SUCCESS_DELAY_MS));
@@ -98,7 +90,9 @@ export default function LoginPage() {
 
       <header className={topBarStyles.topBar}>
         <BrandLogo variant="mark" className={topBarStyles.topLogoImg} />
-        <span className={`${brand.brandFont} ${brand.header}`}>智联数贸平台</span>
+        <span className={`${brand.brandFont} ${brand.header} ${styles.loginTitleTypeface}`}>
+          智联数贸平台
+        </span>
       </header>
 
       <div className={layout.mainLayout}>
@@ -106,7 +100,9 @@ export default function LoginPage() {
           <div className={layout.brandMain}>
             <BrandLogo variant="main" className={layout.mainLogoImg} />
             <div className={layout.brandText}>
-              <h1 className={`${brand.brandFont} ${brand.hero}`}>智联数贸平台</h1>
+              <h1 className={`${brand.brandFont} ${brand.hero} ${styles.loginTitleTypeface}`}>
+                智联数贸平台
+              </h1>
               <p className={brand.slogan}>智慧互联 · 数贸赋能</p>
             </div>
           </div>

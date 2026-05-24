@@ -48,8 +48,8 @@ import ImgCrop from 'antd-img-crop';
 import { ADMIN_PRIMARY } from '../constants/adminTheme';
 import { resolveDocumentTitle } from '../constants/appTitle';
 import styles from './AdminLayout.module.css';
-import request from '../utils/request';
-import { LoginUserContext } from '@/context/LoginUserContext';
+import request from '@/api/request';
+import { LoginUserContext } from '@/contexts/LoginUserContext';
 import BrandLogo from '@/components/brand/BrandLogo';
 
 const { Header, Sider, Content } = Layout;
