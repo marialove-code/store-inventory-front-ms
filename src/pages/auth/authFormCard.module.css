@@ -60,24 +60,9 @@
 .submit {
   width: 100%;
   height: 44px !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   font-size: 15px !important;
-  border-radius: 8px !important;
-  border: none !important;
-  color: #ffffff !important;
-  background: #7eb6ff !important;
-  box-shadow: none !important;
-}
-
-.submit:hover,
-.submit:focus {
-  color: #ffffff !important;
-  background: #6aa8f7 !important;
-}
-
-.submit:active {
-  color: #ffffff !important;
-  background: #5c9def !important;
+  border-radius: 12px !important;
 }
 
 .links {

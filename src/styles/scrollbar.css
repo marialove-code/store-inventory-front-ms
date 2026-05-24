@@ -1,0 +1,100 @@
+/**
+ * 全局极简滚动条（企业 SaaS · OpenAI / Linear / Notion 风）
+ * - 默认几乎不可见，悬停可滚动区域 / 滚动中时淡入
+ */
+
+:root {
+  color-scheme: light;
+  --saas-scrollbar-size: 6px;
+  --saas-scrollbar-thumb: rgba(15, 23, 42, 0.08);
+  --saas-scrollbar-thumb-hover: rgba(30, 94, 255, 0.18);
+  --saas-scrollbar-fade: 0.25s ease;
+}
+
+/* —— Firefox —— */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+html.is-scrolling {
+  scrollbar-color: var(--saas-scrollbar-thumb) transparent;
+}
+
+.ant-table-body,
+.ant-table-content,
+.ant-modal-body,
+.ant-drawer-body {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.saas-scroll:hover,
+.ant-table-body:hover,
+.ant-table-content:hover,
+.ant-modal-body:hover,
+.ant-drawer-body:hover,
+html.is-scrolling .saas-scroll,
+html.is-scrolling .ant-table-body,
+html.is-scrolling .ant-table-content,
+html.is-scrolling .ant-modal-body,
+html.is-scrolling .ant-drawer-body {
+  scrollbar-color: var(--saas-scrollbar-thumb) transparent;
+}
+
+/* —— WebKit / Chromium —— */
+*::-webkit-scrollbar {
+  width: var(--saas-scrollbar-size);
+  height: var(--saas-scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 999px;
+  min-height: 48px;
+  transition: background-color var(--saas-scrollbar-fade);
+}
+
+/* 滚动中：淡入 */
+html.is-scrolling::-webkit-scrollbar-thumb,
+html.is-scrolling .saas-scroll::-webkit-scrollbar-thumb,
+html.is-scrolling .ant-table-body::-webkit-scrollbar-thumb,
+html.is-scrolling .ant-table-content::-webkit-scrollbar-thumb,
+html.is-scrolling .ant-modal-body::-webkit-scrollbar-thumb,
+html.is-scrolling .ant-drawer-body::-webkit-scrollbar-thumb {
+  background-color: var(--saas-scrollbar-thumb);
+}
+
+/* 悬停可滚动区域时淡入（避免 html:hover 导致始终显示） */
+.saas-scroll:hover::-webkit-scrollbar-thumb,
+.ant-table-body:hover::-webkit-scrollbar-thumb,
+.ant-table-content:hover::-webkit-scrollbar-thumb,
+.ant-modal-body:hover::-webkit-scrollbar-thumb,
+.ant-drawer-body:hover::-webkit-scrollbar-thumb {
+  background-color: var(--saas-scrollbar-thumb);
+}
+
+/* 悬停滑块：略加深为品牌淡蓝（避免系统默认深灰/黑色） */
+*::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--saas-scrollbar-thumb-hover) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--saas-scrollbar-thumb);
+    transition: none;
+  }
+
+  html,
+  .ant-table-body,
+  .ant-table-content,
+  .ant-modal-body,
+  .ant-drawer-body {
+    scrollbar-color: var(--saas-scrollbar-thumb) transparent;
+  }
+}

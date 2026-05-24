@@ -1,0 +1,64 @@
+/**
+ * 企业 AI SaaS 全局设计令牌
+ */
+:root {
+  /* 字体族 */
+  --saas-font: 'PingFang SC', 'Microsoft YaHei', 'Inter', sans-serif;
+  --saas-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* 字重层级 */
+  --saas-fw-page-title: 600;
+  --saas-fw-card-title: 500;
+  --saas-fw-menu: 400;
+  --saas-fw-body: 400;
+  --saas-fw-table: 400;
+  --saas-fw-button: 500;
+  --saas-fw-stat: 600;
+
+  /* 字号阶梯 */
+  --saas-fs-xs: 12px;
+  --saas-fs-sm: 13px;
+  --saas-fs-base: 14px;
+  --saas-fs-md: 15px;
+  --saas-fs-lg: 17px;
+  --saas-fs-xl: 20px;
+  --saas-fs-2xl: 24px;
+
+  /* 行高 */
+  --saas-lh-tight: 1.35;
+  --saas-lh-normal: 1.5;
+  --saas-lh-relaxed: 1.65;
+
+  /* 字距 */
+  --saas-track-tight: -0.025em;
+  --saas-track-normal: -0.01em;
+  --saas-track-wide: 0.02em;
+
+  --saas-primary: #1e5eff;
+  --saas-primary-mid: #3b82ff;
+  --saas-primary-light: #5ea8ff;
+  --saas-primary-active: #1a52e6;
+
+  --saas-page-bg: #f7f9fc;
+  --saas-surface: rgba(255, 255, 255, 0.82);
+  --saas-surface-card: rgba(255, 255, 255, 0.85);
+  --saas-surface-modal: rgba(255, 255, 255, 0.88);
+  --saas-sidebar-bg: #f5f8ff;
+  --saas-accent-soft: #eaf1ff;
+
+  --saas-text: #111827;
+  --saas-text-secondary: #374151;
+  --saas-text-muted: #6b7280;
+  --saas-border: rgba(15, 23, 42, 0.06);
+
+  --saas-radius-sm: 10px;
+  --saas-radius-md: 12px;
+  --saas-radius-lg: 20px;
+  --saas-radius-xl: 24px;
+
+  --saas-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --saas-shadow-card: 0 8px 30px rgba(15, 23, 42, 0.04);
+  --saas-shadow-hover: 0 12px 36px rgba(15, 23, 42, 0.06);
+  --saas-shadow-modal: 0 20px 60px rgba(15, 23, 42, 0.08);
+  --saas-shadow-btn-hover: 0 8px 20px rgba(30, 94, 255, 0.12);
+}

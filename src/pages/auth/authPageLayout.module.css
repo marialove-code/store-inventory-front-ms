@@ -1,0 +1,429 @@
+/**
+ * 登录 / 注册页布局（对齐参考稿 · 左品牌 + 右表单）
+ */
+
+.pageRoot {
+  --primary: #1677ff;
+  --primary-mid: #3b82ff;
+  --primary-light: #69b1ff;
+  --primary-hover: #1a52e6;
+  --primary-active: #1648cc;
+  --text-title: #111827;
+  --text-label: #374151;
+  --text-muted: #6b7280;
+  --border-input: #e8ecf2;
+  --font-sans: 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #f5f9ff;
+  transition:
+    opacity 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pageRoot :global(.ant-input:-webkit-autofill),
+.pageRoot :global(.ant-input:-webkit-autofill:hover),
+.pageRoot :global(.ant-input:-webkit-autofill:focus),
+.pageRoot :global(.ant-input-affix-wrapper input:-webkit-autofill),
+.pageRoot :global(.ant-input-affix-wrapper input:-webkit-autofill:hover),
+.pageRoot :global(.ant-input-affix-wrapper input:-webkit-autofill:focus) {
+  -webkit-text-fill-color: #111827 !important;
+  caret-color: #111827;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  transition: background-color 99999s ease-out 0s;
+}
+
+.pageRoot :global(.ant-input-affix-wrapper:has(input:-webkit-autofill)) {
+  background: #ffffff !important;
+}
+
+.pageRoot :global(.ant-form-item-label > label),
+.pageRoot :global(.ant-input),
+.pageRoot :global(.ant-input-affix-wrapper),
+.pageRoot :global(.ant-input-affix-wrapper input),
+.pageRoot :global(.ant-input-password),
+.pageRoot :global(.ant-btn),
+.pageRoot :global(.ant-typography),
+.pageRoot :global(.ant-typography a) {
+  font-family: var(--font-sans) !important;
+}
+
+.bgDecor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bgAmbient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 55% at 10% 8%, rgba(22, 119, 255, 0.14) 0%, transparent 58%),
+    radial-gradient(ellipse 60% 50% at 92% 88%, rgba(22, 119, 255, 0.08) 0%, transparent 55%),
+    linear-gradient(
+      135deg,
+      #eef5ff 0%,
+      #f5f9ff 28%,
+      #fafcff 55%,
+      #ffffff 78%,
+      #f8fbff 100%
+    );
+}
+
+.bgOrbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bgOrbs::before,
+.bgOrbs::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.bgOrbs::before {
+  width: min(420px, 42vw);
+  height: min(420px, 42vw);
+  top: -8%;
+  left: -6%;
+  background: rgba(22, 119, 255, 0.12);
+}
+
+.bgOrbs::after {
+  width: min(360px, 36vw);
+  height: min(360px, 36vw);
+  right: -4%;
+  bottom: -6%;
+  background: rgba(59, 130, 255, 0.08);
+}
+
+.bgGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.38;
+  background-image:
+    linear-gradient(rgba(22, 119, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 119, 255, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.bgCubes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 主区：居中偏左品牌 + 右侧卡片 */
+.mainLayout {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(56px, 8vw, 112px);
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  min-height: 0;
+  padding: 72px clamp(40px, 5vw, 64px) 80px;
+  box-sizing: border-box;
+}
+
+.brandPanel {
+  flex: 1 1 54%;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 8px;
+}
+
+.brandMain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 640px;
+  text-align: center;
+}
+
+.mainLogoImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: min(640px, 62vw);
+  margin: 0 auto 0;
+  object-fit: contain;
+}
+
+/* 收紧 SVG 视口下方留白，标题上移到 Logo 下方绿框区域 */
+.mainLogoImg svg {
+  display: block;
+  margin-bottom: -20px;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: -16px;
+}
+
+.mainLogoImg :global([class*='wrap'])::after {
+  opacity: 0.55;
+}
+
+.mainLogoImg :global([class*='mainFloat']) {
+  filter: drop-shadow(0 12px 32px rgba(22, 119, 255, 0.1));
+}
+
+.formPanel {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.formCard {
+  width: 100%;
+  padding: 44px 40px 36px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+}
+
+.pageTitle {
+  margin: 0 0 32px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--text-title);
+}
+
+.form :global(.ant-form-item) {
+  margin-bottom: 22px;
+}
+
+.form :global(.ant-form-item-label > label) {
+  height: auto;
+  color: var(--text-label) !important;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.form :global(.ant-form-item-label) {
+  padding-bottom: 8px;
+}
+
+.form :global(.ant-form-item-required)::before {
+  color: #ef4444 !important;
+}
+
+.form :global(.ant-input-affix-wrapper),
+.form :global(.ant-input-outlined) {
+  height: 44px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-color: var(--border-input) !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.form :global(.ant-input-affix-wrapper .ant-input) {
+  height: 42px !important;
+  line-height: 42px !important;
+  font-size: 14px;
+  color: var(--text-title);
+}
+
+.form :global(.ant-input-affix-wrapper:hover),
+.form :global(.ant-input-outlined:hover) {
+  border-color: #d5dbe5 !important;
+}
+
+.form :global(.ant-input-affix-wrapper-focused),
+.form :global(.ant-input-outlined:focus-within) {
+  border-color: var(--primary-mid) !important;
+  box-shadow: 0 0 0 3px rgba(30, 94, 255, 0.1) !important;
+}
+
+.form :global(.ant-input-prefix) {
+  color: #a8b0bd;
+  margin-inline-end: 10px;
+}
+
+.form :global(.ant-input::placeholder),
+.form :global(input.ant-input::placeholder) {
+  color: #c5cad3 !important;
+}
+
+.submitRow {
+  margin-bottom: 0 !important;
+  margin-top: 4px;
+}
+
+.submit {
+  width: 100%;
+  height: 44px !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em;
+  border: none !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+  background: var(--primary) !important;
+  box-shadow: 0 4px 16px rgba(30, 94, 255, 0.25) !important;
+  transition:
+    background 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease !important;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--primary-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(30, 94, 255, 0.3) !important;
+}
+
+.submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 26px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.linkRight {
+  text-align: right;
+}
+
+.linkMuted {
+  color: var(--text-muted) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+
+.linkMuted:hover {
+  color: #4b5563 !important;
+}
+
+.linkRegister {
+  color: var(--primary) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+.linkRegister:hover {
+  color: var(--primary-hover) !important;
+}
+
+.pageFooter {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  padding: 20px 24px max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.pageFooterText {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.75;
+  color: #a8b0bd;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 768px) {
+  .mainLayout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding: 12px 20px 64px;
+  }
+
+  .brandPanel {
+    flex: 0 0 auto;
+    max-width: none;
+    padding: 8px 0;
+  }
+
+  .mainLogoImg {
+    max-width: min(420px, 90vw);
+    margin-bottom: 0;
+  }
+
+  .mainLogoImg svg {
+    margin-bottom: -14px;
+  }
+
+  .brandText {
+    gap: 5px;
+    margin-top: -10px;
+  }
+
+  .formPanel {
+    max-width: none;
+  }
+
+  .formCard {
+    padding: 32px 24px 28px;
+  }
+
+  .pageTitle {
+    margin-bottom: 26px;
+  }
+
+  .pageFooterText {
+    font-size: 11px;
+    word-break: break-all;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submit:hover:not(:disabled) {
+    transform: none;
+  }
+}

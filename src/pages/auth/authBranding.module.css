@@ -1,0 +1,43 @@
+/**
+ * 登录 / 注册 · 统一品牌字体（两页共用，避免不一致）
+ */
+.brandFont {
+  margin: 0;
+  font-family: 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-weight: 500;
+  font-synthesis: none;
+  font-variant-ligatures: none;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.04em;
+}
+
+.header {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #111827;
+}
+
+.hero {
+  font-size: clamp(28px, 2.6vw, 34px);
+  font-weight: 500;
+  line-height: 1.3;
+  color: #1677ff;
+  letter-spacing: 0.04em;
+}
+
+.slogan {
+  margin: 0;
+  font-family: 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #6b7280;
+  letter-spacing: 0.06em;
+  font-synthesis: none;
+  font-variant-ligatures: none;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+}

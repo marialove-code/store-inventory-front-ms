@@ -1,21 +1,14 @@
-/* 全局样式：后台管理系统常见全屏背景与字体 */
+@import './styles/designTokens.css';
+
+/* 全局基础 */
 :root {
-  font-family:
-    'PingFang SC',
-    'Microsoft YaHei',
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    Roboto,
-    sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  color: rgba(0, 0, 0, 0.88);
-  background-color: #f0f2f5;
+  font-family: var(--saas-font);
+  line-height: var(--saas-lh-normal);
+  font-weight: var(--saas-fw-body);
+  color: var(--saas-text-secondary);
+  background-color: var(--saas-page-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 *,
@@ -33,4 +26,83 @@ body,
 
 body {
   min-height: 100vh;
+  background: var(--saas-page-bg);
+}
+
+/* —— 弹窗 / 抽屉：去掉厚重灰色蒙层，靠阴影区分层级 —— */
+.ant-modal-root .ant-modal-mask,
+.ant-modal-confirm .ant-modal-mask,
+.ant-drawer .ant-drawer-mask,
+.ant-image-preview-mask {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+.ant-modal-root .ant-modal-wrap {
+  backdrop-filter: none !important;
+}
+
+.ant-modal-root .ant-modal {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0;
+}
+
+.ant-modal-root .ant-modal-content {
+  background: var(--saas-surface-modal) !important;
+  backdrop-filter: blur(24px) saturate(1.12);
+  -webkit-backdrop-filter: blur(24px) saturate(1.12);
+  border-radius: var(--saas-radius-xl) !important;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.05),
+    0 16px 48px rgba(15, 23, 42, 0.12),
+    0 32px 80px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  animation: saasModalIn 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.ant-modal-root .ant-modal-header {
+  background: transparent !important;
+  border-bottom: 1px solid #eef2f6 !important;
+  padding: 20px 28px 14px !important;
+}
+
+.ant-modal-root .ant-modal-body {
+  padding: 20px 28px 10px !important;
+}
+
+.ant-modal-root .ant-modal-footer {
+  border-top: 1px solid #eef2f6 !important;
+  padding: 14px 28px 20px !important;
+}
+
+
+.ant-drawer .ant-drawer-content {
+  background: var(--saas-surface-modal) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: -12px 0 48px rgba(15, 23, 42, 0.06) !important;
+}
+
+.ant-drawer .ant-drawer-header {
+  border-bottom: 1px solid #eef2f6 !important;
+}
+
+
+@keyframes saasModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ant-modal-root .ant-modal-content {
+    animation: none;
+  }
 }

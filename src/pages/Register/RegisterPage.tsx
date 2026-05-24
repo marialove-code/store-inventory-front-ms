@@ -1,11 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Form, Input, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined, MobileOutlined } from '@ant-design/icons';
+import layout from '../auth/authPageLayout.module.css';
 import styles from './RegisterPage.module.css';
 import topBarStyles from '../auth/authTopBar.module.css';
+import brand from '../auth/authBranding.module.css';
+import AuthPageBackground from '../auth/AuthPageBackground';
 import request from '../../utils/request';
-import LogoMainAnimated from '@/components/brand/LogoMainAnimated';
-import BrandLogoIcon from '@/components/brand/BrandLogoIcon';
+import BrandLogo from '@/components/brand/BrandLogo';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 const { Text } = Typography;
 
@@ -19,6 +22,8 @@ type RegisterFormValues = {
 export default function RegisterPage() {
   const [form] = Form.useForm<RegisterFormValues>();
   const navigate = useNavigate();
+
+  useDocumentTitle();
 
   const onFinish = async (values: RegisterFormValues) => {
     try {
@@ -47,57 +52,33 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className={styles.pageRoot}>
-      <div className={styles.bgDecor} aria-hidden="true">
-        <div className={`${styles.bgGlow} ${styles.bgGlow1}`} />
-        <div className={`${styles.bgGlow} ${styles.bgGlow2}`} />
-        <div className={styles.bgGrid} />
-        <svg className={styles.bgCircuit} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-          <path
-            d="M80 160 H200 V280 M360 120 H480 V240 M1080 100 H1200 V220 M200 520 H320 V640 M880 480 H1000 V600"
-            stroke="rgba(30, 94, 255, 0.056)"
-            strokeWidth="1"
-            fill="none"
-          />
-          <path
-            d="M200 280 L360 200 L520 320 M720 180 L880 260 L1040 140"
-            stroke="rgba(30, 94, 255, 0.042)"
-            strokeWidth="1"
-            fill="none"
-          />
-        </svg>
-        <svg className={styles.bgLines} viewBox="0 0 1440 900" preserveAspectRatio="none">
-          <path
-            d="M120 200 L320 280 L480 180 M900 120 L1100 200 L1280 320"
-            stroke="rgba(30, 94, 255, 0.07)"
-            strokeWidth="1"
-            fill="none"
-          />
-        </svg>
-      </div>
+    <div className={layout.pageRoot}>
+      <AuthPageBackground />
 
       <header className={topBarStyles.topBar}>
-        <BrandLogoIcon className={topBarStyles.topLogoImg} />
-        <span className={topBarStyles.topBrandName}>智联数贸平台</span>
+        <BrandLogo variant="mark" className={topBarStyles.topLogoImg} />
+        <span className={`${brand.brandFont} ${brand.header}`}>智联数贸平台</span>
       </header>
 
-      <div className={styles.mainLayout}>
-        <section className={styles.brandPanel} aria-label="品牌展示">
-          <div className={styles.brandMain}>
-            <LogoMainAnimated className={styles.mainLogoImg} />
-            <h1 className={styles.platformName}>智联数贸平台</h1>
-            <p className={styles.slogan}>智慧互联 · 数贸赋能</p>
+      <div className={layout.mainLayout}>
+        <section className={layout.brandPanel} aria-label="品牌展示">
+          <div className={layout.brandMain}>
+            <BrandLogo variant="main" className={layout.mainLogoImg} />
+            <div className={layout.brandText}>
+              <h1 className={`${brand.brandFont} ${brand.hero}`}>智联数贸平台</h1>
+              <p className={brand.slogan}>智慧互联 · 数贸赋能</p>
+            </div>
           </div>
         </section>
 
-        <section className={styles.formPanel} aria-label="注册">
-          <div className={`${styles.formCard} ${styles.formCardRegister}`}>
-            <h2 className={styles.pageTitle}>创建账号</h2>
+        <section className={layout.formPanel} aria-label="注册">
+          <div className={`${layout.formCard} ${styles.formCardRegister}`}>
+            <h2 className={`${layout.pageTitle} ${styles.pageTitle}`}>创建账号</h2>
             <p className={styles.pageDesc}>填写以下信息完成注册</p>
 
             <Form
               form={form}
-              className={styles.form}
+              className={layout.form}
               layout="vertical"
               size="large"
               onFinish={onFinish}
@@ -171,16 +152,16 @@ export default function RegisterPage() {
                 />
               </Form.Item>
 
-              <Form.Item className={styles.submitRow}>
-                <Button type="primary" htmlType="submit" className={styles.submit} block>
+              <Form.Item className={layout.submitRow}>
+                <Button type="primary" htmlType="submit" className={layout.submit} block>
                   注册
                 </Button>
               </Form.Item>
 
-              <div className={`${styles.links} ${styles.linksCenter}`}>
+              <div className={`${layout.links} ${styles.linksCenter}`}>
                 <span>
-                  <Text className={styles.linkMuted}>已有账号？</Text>{' '}
-                  <Link to="/login" className={styles.linkRegister}>
+                  <Text className={layout.linkMuted}>已有账号？</Text>{' '}
+                  <Link to="/login" className={layout.linkRegister}>
                     返回登录
                   </Link>
                 </span>
@@ -190,8 +171,8 @@ export default function RegisterPage() {
         </section>
       </div>
 
-      <footer className={styles.pageFooter}>
-        <p className={styles.pageFooterText}>
+      <footer className={layout.pageFooter}>
+        <p className={layout.pageFooterText}>
           © 2024 智联数贸平台 版权所有 | 粤ICP备202400000000号-1 | 粤公网安备 440000020200000号
         </p>
       </footer>

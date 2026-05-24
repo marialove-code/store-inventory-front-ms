@@ -1,25 +1,38 @@
-import React from 'react';
-import { LogoCubePaths } from './LogoCubePaths';
+import { LogoCubePaths, type LogoCubePathsProps } from './LogoCubePaths';
 import logoStyles from './logoAnimated.module.css';
 
 type LogoCubeGraphicProps = {
   idPrefix: string;
+  variant?: LogoCubePathsProps['variant'];
   withPulse?: boolean;
   showSceneDecor?: boolean;
 };
 
-/** 共用立方体主视觉（大/小 Logo 同一套图形） */
 export function LogoCubeGraphic({
   idPrefix,
+  variant = 'default',
   withPulse = true,
-  showSceneDecor = true,
+  showSceneDecor = false,
 }: LogoCubeGraphicProps) {
+  const anim = withPulse ? logoStyles : undefined;
+
   return (
     <LogoCubePaths
       idPrefix={idPrefix}
+      variant={variant}
       showSceneDecor={showSceneDecor}
-      glowClassName={withPulse ? logoStyles.glowPulse : undefined}
-      sparkClassName={withPulse ? logoStyles.sparkPulse : undefined}
+      glowClassName={anim?.glowPulse}
+      sparkClassName={anim?.sparkPulse}
+      outerFrameClassName={anim?.outerFrameDrift}
+      floatBlockAClassName={anim?.floatBlockA}
+      floatBlockBClassName={anim?.floatBlockB}
+      floatBlockCClassName={anim?.floatBlockC}
+      floatBlockDClassName={anim?.floatBlockD}
+      particleClassName={anim?.particleDrift}
+      platformClassName={anim?.platformPulse}
+      glassCapClassName={anim?.glassCapFloat}
+      lightFlowClassName={withPulse ? anim?.lightFlow : undefined}
+      holoScanClassName={withPulse ? anim?.holoScan : undefined}
     />
   );
 }

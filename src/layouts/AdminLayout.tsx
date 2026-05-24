@@ -8,7 +8,6 @@ import {
   Button,
   Badge,
   theme as antdTheme,
-  ConfigProvider,
   message,
   Dropdown,
   Modal,
@@ -46,11 +45,12 @@ import {
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import ImgCrop from 'antd-img-crop';
 
-import { ADMIN_PRIMARY, ADMIN_SIDEBAR_BG } from '../constants/adminTheme';
+import { ADMIN_PRIMARY } from '../constants/adminTheme';
+import { resolveDocumentTitle } from '../constants/appTitle';
 import styles from './AdminLayout.module.css';
 import request from '../utils/request';
 import { LoginUserContext } from '@/context/LoginUserContext';
-import BrandLogoIcon from '@/components/brand/BrandLogoIcon';
+import BrandLogo from '@/components/brand/BrandLogo';
 
 const { Header, Sider, Content } = Layout;
 
@@ -256,17 +256,23 @@ export default function AdminLayout() {
   const siderWidth = useMemo(() => (collapsed ? 80 : 220), [collapsed]);
   const currentSelectedKey = useMemo(() => location.pathname.replace(/^\//, ''), [location.pathname]);
 
+  useEffect(() => {
+    document.title = resolveDocumentTitle(location.pathname);
+  }, [location.pathname]);
+
   if (userLoading) {
     return <div style={{ height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>加载用户信息中...</div>;
   }
 
   return (
-    <ConfigProvider theme={{ token: { colorPrimary: ADMIN_PRIMARY, fontFamily: "'PingFang SC', 'Microsoft YaHei', sans-serif" } }}>
-      <Layout className={styles.shell} hasSider>
+    <>
+    <Layout className={`${styles.shell} saas-app`} hasSider>
         <Header className={styles.header}>
           <div className={styles.brand}>
-            <BrandLogoIcon className={styles.brandLogo} />
-            <h1 className={styles.brandTitle}>智联数贸平台</h1>
+            <BrandLogo variant="mark" className={styles.brandLogo} />
+            <span className={`saas-brand-name saas-brand-name--header ${styles.brandTitle}`}>
+              智联数贸平台
+            </span>
           </div>
           <div className={styles.headerRight}>
             <span className={styles.userName}>{displayName}</span>
@@ -284,8 +290,15 @@ export default function AdminLayout() {
           </div>
         </Header>
 
-        <Sider className={styles.sider} width={siderWidth} collapsed={collapsed} collapsedWidth={80} trigger={null} theme="light" style={{ background: ADMIN_SIDEBAR_BG, top: 56, position: 'fixed', height: 'calc(100vh - 56px)' }}>
-          <div className={styles.siderInner}>
+        <Sider
+          className={styles.sider}
+          width={siderWidth}
+          collapsed={collapsed}
+          collapsedWidth={80}
+          trigger={null}
+          theme="light"
+        >
+          <div className={`${styles.siderInner} saas-scroll`}>
             <Menu
               mode="inline"
               inlineCollapsed={collapsed}
@@ -303,7 +316,7 @@ export default function AdminLayout() {
         </Sider>
 
         <Layout className={styles.mainWrap} style={{ marginLeft: siderWidth }}>
-          <Content className={styles.content}>
+          <Content className={`${styles.content} saas-scroll saas-content-enter`}>
             <LoginUserContext.Provider value={loginUser}>
               <Outlet />
             </LoginUserContext.Provider>
@@ -353,6 +366,6 @@ export default function AdminLayout() {
           <Form.Item name="confirmPassword" label="确认密码" dependencies={['password']} rules={[({ getFieldValue }) => ({ validator(_, value) { if (!value || getFieldValue('password') === value) return Promise.resolve(); return Promise.reject('两次密码不一致'); } })]}><Input.Password placeholder="再次输入密码" /></Form.Item>
         </Form>
       </Modal>
-    </ConfigProvider>
+    </>
   );
 }

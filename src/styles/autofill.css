@@ -1,0 +1,30 @@
+/**
+ * 移除 Chrome / Edge 自动填充浅蓝背景，保持原有输入框视觉
+ */
+
+/* 后台与全局 Ant 输入框 */
+.saas-app .ant-input:-webkit-autofill,
+.saas-app .ant-input:-webkit-autofill:hover,
+.saas-app .ant-input:-webkit-autofill:focus,
+.saas-app .ant-input:-webkit-autofill:active,
+.saas-app .ant-input-affix-wrapper input:-webkit-autofill,
+.saas-app .ant-input-affix-wrapper input:-webkit-autofill:hover,
+.saas-app .ant-input-affix-wrapper input:-webkit-autofill:focus,
+.saas-app .ant-input-affix-wrapper input:-webkit-autofill:active,
+.saas-app textarea.ant-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--saas-text, #111827) !important;
+  caret-color: var(--saas-text, #111827);
+  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.92) inset !important;
+  box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.92) inset !important;
+  transition: background-color 99999s ease-out 0s;
+}
+
+.saas-app .ant-input-affix-wrapper:has(input:-webkit-autofill) {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+.saas-app .ant-input:autofill,
+.saas-app .ant-input-affix-wrapper input:autofill {
+  box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.92) inset !important;
+  -webkit-text-fill-color: var(--saas-text, #111827) !important;
+}

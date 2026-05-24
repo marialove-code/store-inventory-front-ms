@@ -7,16 +7,18 @@ import {
   FileTextOutlined,
 } from '@ant-design/icons';
 import { Line, Pie, Column } from '@ant-design/plots';
-import { ADMIN_PRIMARY, ADMIN_PAGE_BG } from '../../constants/adminTheme';
+import {
+  ADMIN_PRIMARY,
+  ADMIN_PAGE_BG,
+  ADMIN_TEXT_MUTED,
+  ADMIN_TEXT_TITLE,
+  SAAS_CARD_STYLE,
+} from '../../constants/adminTheme';
 import { hotPartsTop10, partsStockPie, salesTrend7d, todoList } from './mockChartData';
 
 const { Text, Title } = Typography;
 
-const cardStyle: React.CSSProperties = {
-  borderRadius: 12,
-  boxShadow: '0 1px 4px rgba(15, 25, 45, 0.06)',
-  border: '1px solid rgba(230, 235, 242, 0.95)',
-};
+const cardStyle = SAAS_CARD_STYLE;
 
 /**
  * 数据看板首页：统计卡 + 折线/饼/柱图 + 待办列表（纯展示）
@@ -54,7 +56,7 @@ export default function DashboardPage() {
       legend: { color: { position: 'right', rowPadding: 5 } },
       scale: {
         color: {
-          range: ['#165DFF', '#4080FF', '#6AA1FF', '#94B8FF', '#B8CEFF', '#DCE6FF'],
+          range: ['#1E5EFF', '#3B82FF', '#5EA8FF', '#8EBFFF', '#B7D9FF', '#DCE6FF'],
         },
       },
       style: { stroke: '#fff', lineWidth: 1 },
@@ -80,7 +82,7 @@ export default function DashboardPage() {
 
   return (
     <div style={{ background: ADMIN_PAGE_BG }}>
-      <Title level={4} style={{ marginTop: 0, marginBottom: 20, fontWeight: 600, color: '#1d2129' }}>
+      <Title level={4} className="saas-page-header" style={{ marginTop: 0 }}>
         数据看板
       </Title>
 
@@ -88,11 +90,11 @@ export default function DashboardPage() {
         <Col xs={24} sm={12} lg={6}>
           <Card styles={{ body: { padding: '20px 24px' } }} style={cardStyle} variant="borderless">
             <Statistic
-              title={<Text style={{ color: '#86909c' }}>今日销售额</Text>}
+              title={<Text style={{ color: ADMIN_TEXT_MUTED }}>今日销售额</Text>}
               value={19520}
               prefix={<RiseOutlined style={{ color: ADMIN_PRIMARY, marginRight: 8 }} />}
               suffix="元"
-              valueStyle={{ color: '#1d2129', fontWeight: 600 }}
+              valueStyle={{ color: ADMIN_TEXT_TITLE, fontWeight: 600 }}
             />
             <Text type="secondary" style={{ fontSize: 12 }}>
               较昨日 +8.2%
@@ -102,11 +104,11 @@ export default function DashboardPage() {
         <Col xs={24} sm={12} lg={6}>
           <Card styles={{ body: { padding: '20px 24px' } }} style={cardStyle} variant="borderless">
             <Statistic
-              title={<Text style={{ color: '#86909c' }}>总库存数量</Text>}
+              title={<Text style={{ color: ADMIN_TEXT_MUTED }}>总库存数量</Text>}
               value={42860}
               prefix={<DatabaseOutlined style={{ color: ADMIN_PRIMARY, marginRight: 8 }} />}
               suffix="件"
-              valueStyle={{ color: '#1d2129', fontWeight: 600 }}
+              valueStyle={{ color: ADMIN_TEXT_TITLE, fontWeight: 600 }}
             />
             <Text type="secondary" style={{ fontSize: 12 }}>
               含在途 1,240 件
@@ -116,11 +118,11 @@ export default function DashboardPage() {
         <Col xs={24} sm={12} lg={6}>
           <Card styles={{ body: { padding: '20px 24px' } }} style={cardStyle} variant="borderless">
             <Statistic
-              title={<Text style={{ color: '#86909c' }}>低库存预警</Text>}
+              title={<Text style={{ color: ADMIN_TEXT_MUTED }}>低库存预警</Text>}
               value={37}
               prefix={<WarningOutlined style={{ color: '#ff7d00', marginRight: 8 }} />}
               suffix="SKU"
-              valueStyle={{ color: '#1d2129', fontWeight: 600 }}
+              valueStyle={{ color: ADMIN_TEXT_TITLE, fontWeight: 600 }}
             />
             <Text type="secondary" style={{ fontSize: 12 }}>
               建议本周内补货
@@ -130,11 +132,11 @@ export default function DashboardPage() {
         <Col xs={24} sm={12} lg={6}>
           <Card styles={{ body: { padding: '20px 24px' } }} style={cardStyle} variant="borderless">
             <Statistic
-              title={<Text style={{ color: '#86909c' }}>今日订单数</Text>}
+              title={<Text style={{ color: ADMIN_TEXT_MUTED }}>今日订单数</Text>}
               value={142}
               prefix={<FileTextOutlined style={{ color: ADMIN_PRIMARY, marginRight: 8 }} />}
               suffix="单"
-              valueStyle={{ color: '#1d2129', fontWeight: 600 }}
+              valueStyle={{ color: ADMIN_TEXT_TITLE, fontWeight: 600 }}
             />
             <Text type="secondary" style={{ fontSize: 12 }}>
               待发货 23 单
@@ -170,7 +172,7 @@ export default function DashboardPage() {
               renderItem={(item) => (
                 <List.Item style={{ padding: '12px 0', borderBlockEnd: '1px solid #f2f3f5' }}>
                   <List.Item.Meta
-                    title={<Text style={{ color: '#1d2129' }}>{item.title}</Text>}
+                    title={<Text style={{ color: ADMIN_TEXT_TITLE }}>{item.title}</Text>}
                     description={
                       <Text type="secondary" style={{ fontSize: 12 }}>
                         {item.time}

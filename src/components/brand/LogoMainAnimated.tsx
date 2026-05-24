@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import { useId } from 'react';
 import { LogoCubeGraphic } from './LogoCubeGraphic';
 import { LOGO_CUBE_VIEWBOX } from './logoConstants';
 import logoStyles from './logoAnimated.module.css';
@@ -7,6 +7,7 @@ type LogoMainAnimatedProps = {
   className?: string;
 };
 
+/** 登录 / 注册主视觉 · 完整玻璃立方体系统 */
 export default function LogoMainAnimated({ className }: LogoMainAnimatedProps) {
   const p = `lm-${useId().replace(/:/g, '')}`;
 
@@ -20,7 +21,7 @@ export default function LogoMainAnimated({ className }: LogoMainAnimatedProps) {
         role="img"
         aria-label="智联数贸平台"
       >
-        <LogoCubeGraphic idPrefix={p} showSceneDecor={false} />
+        <LogoCubeGraphic idPrefix={p} variant="default" withPulse showSceneDecor />
       </svg>
     </div>
   );

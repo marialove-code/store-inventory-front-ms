@@ -1,0 +1,247 @@
+/**
+ * 企业 AI SaaS 全局排版系统
+ * 克制字重 · 柔和层级 · 充足留白
+ */
+
+/* —— 基础 —— */
+html,
+body,
+#root,
+.ant-app {
+  font-family: var(--saas-font);
+  font-size: var(--saas-fs-base);
+  font-weight: var(--saas-fw-body);
+  line-height: var(--saas-lh-normal);
+  color: var(--saas-text-secondary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* —— 后台主区域 —— */
+.saas-app {
+  font-family: var(--saas-font);
+  font-size: var(--saas-fs-base);
+  font-weight: var(--saas-fw-body);
+  line-height: var(--saas-lh-normal);
+  color: var(--saas-text-secondary);
+}
+
+/* 页面标题 */
+.saas-app .saas-page-header,
+.saas-app .ant-typography h1,
+.saas-app h1.ant-typography {
+  margin: 0 0 24px !important;
+  font-size: var(--saas-fs-xl) !important;
+  font-weight: var(--saas-fw-page-title) !important;
+  line-height: var(--saas-lh-tight) !important;
+  letter-spacing: var(--saas-track-tight) !important;
+  color: var(--saas-text) !important;
+}
+
+.saas-app .ant-typography h2,
+.saas-app h2.ant-typography {
+  font-size: var(--saas-fs-lg) !important;
+  font-weight: var(--saas-fw-page-title) !important;
+  line-height: var(--saas-lh-tight) !important;
+  letter-spacing: var(--saas-track-tight) !important;
+  color: var(--saas-text) !important;
+}
+
+.saas-app .ant-typography h3,
+.saas-app h3.ant-typography {
+  font-size: var(--saas-fs-md) !important;
+  font-weight: var(--saas-fw-card-title) !important;
+  line-height: var(--saas-lh-tight) !important;
+  color: var(--saas-text) !important;
+}
+
+.saas-app .ant-typography h4,
+.saas-app .ant-typography h5,
+.saas-app h4.ant-typography,
+.saas-app h5.ant-typography {
+  font-size: var(--saas-fs-base) !important;
+  font-weight: var(--saas-fw-card-title) !important;
+  line-height: var(--saas-lh-normal) !important;
+  color: var(--saas-text) !important;
+}
+
+/* 正文与次要文案 */
+.saas-app .ant-typography,
+.saas-app .ant-typography p {
+  font-weight: var(--saas-fw-body);
+  color: var(--saas-text-secondary);
+}
+
+.saas-app .ant-typography-secondary,
+.saas-app .ant-typography.ant-typography-secondary {
+  color: var(--saas-text-muted) !important;
+  font-weight: var(--saas-fw-body) !important;
+}
+
+.saas-app strong,
+.saas-app .ant-typography strong,
+.saas-app b {
+  font-weight: var(--saas-fw-card-title) !important;
+  color: var(--saas-text);
+}
+
+/* 卡片 / 弹层标题 */
+.saas-app .ant-card-head-title,
+.saas-app .ant-drawer-title,
+.saas-app .ant-modal-title,
+.ant-modal-root .ant-modal-title,
+.ant-drawer .ant-drawer-title {
+  font-family: var(--saas-font) !important;
+  font-size: var(--saas-fs-md) !important;
+  font-weight: var(--saas-fw-card-title) !important;
+  line-height: var(--saas-lh-tight) !important;
+  letter-spacing: var(--saas-track-normal) !important;
+  color: var(--saas-text) !important;
+}
+
+/* 菜单 */
+.saas-app .ant-menu-light {
+  font-weight: var(--saas-fw-menu) !important;
+  font-size: var(--saas-fs-base) !important;
+}
+
+.saas-app .ant-menu-light .ant-menu-item,
+.saas-app .ant-menu-light .ant-menu-submenu-title {
+  font-weight: var(--saas-fw-menu) !important;
+}
+
+.saas-app .ant-menu-light .ant-menu-item-selected {
+  font-weight: var(--saas-fw-menu) !important;
+}
+
+/* 表格 */
+.saas-app .ant-table-thead > tr > th {
+  font-size: var(--saas-fs-sm) !important;
+  font-weight: var(--saas-fw-table) !important;
+  line-height: var(--saas-lh-normal) !important;
+  letter-spacing: var(--saas-track-wide) !important;
+  color: var(--saas-text-muted) !important;
+}
+
+.saas-app .ant-table-tbody > tr > td {
+  font-size: var(--saas-fs-base) !important;
+  font-weight: var(--saas-fw-table) !important;
+  line-height: var(--saas-lh-normal) !important;
+  color: var(--saas-text-secondary) !important;
+}
+
+.saas-app .ant-table-cell .ant-btn-link {
+  font-weight: var(--saas-fw-body) !important;
+}
+
+/* 表单 */
+.saas-app .ant-form-item-label > label {
+  font-size: var(--saas-fs-sm) !important;
+  font-weight: var(--saas-fw-body) !important;
+  line-height: var(--saas-lh-normal) !important;
+  color: var(--saas-text-secondary) !important;
+}
+
+.saas-app .ant-input,
+.saas-app .ant-input-affix-wrapper,
+.saas-app .ant-input-affix-wrapper input,
+.saas-app .ant-select-selection-item,
+.saas-app .ant-select-selection-placeholder,
+.saas-app .ant-picker-input > input {
+  font-size: var(--saas-fs-base) !important;
+  font-weight: var(--saas-fw-body) !important;
+}
+
+/* 按钮 */
+.saas-app .ant-btn {
+  font-family: var(--saas-font) !important;
+  font-size: var(--saas-fs-base) !important;
+  font-weight: var(--saas-fw-button) !important;
+  letter-spacing: var(--saas-track-wide) !important;
+}
+
+/* 统计数字 */
+.saas-app .ant-statistic-title {
+  font-size: var(--saas-fs-sm) !important;
+  font-weight: var(--saas-fw-body) !important;
+  color: var(--saas-text-muted) !important;
+  margin-bottom: 6px !important;
+}
+
+.saas-app .ant-statistic-content {
+  font-size: var(--saas-fs-2xl) !important;
+  font-weight: var(--saas-fw-stat) !important;
+  line-height: var(--saas-lh-tight) !important;
+  letter-spacing: var(--saas-track-tight) !important;
+  color: var(--saas-text) !important;
+}
+
+.saas-app .ant-statistic-content-value {
+  font-weight: var(--saas-fw-stat) !important;
+}
+
+/* 标签 / 分页 / 树 */
+.saas-app .ant-tag {
+  font-size: var(--saas-fs-xs) !important;
+  font-weight: var(--saas-fw-body) !important;
+}
+
+.saas-app .ant-pagination,
+.saas-app .ant-pagination-item a {
+  font-size: var(--saas-fs-sm) !important;
+  font-weight: var(--saas-fw-body) !important;
+}
+
+.saas-app .ant-pagination .ant-pagination-item-active a {
+  font-weight: var(--saas-fw-button) !important;
+}
+
+.saas-app .ant-tree,
+.saas-app .ant-tree-title {
+  font-size: var(--saas-fs-base) !important;
+  font-weight: var(--saas-fw-body) !important;
+}
+
+/* 结果页 / 描述列表 */
+.saas-app .ant-result-title {
+  font-size: var(--saas-fs-lg) !important;
+  font-weight: var(--saas-fw-page-title) !important;
+  color: var(--saas-text) !important;
+}
+
+.saas-app .ant-result-subtitle {
+  font-size: var(--saas-fs-base) !important;
+  font-weight: var(--saas-fw-body) !important;
+  color: var(--saas-text-muted) !important;
+}
+
+.saas-app .ant-descriptions-item-label {
+  font-weight: var(--saas-fw-body) !important;
+  color: var(--saas-text-muted) !important;
+}
+
+.saas-app .ant-descriptions-item-content {
+  font-weight: var(--saas-fw-body) !important;
+  color: var(--saas-text-secondary) !important;
+}
+
+/* 工具栏留白 */
+.saas-toolbar {
+  margin-bottom: 20px;
+  gap: 12px;
+}
+
+/* 弹层正文 */
+.ant-modal-root .ant-modal-body,
+.ant-drawer .ant-drawer-body {
+  font-family: var(--saas-font);
+  font-size: var(--saas-fs-base);
+  font-weight: var(--saas-fw-body);
+  line-height: var(--saas-lh-relaxed);
+  color: var(--saas-text-secondary);
+}
+
+.ant-modal-root .ant-modal-title {
+  font-weight: var(--saas-fw-page-title) !important;
+  font-size: var(--saas-fs-lg) !important;
+}

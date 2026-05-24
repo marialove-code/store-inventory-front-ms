@@ -1,0 +1,159 @@
+/**
+ * 企业 AI SaaS 组件视觉（.saas-app + 弹层根节点）
+ */
+
+/* 排版见 typography.css */
+
+/* —— 侧栏菜单 —— */
+.saas-app .ant-layout-sider {
+  background: var(--saas-sidebar-bg) !important;
+  border-right: 1px solid var(--saas-border) !important;
+  box-shadow: none !important;
+}
+
+.saas-app .ant-menu-light {
+  background: transparent !important;
+  font-weight: var(--saas-fw-menu);
+}
+
+.saas-app .ant-menu-light .ant-menu-item,
+.saas-app .ant-menu-light .ant-menu-submenu-title {
+  margin-inline: 10px !important;
+  margin-block: 4px !important;
+  width: calc(100% - 20px) !important;
+  border-radius: var(--saas-radius-md) !important;
+  transition: var(--saas-transition) !important;
+  color: var(--saas-text-secondary) !important;
+}
+
+.saas-app .ant-menu-light .ant-menu-item:hover,
+.saas-app .ant-menu-light .ant-menu-submenu-title:hover {
+  color: var(--saas-primary-mid) !important;
+  background: rgba(30, 94, 255, 0.08) !important;
+}
+
+.saas-app .ant-menu-light .ant-menu-item-selected {
+  color: var(--saas-primary) !important;
+  background: rgba(30, 94, 255, 0.08) !important;
+}
+
+.saas-app .ant-menu-light .ant-menu-item-selected .ant-menu-item-icon,
+.saas-app .ant-menu-light .ant-menu-item-selected .anticon {
+  color: var(--saas-primary) !important;
+}
+
+.saas-app .ant-menu-inline .ant-menu-sub.ant-menu-inline {
+  background: transparent !important;
+}
+
+/* —— 卡片 —— */
+.saas-app .ant-card {
+  background: var(--saas-surface-card) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: var(--saas-radius-lg) !important;
+  box-shadow: var(--saas-shadow-card) !important;
+  transition: var(--saas-transition);
+}
+
+.saas-app .ant-card:hover {
+  box-shadow: var(--saas-shadow-hover) !important;
+  transform: translateY(-1px);
+}
+
+.saas-app .ant-card-head {
+  border-bottom: 1px solid rgba(238, 242, 246, 0.95) !important;
+  min-height: 52px;
+  padding: 0 24px !important;
+}
+
+.saas-app .ant-card-body {
+  padding: 22px 24px !important;
+}
+
+/* —— 表单输入 —— */
+.saas-app .ant-input,
+.saas-app .ant-input-affix-wrapper,
+.saas-app .ant-input-number,
+.saas-app .ant-select-selector,
+.saas-app .ant-picker {
+  border-radius: var(--saas-radius-md) !important;
+  border-color: var(--saas-border) !important;
+  transition: var(--saas-transition) !important;
+  font-weight: var(--saas-fw-body) !important;
+}
+
+.saas-app .ant-input-affix-wrapper-focused,
+.saas-app .ant-input-outlined:focus-within,
+.saas-app .ant-select-focused .ant-select-selector,
+.saas-app .ant-picker-focused {
+  border-color: var(--saas-primary-mid) !important;
+  box-shadow: 0 0 0 3px rgba(30, 94, 255, 0.1) !important;
+}
+
+.saas-app .ant-input::placeholder,
+.saas-app .ant-input-affix-wrapper input::placeholder {
+  color: #9ca3af !important;
+}
+
+/* —— 表格 —— */
+.saas-app .ant-table-wrapper .ant-table {
+  border-radius: 16px;
+  border: 1px solid var(--saas-border);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.saas-app .ant-table-thead > tr > th {
+  background: #fafbfc !important;
+  border-bottom: 1px solid #eef2f6 !important;
+}
+
+.saas-app .ant-table-tbody > tr > td {
+  border-bottom: 1px solid #f3f4f6 !important;
+  transition: background 0.2s ease;
+}
+
+.saas-app .ant-table-tbody > tr:hover > td {
+  background: rgba(30, 94, 255, 0.04) !important;
+}
+
+.saas-app .ant-pagination .ant-pagination-item-active {
+  border-color: rgba(30, 94, 255, 0.2) !important;
+}
+
+.saas-app .ant-tag {
+  border-radius: 8px;
+  border: none;
+}
+
+.saas-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.saas-content-enter {
+  animation: saasContentEnter 0.42s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes saasContentEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saas-app .ant-card:hover {
+    transform: none;
+  }
+
+  .saas-content-enter {
+    animation: none;
+  }
+}
