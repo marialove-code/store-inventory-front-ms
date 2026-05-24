@@ -1,5 +1,4 @@
-import React, { createContext, useContext } from 'react';
-
+import { createContext, useContext } from 'react';
 export interface LoginUser {
   id: string;
   userName: string;
