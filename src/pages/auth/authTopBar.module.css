@@ -1,0 +1,45 @@
+/**
+ * 登录 / 注册页共用顶栏（Logo + 品牌文案尺寸一致）
+ */
+.topBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px clamp(20px, 3vw, 44px);
+}
+
+.topLogoImg {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: block;
+  object-fit: contain;
+}
+
+.topBrandName {
+  margin: 0;
+  white-space: nowrap;
+  font-family:
+    'PingFang SC', 'SF Pro SC', 'Noto Sans SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 44px;
+  color: #0f1419;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 768px) {
+  .topBar {
+    position: relative;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) 16px 8px;
+  }
+
+  .topBrandName {
+    line-height: 1.5;
+  }
+}

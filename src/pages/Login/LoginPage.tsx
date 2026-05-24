@@ -3,10 +3,11 @@ import { Button, Form, Input, Typography, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
 import styles from './LoginPage.module.css';
+import topBarStyles from '../auth/authTopBar.module.css';
 import request from '../../utils/request';
 import useAuthStore from '@/store/useAuthStore';
 import LogoMainAnimated from '@/components/brand/LogoMainAnimated';
-import LogoMarkAnimated from '@/components/brand/LogoMarkAnimated';
+import BrandLogoIcon from '@/components/brand/BrandLogoIcon';
 
 const { Text, Link: TypographyLink } = Typography;
 
@@ -77,42 +78,30 @@ export default function LoginPage() {
         <svg className={styles.bgCircuit} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
           <path
             d="M80 160 H200 V280 M360 120 H480 V240 M1080 100 H1200 V220 M200 520 H320 V640 M880 480 H1000 V600"
-            stroke="rgba(22, 119, 255, 0.08)"
+            stroke="rgba(30, 94, 255, 0.056)"
             strokeWidth="1"
             fill="none"
           />
           <path
-            d="M200 280 L360 200 L520 320 M720 180 L880 260 L1040 140 M320 640 L480 560 L640 680"
-            stroke="rgba(22, 119, 255, 0.06)"
-            strokeWidth="1"
-            fill="none"
-          />
-          <circle cx="200" cy="280" r="3" fill="rgba(22, 119, 255, 0.2)" />
-          <circle cx="480" cy="240" r="3" fill="rgba(22, 119, 255, 0.18)" />
-          <circle cx="1200" cy="220" r="3" fill="rgba(22, 119, 255, 0.2)" />
-          <circle cx="320" cy="640" r="3" fill="rgba(22, 119, 255, 0.15)" />
-        </svg>
-        <svg className={styles.bgLines} viewBox="0 0 1440 900" preserveAspectRatio="none">
-          <path
-            d="M120 200 L320 280 L480 180 M900 120 L1100 200 L1280 320 M200 600 L400 520 L600 680"
-            stroke="rgba(22, 119, 255, 0.1)"
+            d="M200 280 L360 200 L520 320 M720 180 L880 260 L1040 140"
+            stroke="rgba(30, 94, 255, 0.042)"
             strokeWidth="1"
             fill="none"
           />
         </svg>
-        <span className={`${styles.bgNode} ${styles.bgNode1}`} />
-        <span className={`${styles.bgNode} ${styles.bgNode2}`} />
-        <span className={`${styles.bgNode} ${styles.bgNode3}`} />
-        <span className={`${styles.bgNode} ${styles.bgNode4}`} />
-        <span className={`${styles.bgCube} ${styles.bgCube1}`} />
-        <span className={`${styles.bgCube} ${styles.bgCube2}`} />
-        <span className={`${styles.bgCube} ${styles.bgCube3}`} />
-        <span className={`${styles.bgCube} ${styles.bgCube4}`} />
+        <svg className={styles.bgLines} viewBox="0 0 1440 900" preserveAspectRatio="none">
+          <path
+            d="M120 200 L320 280 L480 180 M900 120 L1100 200 L1280 320"
+            stroke="rgba(30, 94, 255, 0.07)"
+            strokeWidth="1"
+            fill="none"
+          />
+        </svg>
       </div>
 
-      <header className={styles.topBar}>
-        <LogoMarkAnimated className={styles.topLogoImg} />
-        <span className={styles.topBrandName}>智联数贸平台</span>
+      <header className={topBarStyles.topBar}>
+        <BrandLogoIcon className={topBarStyles.topLogoImg} />
+        <span className={topBarStyles.topBrandName}>智联数贸平台</span>
       </header>
 
       <div className={styles.mainLayout}>

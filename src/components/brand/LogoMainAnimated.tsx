@@ -20,7 +20,7 @@ export default function LogoMainAnimated({ className }: LogoMainAnimatedProps) {
         role="img"
         aria-label="智联数贸平台"
       >
-        <LogoCubeGraphic idPrefix={p} />
+        <LogoCubeGraphic idPrefix={p} showSceneDecor={false} />
       </svg>
     </div>
   );
