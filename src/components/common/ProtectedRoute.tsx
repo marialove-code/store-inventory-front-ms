@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import useAuthStore from '@/store';
+import NoPermissionPage from './NoPermissionPage';
 
 type ProtectedRouteProps = {
   children: JSX.Element;
@@ -10,17 +11,18 @@ type ProtectedRouteProps = {
 export default function ProtectedRoute({ children, permissionCode }: ProtectedRouteProps) {
   const token = sessionStorage.getItem('token');
   const { permissions } = useAuthStore();
+  const permissionList = permissions ?? [];
 
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
   if (permissionCode) {
-    if (permissions.includes('*:*:*')) {
+    if (permissionList.includes('*:*:*')) {
       return children;
     }
-    if (!permissions.includes(permissionCode)) {
-      return <Navigate to="/login" replace />;
+    if (!permissionList.includes(permissionCode)) {
+      return <NoPermissionPage />;
     }
   }
 

@@ -97,6 +97,20 @@ const AVATAR_CONFIG = {
   baseUrl: '', // ✅ 这里清空，本地 + 线上通用
 };
 
+/** 后端菜单 path 与前端路由不一致时的映射（改路由后菜单库可能仍是旧 path） */
+const MENU_PATH_ALIAS: Record<string, string> = {
+  'goods/list': 'goods/product/list',
+};
+
+const resolveMenuPath = (menuKey: string) => MENU_PATH_ALIAS[menuKey] ?? menuKey;
+
+/** 当前 URL 对应应高亮的菜单 key（与后端 menu.path 一致） */
+const resolveMenuSelectedKey = (pathname: string) => {
+  const path = pathname.replace(/^\/+|\/+$/g, '');
+  const aliasEntry = Object.entries(MENU_PATH_ALIAS).find(([, route]) => route === path);
+  return aliasEntry ? aliasEntry[0] : path;
+};
+
 const convertBackendMenuToAnt = (menus: BackendMenu[]): MenuProps['items'] => {
   return menus.map((item) => {
     const rawPath = item.path || String(item.id);
@@ -249,11 +263,15 @@ export default function AdminLayout() {
   ], [openProfile, handleLogout]);
 
   const onMenuClick: MenuProps['onClick'] = useCallback((e: MenuInfo) => {
-    navigate(e.key);
+    const target = resolveMenuPath(String(e.key));
+    navigate(`/${target}`);
   }, [navigate]);
 
   const siderWidth = useMemo(() => (collapsed ? 80 : 220), [collapsed]);
-  const currentSelectedKey = useMemo(() => location.pathname.replace(/^\//, ''), [location.pathname]);
+  const currentSelectedKey = useMemo(
+    () => resolveMenuSelectedKey(location.pathname),
+    [location.pathname]
+  );
 
   useEffect(() => {
     document.title = APP_TITLE;

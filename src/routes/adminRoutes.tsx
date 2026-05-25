@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Navigate } from 'react-router-dom';
 import DashboardPage from '@/pages/Dashboard/DashboardPage';
 import ModulePlaceholderPage from '@/pages/Dashboard/ModulePlaceholderPage';
 import UserManagementPage from '@/pages/UserManagement/UserManagementPage';
@@ -6,6 +7,9 @@ import RoleManagementPage from '@/pages/RoleManagement/RoleManagementPage';
 import PermissionManagementPage from '@/pages/PermissionManagement/PermissionManagementPage';
 import MenuManagementPage from '@/pages/MenuManagement/MenuManagementPage';
 import OnlineUserPage from '@/pages/OnlineUser/OnlineUserPage';
+import ProductCategoryPage from '@/pages/ProductManagement/ProductCategoryPage';
+import ProductBrandPage from '@/pages/ProductManagement/ProductBrandPage';
+import ProductListPage from '@/pages/ProductManagement/ProductListPage';
 
 export interface AdminRouteItem {
   path: string;
@@ -44,9 +48,30 @@ export const adminRoutes: AdminRouteItem[] = [
   { path: 'system/online', title: '在线用户', element: <OnlineUserPage /> },
   { path: 'system/loginlog', title: '登录日志', element: <ModulePlaceholderPage title="登录日志" /> },
   { path: 'system/operlog', title: '操作日志', element: <ModulePlaceholderPage title="操作日志" /> },
-  { path: 'goods/list', title: '商品列表', element: <ModulePlaceholderPage title="商品列表" /> },
-  { path: 'goods/category', title: '商品分类', element: <ModulePlaceholderPage title="商品分类" /> },
-  { path: 'goods/brand', title: '商品品牌', element: <ModulePlaceholderPage title="商品品牌" /> },
+  {
+    path: 'goods/product/list',
+    title: '商品列表',
+    element: <ProductListPage />,
+    permissionCode: 'goods:product:list',
+  },
+  /** 兼容后台菜单仍为 goods/list 的旧配置 */
+  {
+    path: 'goods/list',
+    title: '商品列表',
+    element: <Navigate to="/goods/product/list" replace />,
+  },
+  {
+    path: 'goods/category',
+    title: '商品分类',
+    element: <ProductCategoryPage />,
+    permissionCode: 'goods:category:list',
+  },
+  {
+    path: 'goods/brand',
+    title: '商品品牌',
+    element: <ProductBrandPage />,
+    permissionCode: 'goods:brand:list',
+  },
   { path: 'stock/list', title: '库存列表', element: <ModulePlaceholderPage title="库存列表" /> },
   { path: 'stock/in', title: '入库管理', element: <ModulePlaceholderPage title="入库管理" /> },
   { path: 'stock/out', title: '出库管理', element: <ModulePlaceholderPage title="出库管理" /> },

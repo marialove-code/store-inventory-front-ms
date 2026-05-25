@@ -39,5 +39,33 @@ export const PERMISSIONS = {
     FORCE_LOGOUT: 'system:online:forceLogout', // 强制下线
     REDIS_LIST: 'system:online:redis:list',    // Redis面板查看
     REDIS_DELETE: 'system:online:redis:delete'  // 删除Redis Key
-  }
+  },
+
+  /** 商品管理 */
+  GOODS_CATEGORY: {
+    LIST: 'goods:category:list',
+    ADD: 'goods:category:add',
+    EDIT: 'goods:category:edit',
+    DELETE: 'goods:category:delete',
+    BATCH_DELETE: 'goods:category:batchDelete',
+    STATUS: 'goods:category:changeStatus',
+    BATCH_STATUS: 'goods:category:batchStatus',
+  },
+  GOODS_BRAND: {
+    LIST: 'goods:brand:list',
+    ADD: 'goods:brand:add',
+    EDIT: 'goods:brand:edit',
+    DELETE: 'goods:brand:delete',
+    BATCH_DELETE: 'goods:brand:batchDelete',
+    STATUS: 'goods:brand:changeStatus',
+  },
+  GOODS_PRODUCT: {
+    LIST: 'goods:product:list',
+    ADD: 'goods:product:add',
+    EDIT: 'goods:product:edit',
+    DELETE: 'goods:product:delete',
+    BATCH_DELETE: 'goods:product:batchDelete',
+    SHELF: 'goods:product:changeShelf',
+    BATCH_SHELF: 'goods:product:batchShelf',
+  },
 };
