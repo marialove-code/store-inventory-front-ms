@@ -64,7 +64,7 @@ body {
 
 .ant-modal-root .ant-modal-header {
   background: transparent !important;
-  border-bottom: 1px solid #eef2f6 !important;
+  border-bottom: 1px solid var(--saas-divider) !important;
   padding: 20px 28px 14px !important;
 }
 
@@ -73,7 +73,7 @@ body {
 }
 
 .ant-modal-root .ant-modal-footer {
-  border-top: 1px solid #eef2f6 !important;
+  border-top: 1px solid var(--saas-divider) !important;
   padding: 14px 28px 20px !important;
 }
 
@@ -86,7 +86,7 @@ body {
 }
 
 .ant-drawer .ant-drawer-header {
-  border-bottom: 1px solid #eef2f6 !important;
+  border-bottom: 1px solid var(--saas-divider) !important;
 }
 
 

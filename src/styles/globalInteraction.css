@@ -1,0 +1,141 @@
+/**
+ * 全局交互样式：指针、危险色、侧栏选中等（仅 UI，不改业务逻辑）
+ */
+
+/* —— 1. 可点击元素：小手指针 —— */
+button:not(:disabled),
+input[type='button']:not(:disabled),
+input[type='submit']:not(:disabled),
+input[type='reset']:not(:disabled),
+a[href],
+[role='button']:not([aria-disabled='true']),
+.ant-btn:not(:disabled):not(.ant-btn-disabled),
+.ant-btn-link:not(:disabled):not(.ant-btn-disabled),
+.ant-btn-text:not(:disabled):not(.ant-btn-disabled),
+.ant-menu-item:not(.ant-menu-item-disabled),
+.ant-menu-submenu-title,
+.ant-pagination .ant-pagination-item a,
+.ant-pagination .ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination .ant-pagination-next .ant-pagination-item-link,
+.ant-pagination .ant-pagination-jump-prev .ant-pagination-item-link,
+.ant-pagination .ant-pagination-jump-next .ant-pagination-item-link,
+.ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled),
+.ant-select:not(.ant-select-disabled) .ant-select-selector,
+.ant-tabs-tab:not(.ant-tabs-tab-disabled),
+.ant-tabs-tab-btn,
+.ant-breadcrumb a,
+.ant-tree .ant-tree-node-content-wrapper,
+.ant-tree .ant-tree-switcher,
+.ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled),
+.ant-radio-wrapper:not(.ant-radio-wrapper-disabled),
+.ant-switch:not(.ant-switch-disabled),
+.ant-picker:not(.ant-picker-disabled),
+.ant-upload:not(.ant-upload-disabled) .ant-upload-select,
+.ant-segmented .ant-segmented-item-label,
+.ant-table-tbody .ant-btn-link,
+.ant-table-tbody .ant-btn-text,
+label[for] {
+  cursor: pointer;
+}
+
+button:disabled,
+.ant-btn-disabled,
+.ant-btn:disabled,
+.ant-menu-item-disabled,
+.ant-dropdown-menu-item-disabled,
+.ant-select-disabled .ant-select-selector,
+.ant-tabs-tab-disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* —— 2. 危险/删除按钮：柔和浅红 #f56c6c —— */
+.ant-btn-primary.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled) {
+  background: var(--saas-danger) !important;
+  border-color: var(--saas-danger) !important;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgba(245, 108, 108, 0.2) !important;
+}
+
+.ant-btn-primary.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):hover,
+.ant-btn-primary.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):focus-visible {
+  background: var(--saas-danger-hover) !important;
+  border-color: var(--saas-danger-hover) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(245, 108, 108, 0.22) !important;
+}
+
+.ant-btn-primary.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):active {
+  background: var(--saas-danger-active) !important;
+  border-color: var(--saas-danger-active) !important;
+}
+
+.ant-btn-default.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled) {
+  color: var(--saas-danger) !important;
+  border-color: var(--saas-danger-border-soft) !important;
+}
+
+.ant-btn-default.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):hover,
+.ant-btn-default.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):focus-visible {
+  color: var(--saas-danger-hover) !important;
+  border-color: var(--saas-danger-hover) !important;
+  background: var(--saas-danger-bg-soft) !important;
+}
+
+.ant-btn-text.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled),
+.ant-btn-link.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled) {
+  color: var(--saas-danger) !important;
+}
+
+.ant-btn-text.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):hover,
+.ant-btn-link.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):hover,
+.ant-btn-text.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):focus-visible,
+.ant-btn-link.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):focus-visible {
+  color: var(--saas-danger-hover) !important;
+  background: var(--saas-danger-bg-soft) !important;
+}
+
+.ant-btn-dashed.ant-btn-dangerous:not(:disabled):not(.ant-btn-disabled):hover {
+  color: var(--saas-danger) !important;
+  border-color: var(--saas-danger-border-soft) !important;
+}
+
+/* 表格内文字删除按钮 */
+.ant-table-wrapper .ant-btn-link.ant-btn-dangerous,
+.ant-table-wrapper .ant-btn-text.ant-btn-dangerous {
+  color: var(--saas-danger) !important;
+}
+
+.ant-table-wrapper .ant-btn-link.ant-btn-dangerous:hover,
+.ant-table-wrapper .ant-btn-text.ant-btn-dangerous:hover {
+  color: var(--saas-danger-hover) !important;
+}
+
+/* 确认弹窗危险主按钮 */
+.ant-modal-confirm .ant-btn-primary.ant-btn-dangerous:not(:disabled) {
+  background: var(--saas-danger) !important;
+  border-color: var(--saas-danger) !important;
+}
+
+.ant-modal-confirm .ant-btn-primary.ant-btn-dangerous:not(:disabled):hover {
+  background: var(--saas-danger-hover) !important;
+  border-color: var(--saas-danger-hover) !important;
+}
+
+/* —— 3. 侧栏菜单：去掉选中项右侧蓝色竖线，仅保留背景高亮 —— */
+.saas-app .ant-menu .ant-menu-item-selected::before,
+.saas-app .ant-menu .ant-menu-item-selected::after,
+.saas-app .ant-menu-inline .ant-menu-item::before,
+.saas-app .ant-menu-inline .ant-menu-item::after,
+.saas-app .ant-menu-light.ant-menu-inline .ant-menu-item-selected::before,
+.saas-app .ant-menu-light.ant-menu-inline .ant-menu-item-selected::after {
+  display: none !important;
+  width: 0 !important;
+  opacity: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.saas-app .ant-menu-light .ant-menu-item-selected {
+  border-inline-end: none !important;
+}

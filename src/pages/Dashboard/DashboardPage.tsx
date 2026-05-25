@@ -9,7 +9,6 @@ import {
 import { Line, Pie, Column } from '@ant-design/plots';
 import {
   ADMIN_PRIMARY,
-  ADMIN_PAGE_BG,
   ADMIN_TEXT_MUTED,
   ADMIN_TEXT_TITLE,
   SAAS_CARD_STYLE,
@@ -81,7 +80,7 @@ export default function DashboardPage() {
   );
 
   return (
-    <div style={{ background: ADMIN_PAGE_BG }}>
+    <div style={{ background: 'var(--saas-page-bg)' }}>
       <Title level={4} className="saas-page-header" style={{ marginTop: 0 }}>
         数据看板
       </Title>

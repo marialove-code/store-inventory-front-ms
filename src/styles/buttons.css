@@ -101,22 +101,7 @@
   color: var(--btn-primary-hover) !important;
 }
 
-/* —— 危险按钮（扁平，无霓虹） —— */
-.ant-btn-primary.ant-btn-dangerous:not(:disabled) {
-  background: #f04438 !important;
-  box-shadow: var(--btn-shadow) !important;
-}
-
-.ant-btn-primary.ant-btn-dangerous:not(:disabled):hover {
-  background: #d92d20 !important;
-  box-shadow: 0 8px 20px rgba(240, 68, 56, 0.15) !important;
-}
-
-.ant-btn-default.ant-btn-dangerous:not(:disabled):hover {
-  color: #f04438 !important;
-  border-color: rgba(240, 68, 56, 0.35) !important;
-  background: rgba(240, 68, 56, 0.04) !important;
-}
+/* —— 危险按钮：见 globalInteraction.css（#f56c6c 柔和红） —— */
 
 /* —— 禁用 / 加载 —— */
 .ant-btn:disabled,

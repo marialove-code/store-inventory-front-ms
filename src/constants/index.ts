@@ -1,5 +1,6 @@
 export {
   adminAntdTheme,
+  createAdminAntdTheme,
   ADMIN_PRIMARY,
   ADMIN_PRIMARY_MID,
   ADMIN_PRIMARY_LIGHT,

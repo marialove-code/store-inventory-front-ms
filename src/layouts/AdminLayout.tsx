@@ -37,6 +37,8 @@ import {
   LogoutOutlined,
   EditOutlined,
   UploadOutlined,
+  MoonOutlined,
+  SunOutlined,
   HomeOutlined,
   MonitorOutlined,
   InboxOutlined,
@@ -50,6 +52,7 @@ import styles from './AdminLayout.module.css';
 import { request } from '@/api';
 import { LoginUserContext } from '@/contexts';
 import { BrandLogo } from '@/components/brand';
+import useThemeStore from '@/store/useThemeStore';
 
 const { Header, Sider, Content } = Layout;
 
@@ -128,6 +131,7 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { token } = antdTheme.useToken();
+  const { mode: themeMode, toggleMode: toggleTheme } = useThemeStore();
 
   const [collapsed, setCollapsed] = useState(false);
   const [profileModalVisible, setProfileModalVisible] = useState(false);
@@ -293,6 +297,14 @@ export default function AdminLayout() {
           </div>
           <div className={styles.headerRight}>
             <span className={styles.userName}>{displayName}</span>
+            <Button
+              type="text"
+              className={styles.themeToggle}
+              icon={themeMode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
+              onClick={toggleTheme}
+              title={themeMode === 'dark' ? '切换为浅色模式' : '切换为深色模式'}
+              aria-label={themeMode === 'dark' ? '切换为浅色模式' : '切换为深色模式'}
+            />
             <Dropdown menu={{ items: userMenuItems }} trigger={['hover']}>
               <Avatar
                 style={{ backgroundColor: token.colorPrimary, cursor: 'pointer' }}

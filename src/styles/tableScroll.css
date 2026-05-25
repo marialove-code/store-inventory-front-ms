@@ -64,17 +64,27 @@
 }
 
 /* 表头固定 */
-.saas-app .ant-table-thead > tr > th,
-.saas-app .ant-table-wrapper .ant-table-header .ant-table-thead > tr > th {
+.saas-app .ant-table-thead > tr > th:not(.ant-table-cell-fix-left):not(.ant-table-cell-fix-right),
+.saas-app .ant-table-wrapper .ant-table-header .ant-table-thead > tr > th:not(.ant-table-cell-fix-left):not(.ant-table-cell-fix-right) {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: #fafbfc !important;
-  box-shadow: inset 0 -1px 0 #eef2f6;
+  background: var(--saas-table-header-bg) !important;
+  box-shadow: inset 0 -1px 0 var(--saas-table-header-border);
+}
+
+/* 固定列表头：纵向 sticky + 横向固定，层级高于普通表头 */
+.saas-app .ant-table-thead > tr > th.ant-table-cell-fix-left,
+.saas-app .ant-table-thead > tr > th.ant-table-cell-fix-right {
+  position: sticky;
+  top: 0;
+  z-index: 7 !important;
+  background: var(--saas-table-header-bg) !important;
+  box-shadow: inset 0 -1px 0 var(--saas-table-header-border);
 }
 
 .saas-app .ant-table-thead > tr > th::before {
-  background: #eef2f6 !important;
+  background: var(--saas-table-header-border) !important;
 }
 
 .saas-app .ant-table-wrapper .ant-table-pagination {

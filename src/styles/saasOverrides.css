@@ -51,7 +51,7 @@
   background: var(--saas-surface-card) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid var(--saas-card-border) !important;
   border-radius: var(--saas-radius-lg) !important;
   box-shadow: var(--saas-shadow-card) !important;
   transition: var(--saas-transition);
@@ -97,25 +97,73 @@
   color: #9ca3af !important;
 }
 
-/* —— 表格 —— */
+/* —— 表格（含横向滚动区与 fixed 固定列，统一用 CSS 变量） —— */
 .saas-app .ant-table-wrapper .ant-table {
   border-radius: 16px;
   border: 1px solid var(--saas-border);
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--saas-table-surface-bg);
 }
 
 .saas-app .ant-table-thead > tr > th {
-  background: #fafbfc !important;
-  border-bottom: 1px solid #eef2f6 !important;
+  background: var(--saas-table-header-bg) !important;
+  border-bottom: 1px solid var(--saas-table-header-border) !important;
 }
 
-.saas-app .ant-table-tbody > tr > td {
-  border-bottom: 1px solid #f3f4f6 !important;
+.saas-app .ant-table-tbody > tr > td,
+.saas-app .ant-table-tbody > tr.ant-table-row > td,
+.saas-app .ant-table-tbody .ant-table-cell {
+  background: var(--saas-table-cell-bg) !important;
+  border-bottom: 1px solid var(--saas-table-cell-border) !important;
   transition: background 0.2s ease;
 }
 
-.saas-app .ant-table-tbody > tr:hover > td {
-  background: rgba(30, 94, 255, 0.04) !important;
+.saas-app .ant-table-tbody > tr:hover > td,
+.saas-app .ant-table-tbody > tr.ant-table-row:hover > td,
+.saas-app .ant-table-tbody > tr:hover > .ant-table-cell-fix-left,
+.saas-app .ant-table-tbody > tr:hover > .ant-table-cell-fix-right {
+  background: var(--saas-table-cell-hover-bg) !important;
+}
+
+/*
+ * 固定列（左：图片/名称，右：操作）
+ * 必须不透明 + 更高 z-index，否则横向滚动时中间列会“压”在固定列文字上
+ */
+.saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-left,
+.saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-right,
+.saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-left-first,
+.saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-left-last,
+.saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-right-first,
+.saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-right-last {
+  z-index: 3 !important;
+  background-color: var(--saas-table-cell-bg) !important;
+}
+
+.saas-app .ant-table-thead > tr > th.ant-table-cell-fix-left,
+.saas-app .ant-table-thead > tr > th.ant-table-cell-fix-right,
+.saas-app .ant-table-thead > tr > th.ant-table-cell-fix-left-first,
+.saas-app .ant-table-thead > tr > th.ant-table-cell-fix-left-last,
+.saas-app .ant-table-thead > tr > th.ant-table-cell-fix-right-first,
+.saas-app .ant-table-thead > tr > th.ant-table-cell-fix-right-last {
+  z-index: 7 !important;
+  background-color: var(--saas-table-header-bg) !important;
+}
+
+/* 左固定最后一列 / 右固定第一列：浅色分隔阴影 */
+.saas-app .ant-table-cell-fix-left-last::after {
+  box-shadow: var(--saas-table-fix-shadow-left) !important;
+}
+
+.saas-app .ant-table-cell-fix-right-first::after {
+  box-shadow: var(--saas-table-fix-shadow-right) !important;
+}
+
+/* 横向滚动时略加深，仍保持柔和 */
+.saas-app .ant-table-ping-left .ant-table-cell-fix-left-last::after {
+  box-shadow: var(--saas-table-fix-shadow-left-ping) !important;
+}
+
+.saas-app .ant-table-ping-right .ant-table-cell-fix-right-first::after {
+  box-shadow: var(--saas-table-fix-shadow-right-ping) !important;
 }
 
 .saas-app .ant-pagination .ant-pagination-item-active {

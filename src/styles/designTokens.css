@@ -39,6 +39,13 @@
   --saas-primary-light: #5ea8ff;
   --saas-primary-active: #1a52e6;
 
+  /* 柔和危险色（删除/危险按钮） */
+  --saas-danger: #f56c6c;
+  --saas-danger-hover: #f78989;
+  --saas-danger-active: #e85555;
+  --saas-danger-bg-soft: rgba(245, 108, 108, 0.1);
+  --saas-danger-border-soft: rgba(245, 108, 108, 0.35);
+
   --saas-page-bg: #f7f9fc;
   --saas-surface: rgba(255, 255, 255, 0.82);
   --saas-surface-card: rgba(255, 255, 255, 0.85);
@@ -61,4 +68,52 @@
   --saas-shadow-hover: 0 12px 36px rgba(15, 23, 42, 0.06);
   --saas-shadow-modal: 0 20px 60px rgba(15, 23, 42, 0.08);
   --saas-shadow-btn-hover: 0 8px 20px rgba(30, 94, 255, 0.12);
+  --saas-card-border: rgba(255, 255, 255, 0.72);
+  --saas-divider: #eef2f6;
+
+  /* 表格 */
+  --saas-table-surface-bg: rgba(255, 255, 255, 0.6);
+  --saas-table-header-bg: #fafbfc;
+  --saas-table-header-border: #eef2f6;
+  --saas-table-cell-bg: #ffffff;
+  --saas-table-cell-hover-bg: rgba(30, 94, 255, 0.04);
+  --saas-table-cell-border: #f3f4f6;
+  --saas-table-fix-shadow-left: inset 8px 0 6px -8px rgba(15, 23, 42, 0.06);
+  --saas-table-fix-shadow-right: inset -8px 0 6px -8px rgba(15, 23, 42, 0.06);
+  --saas-table-fix-shadow-left-ping: inset 10px 0 8px -6px rgba(15, 23, 42, 0.1);
+  --saas-table-fix-shadow-right-ping: inset -10px 0 8px -6px rgba(15, 23, 42, 0.1);
+}
+
+/** 深色主题（html[data-theme] 由 ThemeProvider 同步） */
+html[data-theme='dark'] {
+  --saas-page-bg: #0f1419;
+  --saas-surface: rgba(22, 27, 34, 0.92);
+  --saas-surface-card: rgba(30, 36, 46, 0.88);
+  --saas-surface-modal: rgba(30, 36, 46, 0.96);
+  --saas-sidebar-bg: #151b23;
+  --saas-accent-soft: rgba(30, 94, 255, 0.14);
+
+  --saas-text: #f3f4f6;
+  --saas-text-secondary: #d1d5db;
+  --saas-text-muted: #9ca3af;
+  --saas-border: rgba(255, 255, 255, 0.08);
+
+  --saas-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --saas-shadow-card: 0 8px 30px rgba(0, 0, 0, 0.28);
+  --saas-shadow-hover: 0 12px 36px rgba(0, 0, 0, 0.32);
+  --saas-shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --saas-shadow-btn-hover: 0 8px 20px rgba(30, 94, 255, 0.2);
+  --saas-card-border: rgba(255, 255, 255, 0.08);
+  --saas-divider: #2d3748;
+
+  --saas-table-surface-bg: #1a1f27;
+  --saas-table-header-bg: #1a2030;
+  --saas-table-header-border: #2d3748;
+  --saas-table-cell-bg: #1e2430;
+  --saas-table-cell-hover-bg: rgba(30, 94, 255, 0.1);
+  --saas-table-cell-border: #2d3748;
+  --saas-table-fix-shadow-left: inset 8px 0 8px -6px rgba(0, 0, 0, 0.28);
+  --saas-table-fix-shadow-right: inset -8px 0 8px -6px rgba(0, 0, 0, 0.28);
+  --saas-table-fix-shadow-left-ping: inset 10px 0 10px -5px rgba(0, 0, 0, 0.38);
+  --saas-table-fix-shadow-right-ping: inset -10px 0 10px -5px rgba(0, 0, 0, 0.38);
 }
