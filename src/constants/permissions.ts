@@ -67,5 +67,7 @@ export const PERMISSIONS = {
     BATCH_DELETE: 'goods:product:batchDelete',
     SHELF: 'goods:product:changeShelf',
     BATCH_SHELF: 'goods:product:batchShelf',
+    IMPORT: 'goods:product:import',
+    EXPORT: 'goods:product:export',
   },
 };

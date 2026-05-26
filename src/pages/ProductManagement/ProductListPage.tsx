@@ -31,7 +31,10 @@ import {
   UpOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
+  UploadOutlined,
+  DownloadOutlined,
 } from '@ant-design/icons';
+import axios from 'axios';
 import { request } from '@/api';
 import { usePermission } from '@/hooks';
 import { NoPermissionPage } from '@/components/common';
@@ -40,16 +43,19 @@ import { PERMISSIONS } from '@/constants';
 const { Text } = Typography;
 const { Option } = Select;
 
-/** 商品实体 */
+/**
+ * 商品实体（对应表 goods_product，接口字段小驼峰）
+ * @see main_image → mainImage, actual_sale_price → actualSalePrice 等
+ */
 interface Product {
   id: string;
   mainImage?: string;
+  /** 库表 images 为 JSON 数组字符串，接口层解析为 string[] */
   images?: string[];
   productName: string;
   specModel?: string;
   productCode?: string;
-  barCode?: string;
-  categoryId?: string;
+  categoryId: string;
   categoryName?: string;
   brandId?: string;
   brandName?: string;
@@ -57,27 +63,99 @@ interface Product {
   manufacturer?: string;
   unit?: string;
   costPrice?: number;
-  salePrice?: number;
-  price?: number;
+  salePrice: number;
+  actualSalePrice?: number;
   stock?: number;
   stockWarn?: number;
   showcasePosition?: string;
   shelfStatus: number;
   sort?: number;
-  createTime: string;
+  createTime?: string;
+  updateTime?: string;
 }
+
+/** 列表行数据：兼容后端小驼峰 / 下划线混返 */
+const normalizeProduct = (row: Record<string, unknown>): Product => {
+  const r = row as Record<string, any>;
+  const images = parseImagesField(r.images ?? r.images_json);
+  return {
+    id: String(r.id ?? ''),
+    mainImage: r.mainImage ?? r.main_image,
+    images,
+    productName: r.productName ?? r.product_name ?? '',
+    specModel: r.specModel ?? r.spec_model,
+    productCode: r.productCode ?? r.product_code,
+    categoryId: String(r.categoryId ?? r.category_id ?? ''),
+    categoryName: r.categoryName ?? r.category_name,
+    brandId: r.brandId ?? r.brand_id,
+    brandName: r.brandName ?? r.brand_name,
+    supplierName: r.supplierName ?? r.supplier_name,
+    manufacturer: r.manufacturer,
+    unit: r.unit,
+    costPrice: numOrUndef(r.costPrice ?? r.cost_price),
+    salePrice: Number(r.salePrice ?? r.sale_price ?? 0),
+    actualSalePrice: numOrUndef(r.actualSalePrice ?? r.actual_sale_price),
+    stock: r.stock != null ? Number(r.stock) : 0,
+    stockWarn: r.stockWarn != null ? Number(r.stockWarn ?? r.stock_warn) : 0,
+    showcasePosition: r.showcasePosition ?? r.showcase_position,
+    shelfStatus: Number(r.shelfStatus ?? r.shelf_status ?? 0),
+    sort: r.sort != null ? Number(r.sort) : 0,
+    createTime: r.createTime ?? r.create_time,
+    updateTime: r.updateTime ?? r.update_time,
+  };
+};
+
+const numOrUndef = (v: unknown): number | undefined =>
+  v != null && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : undefined;
+
+/** 解析 images 字段（TEXT 存 JSON 数组） */
+const parseImagesField = (raw: unknown): string[] => {
+  if (Array.isArray(raw)) {
+    return raw.map(String).filter(Boolean);
+  }
+  if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(String).filter(Boolean) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+};
+
+/** 提交体：仅包含表字段（小驼峰），不含 price / isDeleted 等 */
+const buildProductPayload = (values: Record<string, any>, imageUrls: string[]) => ({
+  mainImage: imageUrls[0] || undefined,
+  /** 后端入库时可序列化为 TEXT；若接口要求字符串可改为 JSON.stringify(imageUrls) */
+  images: imageUrls.length > 0 ? imageUrls : undefined,
+  productName: values.productName,
+  specModel: values.specModel,
+  productCode: values.productCode,
+  categoryId: values.categoryId,
+  brandId: values.brandId,
+  supplierName: values.supplierName,
+  manufacturer: values.manufacturer,
+  unit: values.unit,
+  costPrice: values.costPrice,
+  salePrice: values.salePrice,
+  actualSalePrice: values.actualSalePrice,
+  stock: values.stock ?? 0,
+  stockWarn: values.stockWarn ?? 0,
+  showcasePosition: values.showcasePosition,
+  shelfStatus: values.shelfStatus ? 1 : 0,
+  sort: values.sort ?? 0,
+});
 
 const formatMoney = (v?: number) => (v != null && !Number.isNaN(v) ? `¥${Number(v).toFixed(2)}` : '-');
 
-/** 毛利率 = (售价 - 成本价) / 售价 */
+/** 毛利率 = (售价 - 成本价) / 售价（按 salePrice） */
 const calcGrossMargin = (cost?: number, sale?: number): string => {
   const s = sale ?? 0;
   const c = cost ?? 0;
   if (s <= 0) return '-';
   return `${(((s - c) / s) * 100).toFixed(2)}%`;
 };
-
-const getSalePrice = (record: Product) => record.salePrice ?? record.price;
 
 interface CategoryTreeNode {
   title: string;
@@ -93,6 +171,61 @@ interface BrandOption {
 
 const IMG_ACCEPT = '.png,.jpg,.jpeg,.webp';
 const IMG_MAX_SIZE = 5 * 1024 * 1024;
+const IMPORT_ACCEPT = '.xlsx,.xls';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+
+/** 从响应头解析下载文件名 */
+const parseFilenameFromDisposition = (disposition?: string, fallback = '商品列表.xlsx') => {
+  if (!disposition) return fallback;
+  const utf8Match = /filename\*=UTF-8''([^;\s]+)/i.exec(disposition);
+  if (utf8Match?.[1]) return decodeURIComponent(utf8Match[1]);
+  const asciiMatch = /filename="?([^";\n]+)"?/i.exec(disposition);
+  return asciiMatch?.[1]?.trim() || fallback;
+};
+
+/** 触发浏览器下载 Blob */
+const saveBlobAsFile = (blob: Blob, filename: string) => {
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.URL.revokeObjectURL(url);
+};
+
+/** 带鉴权的文件流请求（不走 JSON 拦截器） */
+const fileRequest = async (config: {
+  url: string;
+  method: 'get' | 'post';
+  data?: unknown;
+  params?: Record<string, unknown>;
+}) => {
+  const token = sessionStorage.getItem('token');
+  return axios({
+    baseURL: API_BASE,
+    timeout: 120000,
+    withCredentials: true,
+    responseType: 'blob',
+    ...config,
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+};
+
+/** Blob 若为 JSON 错误体则解析并提示 */
+const tryParseBlobError = async (blob: Blob): Promise<string | null> => {
+  const isJson =
+    blob.type.includes('application/json') || blob.type.includes('text/json') || blob.size < 2048;
+  if (!isJson) return null;
+  try {
+    const text = await blob.text();
+    const json = JSON.parse(text);
+    return json.message || json.msg || '操作失败';
+  } catch {
+    return null;
+  }
+};
 
 const ProductListPage: React.FC = () => {
   const canList = usePermission(PERMISSIONS.GOODS_PRODUCT.LIST);
@@ -102,6 +235,8 @@ const ProductListPage: React.FC = () => {
   const canBatchDelete = usePermission(PERMISSIONS.GOODS_PRODUCT.BATCH_DELETE);
   const canShelf = usePermission(PERMISSIONS.GOODS_PRODUCT.SHELF);
   const canBatchShelf = usePermission(PERMISSIONS.GOODS_PRODUCT.BATCH_SHELF);
+  const canImport = usePermission(PERMISSIONS.GOODS_PRODUCT.IMPORT);
+  const canExport = usePermission(PERMISSIONS.GOODS_PRODUCT.EXPORT);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
@@ -128,6 +263,10 @@ const ProductListPage: React.FC = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [exportLoading, setExportLoading] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importUploading, setImportUploading] = useState(false);
+  const [templateLoading, setTemplateLoading] = useState(false);
 
   const convertCategoryTree = (nodes: any[]): CategoryTreeNode[] =>
     nodes.map((node) => ({
@@ -184,7 +323,7 @@ const ProductListPage: React.FC = () => {
 
       if (res?.code === 200) {
         const pageData = res.data;
-        setProducts(pageData.records || []);
+        setProducts((pageData.records || []).map((row: Record<string, unknown>) => normalizeProduct(row)));
         setPagination({
           current: Number(pageData.current) || pageNum,
           pageSize: Number(pageData.size) || pageSize,
@@ -239,26 +378,31 @@ const ProductListPage: React.FC = () => {
   const handleAdd = () => {
     setEditingProduct(null);
     form.resetFields();
-    form.setFieldsValue({ shelfStatus: true, sort: 0 });
+    form.setFieldsValue({ shelfStatus: true, sort: 0, stock: 0, stockWarn: 0 });
     setFileList([]);
     setModalVisible(true);
   };
 
   const handleEdit = (record: Product) => {
     setEditingProduct(record);
-    const images = record.images?.length ? record.images : record.mainImage ? [record.mainImage] : [];
+    const images =
+      record.images && record.images.length > 0
+        ? record.images
+        : record.mainImage
+          ? [record.mainImage]
+          : [];
     form.setFieldsValue({
       productName: record.productName,
       specModel: record.specModel,
       productCode: record.productCode,
-      barCode: record.barCode,
       categoryId: record.categoryId,
       brandId: record.brandId,
       supplierName: record.supplierName,
       manufacturer: record.manufacturer,
       unit: record.unit,
       costPrice: record.costPrice,
-      salePrice: getSalePrice(record),
+      salePrice: record.salePrice,
+      actualSalePrice: record.actualSalePrice,
       stock: record.stock,
       stockWarn: record.stockWarn,
       showcasePosition: record.showcasePosition,
@@ -303,15 +447,8 @@ const ProductListPage: React.FC = () => {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-      const images = fileList.map((f) => f.url || (f.response as string)).filter(Boolean);
-      const submitData = {
-        ...values,
-        shelfStatus: values.shelfStatus ? 1 : 0,
-        salePrice: values.salePrice,
-        price: values.salePrice,
-        images,
-        mainImage: images[0],
-      };
+      const imageUrls = fileList.map((f) => f.url || (f.response as string)).filter(Boolean);
+      const submitData = buildProductPayload(values, imageUrls);
 
       if (editingProduct) {
         await request.put(`/goods/product/${editingProduct.id}`, submitData);
@@ -379,6 +516,112 @@ const ProductListPage: React.FC = () => {
     }
   };
 
+  /** 当前列表筛选条件（导出「全部」时传给后端，与列表查询一致） */
+  const getListFilterParams = () => ({
+    keyword: searchParams.keyword || undefined,
+    categoryId: searchParams.categoryId,
+    brandId: searchParams.brandId,
+    shelfStatus: searchParams.shelfStatus,
+    minPrice: searchParams.minPrice,
+    maxPrice: searchParams.maxPrice,
+    productCode: searchParams.productCode || undefined,
+  });
+
+  const handleExport = async () => {
+    const hasSelection = selectedRowKeys.length > 0;
+    setExportLoading(true);
+    try {
+      const res = await fileRequest({
+        url: '/goods/product/export',
+        method: 'post',
+        data: hasSelection
+          ? { ids: selectedRowKeys as string[] }
+          : getListFilterParams(),
+      });
+      const blob = res.data as Blob;
+      const errMsg = await tryParseBlobError(blob);
+      if (errMsg) {
+        message.error(errMsg);
+        return;
+      }
+      const filename = parseFilenameFromDisposition(
+        res.headers['content-disposition'],
+        hasSelection ? '商品导出_选中.xlsx' : '商品导出_全部.xlsx'
+      );
+      saveBlobAsFile(blob, filename);
+      message.success(hasSelection ? `已导出选中的 ${selectedRowKeys.length} 条` : '已导出全部商品（按当前筛选条件）');
+    } catch {
+      message.error('导出失败');
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+  const handleDownloadTemplate = async () => {
+    setTemplateLoading(true);
+    try {
+      const res = await fileRequest({
+        url: '/goods/product/importTemplate',
+        method: 'get',
+      });
+      const blob = res.data as Blob;
+      const errMsg = await tryParseBlobError(blob);
+      if (errMsg) {
+        message.error(errMsg);
+        return;
+      }
+      const filename = parseFilenameFromDisposition(res.headers['content-disposition'], '商品导入模板.xlsx');
+      saveBlobAsFile(blob, filename);
+      message.success('模板下载成功');
+    } catch {
+      message.error('模板下载失败');
+    } finally {
+      setTemplateLoading(false);
+    }
+  };
+
+  const handleImportUpload: UploadProps['customRequest'] = async ({ file, onSuccess, onError }) => {
+    const formData = new FormData();
+    formData.append('file', file as File);
+    setImportUploading(true);
+    try {
+      const res: any = await request.post('/goods/product/import', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 120000,
+      });
+      if (res?.code === 200) {
+        onSuccess?.(res);
+        const data = res.data || {};
+        const successCount = data.successCount ?? data.success ?? 0;
+        const failCount = data.failCount ?? data.fail ?? 0;
+        if (failCount > 0) {
+          message.warning(`导入完成：成功 ${successCount} 条，失败 ${failCount} 条`);
+        } else {
+          message.success(`导入成功，共 ${successCount} 条`);
+        }
+        setImportModalOpen(false);
+        loadProducts(1, pagination.pageSize);
+      } else {
+        message.error(res?.message || '导入失败');
+        onError?.(new Error(res?.message || '导入失败'));
+      }
+    } catch (err) {
+      onError?.(err as Error);
+      message.error('导入失败');
+    } finally {
+      setImportUploading(false);
+    }
+  };
+
+  const beforeImportUpload: UploadProps['beforeUpload'] = (file) => {
+    const name = file.name.toLowerCase();
+    if (!name.endsWith('.xlsx') && !name.endsWith('.xls')) {
+      message.error('请上传 Excel 文件（.xlsx / .xls）');
+      return Upload.LIST_IGNORE;
+    }
+    return true;
+  };
+
   const handleBatchShelf = (shelfStatus: number) => {
     const label = shelfStatus === 1 ? '上架' : '下架';
     Modal.confirm({
@@ -428,20 +671,12 @@ const ProductListPage: React.FC = () => {
       render: (v) => v || '-',
     },
     {
-      title: '商品编码 / 条码',
-      key: 'codeBar',
-      width: 140,
-      render: (_, record) => (
-        <div>
-          {record.productCode ? <div>{record.productCode}</div> : null}
-          {record.barCode ? (
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              {record.barCode}
-            </Text>
-          ) : null}
-          {!record.productCode && !record.barCode ? '-' : null}
-        </div>
-      ),
+      title: '商品编码',
+      dataIndex: 'productCode',
+      key: 'productCode',
+      width: 120,
+      ellipsis: true,
+      render: (v) => v || '-',
     },
     {
       title: '商品分类',
@@ -486,16 +721,25 @@ const ProductListPage: React.FC = () => {
     },
     {
       title: '售价',
+      dataIndex: 'salePrice',
       key: 'salePrice',
       width: 100,
       sorter: true,
-      render: (_, record) => formatMoney(getSalePrice(record)),
+      render: (v: number) => formatMoney(v),
+    },
+    {
+      title: '实际售价',
+      dataIndex: 'actualSalePrice',
+      key: 'actualSalePrice',
+      width: 100,
+      sorter: true,
+      render: (v: number | undefined) => formatMoney(v),
     },
     {
       title: '毛利率',
       key: 'grossMargin',
       width: 88,
-      render: (_, record) => calcGrossMargin(record.costPrice, getSalePrice(record)),
+      render: (_, record) => calcGrossMargin(record.costPrice, record.salePrice),
     },
     {
       title: '当前库存',
@@ -708,6 +952,16 @@ const ProductListPage: React.FC = () => {
             </Button>
           </>
         )}
+        {canImport && (
+          <Button icon={<UploadOutlined />} onClick={() => setImportModalOpen(true)}>
+            批量导入
+          </Button>
+        )}
+        {canExport && (
+          <Button icon={<DownloadOutlined />} loading={exportLoading} onClick={handleExport}>
+            导出{selectedRowKeys.length > 0 ? `（已选 ${selectedRowKeys.length}）` : '（全部）'}
+          </Button>
+        )}
         {selectedRowKeys.length > 0 && <Text type="secondary">已选 {selectedRowKeys.length} 项</Text>}
       </div>
 
@@ -732,6 +986,36 @@ const ProductListPage: React.FC = () => {
       />
 
       <Modal
+        title="批量导入商品"
+        open={importModalOpen}
+        footer={null}
+        onCancel={() => !importUploading && setImportModalOpen(false)}
+        maskClosable={!importUploading}
+        width={480}
+        destroyOnClose
+      >
+        <div style={{ marginBottom: 16 }}>
+          <Text type="secondary">请先下载模板，按模板填写后上传 Excel（.xlsx / .xls）。</Text>
+        </div>
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <Button loading={templateLoading} onClick={handleDownloadTemplate}>
+            下载导入模板
+          </Button>
+          <Upload
+            accept={IMPORT_ACCEPT}
+            maxCount={1}
+            showUploadList={false}
+            beforeUpload={beforeImportUpload}
+            customRequest={handleImportUpload}
+          >
+            <Button type="primary" icon={<UploadOutlined />} loading={importUploading} block>
+              选择文件并导入
+            </Button>
+          </Upload>
+        </Space>
+      </Modal>
+
+      <Modal
         title={editingProduct ? '编辑商品' : '新增商品'}
         open={modalVisible}
         onOk={handleSave}
@@ -749,14 +1033,11 @@ const ProductListPage: React.FC = () => {
               customRequest={customImageUpload}
               beforeUpload={beforeImageUpload}
               onChange={({ fileList: fl }) => {
-                const next = fl.map((f) => ({
-                  ...f,
-                  url: f.url || (f.response as string),
-                }));
-                setFileList(next);
-                form.setFieldValue(
-                  'images',
-                  next.map((f) => f.url).filter(Boolean)
+                setFileList(
+                  fl.map((f) => ({
+                    ...f,
+                    url: f.url || (f.response as string),
+                  }))
                 );
               }}
             >
@@ -782,18 +1063,9 @@ const ProductListPage: React.FC = () => {
               </Form.Item>
             </Col>
           </Row>
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="productCode" label="商品编码">
-                <Input placeholder="请输入商品编码" disabled={!!editingProduct} />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="barCode" label="条码">
-                <Input placeholder="请输入条码" />
-              </Form.Item>
-            </Col>
-          </Row>
+          <Form.Item name="productCode" label="商品编码">
+            <Input placeholder="请输入商品编码" disabled={!!editingProduct} style={{ maxWidth: 360 }} />
+          </Form.Item>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="categoryId" label="商品分类" rules={[{ required: true, message: '请选择分类' }]}>
@@ -836,12 +1108,17 @@ const ProductListPage: React.FC = () => {
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item name="showcasePosition" label="橱窗位置">
-                <Input placeholder="如：A区-01" />
+              <Form.Item name="actualSalePrice" label="实际售价">
+                <InputNumber min={0} precision={2} style={{ width: '100%' }} addonBefore="¥" placeholder="成交/挂牌实价" />
               </Form.Item>
             </Col>
           </Row>
           <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="showcasePosition" label="橱窗位置">
+                <Input placeholder="如：A区-01" />
+              </Form.Item>
+            </Col>
             <Col span={8}>
               <Form.Item name="stock" label="当前库存">
                 <InputNumber min={0} style={{ width: '100%' }} />
@@ -852,6 +1129,8 @@ const ProductListPage: React.FC = () => {
                 <InputNumber min={0} style={{ width: '100%' }} placeholder="低于此值预警" />
               </Form.Item>
             </Col>
+          </Row>
+          <Row gutter={16}>
             <Col span={8}>
               <Form.Item name="sort" label="排序">
                 <InputNumber min={0} style={{ width: '100%' }} />
