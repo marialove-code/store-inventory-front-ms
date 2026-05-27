@@ -3,6 +3,7 @@ import { Card } from 'antd';
 import { NoPermissionPage } from '@/components/common';
 import { useStockWarnPage } from './hooks';
 import { WarnSearchBar, WarnTable, WarnThresholdModal, WarnDetailModal } from './components';
+import { AiReplenishPanel } from './components/ai';
 import styles from '../shared/styles.module.css';
 
 const StockWarnPage: React.FC = () => {
@@ -14,6 +15,7 @@ const StockWarnPage: React.FC = () => {
 
   return (
     <Card bordered={false} className={styles.pageCard}>
+      <AiReplenishPanel />
       <WarnSearchBar
         searchParams={page.searchParams}
         setSearchParams={page.setSearchParams}

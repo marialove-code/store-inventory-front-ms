@@ -1,0 +1,1 @@
+export { AiProductSearchBar } from './AiProductSearchBar';

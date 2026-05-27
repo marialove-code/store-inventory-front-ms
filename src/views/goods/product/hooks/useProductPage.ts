@@ -417,6 +417,7 @@ export function useProductPage() {
     brandOptions,
     searchParams,
     setSearchParams,
+    setSorter,
     pagination,
     modalVisible,
     setModalVisible,

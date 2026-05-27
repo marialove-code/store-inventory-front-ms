@@ -42,7 +42,9 @@ import {
   HomeOutlined,
   MonitorOutlined,
   InboxOutlined,
+  RobotOutlined,
 } from '@ant-design/icons';
+import { AiChatFloat } from '@/components/ai';
 
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import ImgCrop from 'antd-img-crop';
@@ -72,6 +74,7 @@ const iconMap: Record<string, ReactNode> = {
   customers: <TeamOutlined />,
   suppliers: <ShopOutlined />,
   settings: <SettingOutlined />,
+  ai: <RobotOutlined />,
 };
 
 interface BackendMenu {
@@ -397,6 +400,8 @@ export default function AdminLayout() {
           <Form.Item name="confirmPassword" label="确认密码" dependencies={['password']} rules={[({ getFieldValue }) => ({ validator(_, value) { if (!value || getFieldValue('password') === value) return Promise.resolve(); return Promise.reject('两次密码不一致'); } })]}><Input.Password placeholder="再次输入密码" /></Form.Item>
         </Form>
       </Modal>
+
+      <AiChatFloat />
     </>
   );
 }

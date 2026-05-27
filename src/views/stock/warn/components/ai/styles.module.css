@@ -1,0 +1,11 @@
+.aiPanel {
+  margin-bottom: 16px;
+}
+
+.aiPanel :global(.ant-alert) {
+  border-radius: 8px;
+}
+
+.aiTable {
+  margin-top: 12px;
+}

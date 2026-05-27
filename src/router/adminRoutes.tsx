@@ -23,6 +23,8 @@ import ServerMonitorPage from '@/views/monitor/server';
 import ApiMonitorPage from '@/views/monitor/api';
 import ProfileInfoPage from '@/views/profile/info';
 import ProfileLogsPage from '@/views/profile/logs';
+import AiSqlPage from '@/views/ai/sql';
+import AiOpsPage from '@/views/ai/ops';
 
 export interface AdminRouteItem {
   path: string;
@@ -154,4 +156,6 @@ export const adminRoutes: AdminRouteItem[] = [
   { path: 'profile/info', title: '我的信息', element: <ProfileInfoPage /> },
   { path: 'profile/logs', title: '我的日志', element: <ProfileLogsPage /> },
   { path: 'profile/pwd', title: '我的日志', element: <Navigate to="/profile/logs" replace /> },
+  { path: 'ai/sql', title: 'AI SQL助手', element: <AiSqlPage /> },
+  { path: 'ai/ops', title: 'AI运维助手', element: <AiOpsPage /> },
 ];

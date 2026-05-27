@@ -1,0 +1,38 @@
+.pageRoot {
+  min-height: 100%;
+}
+
+.pageTitle {
+  margin-bottom: 16px;
+}
+
+.logCard {
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.logCardActive {
+  border-color: #1e5eff !important;
+  box-shadow: 0 0 0 2px rgba(30, 94, 255, 0.15);
+}
+
+.analysisPanel {
+  min-height: 400px;
+}
+
+.analysisBlock {
+  margin-bottom: 16px;
+}
+
+.analysisTitle {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.analysisBody {
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.6;
+}

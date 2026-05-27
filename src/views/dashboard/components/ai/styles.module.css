@@ -1,0 +1,62 @@
+.aiHealthCard {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, #1e5eff, #5ea8ff, #8b5cf6) border-box !important;
+  margin-bottom: 20px;
+}
+
+:global([data-theme='dark']) .aiHealthCard {
+  background:
+    linear-gradient(var(--saas-card-bg, #1f2937), var(--saas-card-bg, #1f2937)) padding-box,
+    linear-gradient(135deg, #1e5eff, #5ea8ff, #8b5cf6) border-box !important;
+}
+
+.aiHealthHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.scoreBlock {
+  text-align: center;
+  min-width: 88px;
+}
+
+.scoreNum {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1e5eff;
+  line-height: 1;
+}
+
+.riskItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px dashed #f0f2f5;
+  font-size: 13px;
+}
+
+.turnoverItem {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+.suggestList {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.suggestList li {
+  margin-bottom: 6px;
+}

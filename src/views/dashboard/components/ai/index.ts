@@ -1,0 +1,1 @@
+export { AiInventoryHealthCard } from './AiInventoryHealthCard';
