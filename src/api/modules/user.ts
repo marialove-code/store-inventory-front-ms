@@ -1,6 +1,6 @@
 import { http } from '../request';
 import type { UserListParams } from '../types/user';
-import type { PageResult, Result } from '../types/global';
+import type { PageResult } from '../types/global';
 
 export const userApi = {
   getList: (params: UserListParams) => http.get<PageResult<unknown>>('/sysUser/list', { params }),

@@ -7,7 +7,8 @@ import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { parseFilenameFromDisposition, saveBlobAsFile, tryParseBlobError } from '@/utils/common';
 import { IMG_MAX_SIZE } from '../constants';
-import type { Product, CategoryTreeNode, BrandOption } from '../types';
+import type { Product, CategoryTreeNode, BrandOption, ProductSearchParams } from '../types';
+import { initialProductSearchParams } from '../types';
 import { normalizeProduct, buildProductPayload } from '../utils';
 
 export function useProductPage() {
@@ -29,15 +30,7 @@ export function useProductPage() {
   const [categoryTree, setCategoryTree] = useState<CategoryTreeNode[]>([]);
   const [brandOptions, setBrandOptions] = useState<BrandOption[]>([]);
 
-  const [searchParams, setSearchParams] = useState({
-    keyword: '',
-    categoryId: undefined as string | undefined,
-    brandId: undefined as string | undefined,
-    shelfStatus: undefined as number | undefined,
-    minPrice: undefined as number | undefined,
-    maxPrice: undefined as number | undefined,
-    productCode: '',
-  });
+  const [searchParams, setSearchParams] = useState<ProductSearchParams>(initialProductSearchParams);
 
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
   const [sorter, setSorter] = useState<{ field?: string; order?: 'ascend' | 'descend' }>({});
@@ -130,15 +123,7 @@ export function useProductPage() {
   const handleSearch = () => loadProducts(1, pagination.pageSize);
 
   const handleReset = () => {
-    setSearchParams({
-      keyword: '',
-      categoryId: undefined,
-      brandId: undefined,
-      shelfStatus: undefined,
-      minPrice: undefined,
-      maxPrice: undefined,
-      productCode: '',
-    });
+    setSearchParams(initialProductSearchParams());
     setSelectedRowKeys([]);
     setSorter({});
     loadProducts(1, pagination.pageSize);

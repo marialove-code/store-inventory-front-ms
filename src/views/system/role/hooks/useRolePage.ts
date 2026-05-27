@@ -291,7 +291,7 @@ export function useRolePage() {
 
   const handleSavePerm = async () => {
     try {
-      const uniquePermIds = [...new Set(submitPermIds)];
+      const uniquePermIds = [...new Set(submitPermIds.map(String))];
       await roleApi.assignPermissions(currentRoleId, uniquePermIds);
       message.success('权限分配成功');
       handleClosePermModal();

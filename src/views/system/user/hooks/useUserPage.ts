@@ -166,7 +166,7 @@ export function useUserPage() {
 
   const handleSaveUserRole = async () => {
     try {
-      await userApi.assignRoles(currentUserId, checkedRoleIds) as any;
+      await userApi.assignRoles(currentUserId, checkedRoleIds.map(String));
       message.success('角色分配成功');
       setRoleModalVisible(false);
     } catch (err) {

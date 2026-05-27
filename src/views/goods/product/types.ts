@@ -40,3 +40,24 @@ export interface BrandOption {
   id: string;
   brandName: string;
 }
+
+/** 商品列表筛选条件 */
+export interface ProductSearchParams {
+  keyword: string;
+  categoryId?: string;
+  brandId?: string;
+  shelfStatus?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  productCode: string;
+}
+
+export const initialProductSearchParams = (): ProductSearchParams => ({
+  keyword: '',
+  categoryId: undefined,
+  brandId: undefined,
+  shelfStatus: undefined,
+  minPrice: undefined,
+  maxPrice: undefined,
+  productCode: '',
+});

@@ -1,29 +1,14 @@
 import React from 'react';
 import { Button, Input, Select, TreeSelect } from 'antd';
 import { SearchOutlined, ReloadOutlined, DownOutlined, UpOutlined } from '@ant-design/icons';
-import type { CategoryTreeNode, BrandOption } from '../types';
+import type { CategoryTreeNode, BrandOption, ProductSearchParams } from '../types';
 import styles from '../styles.module.css';
 
 const { Option } = Select;
 
 export interface ProductSearchBarProps {
-  searchParams: {
-    keyword: string;
-    categoryId?: string;
-    brandId?: string;
-    shelfStatus?: number;
-  };
-  setSearchParams: React.Dispatch<
-    React.SetStateAction<{
-      keyword: string;
-      categoryId?: string;
-      brandId?: string;
-      shelfStatus?: number;
-      minPrice?: number;
-      maxPrice?: number;
-      productCode: string;
-    }>
-  >;
+  searchParams: ProductSearchParams;
+  setSearchParams: React.Dispatch<React.SetStateAction<ProductSearchParams>>;
   categoryTree: CategoryTreeNode[];
   brandOptions: BrandOption[];
   advancedOpen: boolean;
@@ -47,7 +32,7 @@ const ProductSearchBar: React.FC<ProductSearchBarProps> = ({
       placeholder="商品名称/编码"
       allowClear
       value={searchParams.keyword}
-      onChange={(e) => setSearchParams({ ...searchParams, keyword: e.target.value })}
+      onChange={(e) => setSearchParams((prev) => ({ ...prev, keyword: e.target.value }))}
       onPressEnter={onSearch}
       className={styles.searchKeyword}
     />
@@ -56,7 +41,7 @@ const ProductSearchBar: React.FC<ProductSearchBarProps> = ({
       allowClear
       treeData={categoryTree}
       value={searchParams.categoryId}
-      onChange={(val) => setSearchParams({ ...searchParams, categoryId: val })}
+      onChange={(val) => setSearchParams((prev) => ({ ...prev, categoryId: val }))}
       className={styles.searchCategory}
       treeDefaultExpandAll
     />
@@ -65,7 +50,7 @@ const ProductSearchBar: React.FC<ProductSearchBarProps> = ({
       allowClear
       className={styles.searchBrand}
       value={searchParams.brandId}
-      onChange={(val) => setSearchParams({ ...searchParams, brandId: val })}
+      onChange={(val) => setSearchParams((prev) => ({ ...prev, brandId: val }))}
     >
       {brandOptions.map((b) => (
         <Option key={b.id} value={b.id}>
@@ -78,7 +63,7 @@ const ProductSearchBar: React.FC<ProductSearchBarProps> = ({
       allowClear
       className={styles.searchShelf}
       value={searchParams.shelfStatus}
-      onChange={(val) => setSearchParams({ ...searchParams, shelfStatus: val })}
+      onChange={(val) => setSearchParams((prev) => ({ ...prev, shelfStatus: val }))}
     >
       <Option value={1}>已上架</Option>
       <Option value={0}>已下架</Option>

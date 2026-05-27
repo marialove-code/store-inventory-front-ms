@@ -60,7 +60,8 @@ axiosInstance.interceptors.request.use(
 );
 
 axiosInstance.interceptors.response.use(
-  (response) => response.data as Result<unknown>,
+  // 拦截器直接返回后端 JSON body（Result），非 AxiosResponse
+  (response) => response.data as unknown as typeof response,
   async (error: AxiosError<{ code?: number; message?: string }>) => {
     const config = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
     const httpStatus = error.response?.status;
