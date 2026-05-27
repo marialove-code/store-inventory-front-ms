@@ -1,24 +1,171 @@
 .pageRoot {
   background: var(--saas-page-bg);
+  min-height: 100%;
 }
 
 .pageTitle {
   margin-top: 0;
+  margin-bottom: 20px;
+  font-weight: 600;
+  color: var(--saas-text-title, #111827);
 }
 
+/* 第一行统计卡：统一宽高 */
 .statRow {
   margin-bottom: 20px;
 }
 
+.statCol {
+  display: flex;
+}
+
+.statCard {
+  width: 100%;
+  min-height: 156px;
+  flex: 1;
+}
+
+.statHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  min-height: 28px;
+}
+
+.statTitle {
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.statIcon {
+  color: #1e5eff;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.statValue {
+  margin-bottom: 10px;
+  line-height: 1.2;
+  min-height: 34px;
+}
+
+.statNumber {
+  color: #111827;
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.statSuffix {
+  color: #6b7280;
+  font-size: 14px;
+  margin-left: 4px;
+}
+
+.statCompare {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 40px;
+}
+
+.compareLine {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.up {
+  color: #1e5eff;
+}
+
+.down {
+  color: #5ea8ff;
+}
+
+.flat {
+  color: #6b7280;
+}
+
+.statFooter {
+  margin-top: auto;
+  padding-top: 4px;
+  min-height: 20px;
+}
+
+.statNote {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.statNotePlaceholder {
+  display: block;
+  height: 18px;
+}
+
+/* 图表行等高 */
 .chartRow {
   margin-bottom: 16px;
+}
+
+.equalHeightRow {
+  align-items: stretch;
+}
+
+.equalHeightCol {
+  display: flex;
+}
+
+.panelCard {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.panelCard :global(.ant-card-head) {
+  min-height: 48px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.panelCard :global(.ant-card-head-title) {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.panelCard :global(.ant-card-body) {
+  flex: 1;
+}
+
+.todoCard :global(.ant-card-body) {
+  padding-top: 8px;
+  max-height: 320px;
+  overflow-y: auto;
 }
 
 .todoItem {
   padding: 12px 0;
   border-block-end: 1px solid #f2f3f5;
+  align-items: flex-start !important;
+}
+
+.todoItem:last-child {
+  border-block-end: none;
+}
+
+.todoTitle {
+  color: #111827;
+  font-size: 13px;
 }
 
 .todoDesc {
   font-size: 12px;
+}
+
+.todoTag {
+  margin: 0;
+  flex-shrink: 0;
 }

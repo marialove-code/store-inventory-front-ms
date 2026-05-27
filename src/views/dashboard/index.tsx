@@ -1,16 +1,15 @@
 import { Typography } from 'antd';
-import { DashboardStatCards } from './components/DashboardStatCards';
-import { DashboardCharts } from './components/DashboardCharts';
-import { useDashboardPage } from './hooks/useDashboardPage';
+import { DashboardStatCards, DashboardCharts } from './components';
+import { useDashboardPage } from './hooks';
 import styles from './styles.module.css';
 
 const { Title } = Typography;
 
 /**
- * 数据看板首页：统计卡 + 折线/饼/柱图 + 待办列表（纯展示）
+ * 数据看板：统计卡 + ECharts 折线/饼/柱状图 + 待办列表（模拟数据）
  */
 export default function DashboardPage() {
-  const { lineConfig, pieConfig, columnConfig, todoList } = useDashboardPage();
+  const page = useDashboardPage();
 
   return (
     <div className={styles.pageRoot}>
@@ -18,13 +17,13 @@ export default function DashboardPage() {
         数据看板
       </Title>
 
-      <DashboardStatCards />
+      <DashboardStatCards items={page.statCards} />
 
       <DashboardCharts
-        lineConfig={lineConfig}
-        pieConfig={pieConfig}
-        columnConfig={columnConfig}
-        todoList={todoList}
+        salesTrendOption={page.salesTrendOption}
+        categoryPieOption={page.categoryPieOption}
+        hotBarOption={page.hotBarOption}
+        todoList={page.todoList}
       />
     </div>
   );

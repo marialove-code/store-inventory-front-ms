@@ -1,81 +1,71 @@
-import { Card, Col, Row, Statistic, Typography } from 'antd';
+import { Card, Col, Row, Typography } from 'antd';
 import {
-  RiseOutlined,
   DatabaseOutlined,
-  WarningOutlined,
   FileTextOutlined,
+  RiseOutlined,
+  WarningOutlined,
 } from '@ant-design/icons';
-import {
-  ADMIN_PRIMARY,
-  ADMIN_TEXT_MUTED,
-  ADMIN_TEXT_TITLE,
-  SAAS_CARD_STYLE,
-} from '@/constants';
+import { SAAS_CARD_STYLE } from '@/constants';
+import type { DashboardStatItem } from '../types';
+import { compareTextClass, formatAmount } from '../utils';
 import styles from '../styles.module.css';
 
 const { Text } = Typography;
 
-const cardStyle = SAAS_CARD_STYLE;
+const iconMap: Record<string, React.ReactNode> = {
+  orderAmount: <RiseOutlined className={styles.statIcon} />,
+  stockTotal: <DatabaseOutlined className={styles.statIcon} />,
+  warnCount: <WarningOutlined className={styles.statIcon} />,
+  orderCount: <FileTextOutlined className={styles.statIcon} />,
+};
 
-export function DashboardStatCards() {
+interface DashboardStatCardsProps {
+  items: DashboardStatItem[];
+}
+
+function CompareLine({ text }: { text?: string }) {
+  if (!text) return null;
+  const cls = styles[compareTextClass(text) as keyof typeof styles];
+  return <div className={`${styles.compareLine} ${cls || ''}`}>{text}</div>;
+}
+
+export function DashboardStatCards({ items }: DashboardStatCardsProps) {
   return (
     <Row gutter={[16, 16]} className={styles.statRow}>
-      <Col xs={24} sm={12} lg={6}>
-        <Card styles={{ body: { padding: '20px 24px' } }} style={cardStyle} variant="borderless">
-          <Statistic
-            title={<Text style={{ color: ADMIN_TEXT_MUTED }}>今日销售额</Text>}
-            value={19520}
-            prefix={<RiseOutlined style={{ color: ADMIN_PRIMARY, marginRight: 8 }} />}
-            suffix="元"
-            valueStyle={{ color: ADMIN_TEXT_TITLE, fontWeight: 600 }}
-          />
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            较昨日 +8.2%
-          </Text>
-        </Card>
-      </Col>
-      <Col xs={24} sm={12} lg={6}>
-        <Card styles={{ body: { padding: '20px 24px' } }} style={cardStyle} variant="borderless">
-          <Statistic
-            title={<Text style={{ color: ADMIN_TEXT_MUTED }}>总库存数量</Text>}
-            value={42860}
-            prefix={<DatabaseOutlined style={{ color: ADMIN_PRIMARY, marginRight: 8 }} />}
-            suffix="件"
-            valueStyle={{ color: ADMIN_TEXT_TITLE, fontWeight: 600 }}
-          />
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            含在途 1,240 件
-          </Text>
-        </Card>
-      </Col>
-      <Col xs={24} sm={12} lg={6}>
-        <Card styles={{ body: { padding: '20px 24px' } }} style={cardStyle} variant="borderless">
-          <Statistic
-            title={<Text style={{ color: ADMIN_TEXT_MUTED }}>低库存预警</Text>}
-            value={37}
-            prefix={<WarningOutlined style={{ color: '#ff7d00', marginRight: 8 }} />}
-            suffix="SKU"
-            valueStyle={{ color: ADMIN_TEXT_TITLE, fontWeight: 600 }}
-          />
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            建议本周内补货
-          </Text>
-        </Card>
-      </Col>
-      <Col xs={24} sm={12} lg={6}>
-        <Card styles={{ body: { padding: '20px 24px' } }} style={cardStyle} variant="borderless">
-          <Statistic
-            title={<Text style={{ color: ADMIN_TEXT_MUTED }}>今日订单数</Text>}
-            value={142}
-            prefix={<FileTextOutlined style={{ color: ADMIN_PRIMARY, marginRight: 8 }} />}
-            suffix="单"
-            valueStyle={{ color: ADMIN_TEXT_TITLE, fontWeight: 600 }}
-          />
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            待发货 23 单
-          </Text>
-        </Card>
-      </Col>
+      {items.map((item) => (
+        <Col xs={24} sm={12} lg={6} key={item.key} className={styles.statCol}>
+          <Card
+            variant="borderless"
+            style={SAAS_CARD_STYLE}
+            className={styles.statCard}
+            styles={{ body: { padding: '20px 22px', height: '100%' } }}
+          >
+            <div className={styles.statHead}>
+              <Text className={styles.statTitle}>{item.title}</Text>
+              {iconMap[item.key]}
+            </div>
+            <div className={styles.statValue}>
+              <span className={styles.statNumber}>
+                {typeof item.value === 'number' ? formatAmount(item.value) : item.value}
+              </span>
+              {item.suffix && <span className={styles.statSuffix}>{item.suffix}</span>}
+            </div>
+            <div className={styles.statCompare}>
+              <CompareLine text={item.ringCompare} />
+              {item.yearCompare && <CompareLine text={item.yearCompare} />}
+            </div>
+            <div className={styles.statFooter}>
+              {item.extraNote ? (
+                <Text type="secondary" className={styles.statNote}>
+                  {item.extraNote}
+                </Text>
+              ) : (
+                <span className={styles.statNotePlaceholder} />
+              )}
+            </div>
+          </Card>
+        </Col>
+      ))}
     </Row>
   );
 }
