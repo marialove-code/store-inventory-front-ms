@@ -1,0 +1,1 @@
+export { useCategoryPage } from './useCategoryPage';

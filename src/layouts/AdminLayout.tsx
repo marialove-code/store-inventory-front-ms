@@ -49,7 +49,7 @@ import ImgCrop from 'antd-img-crop';
 
 import { APP_TITLE } from '@/constants';
 import styles from './AdminLayout.module.css';
-import { request } from '@/api';
+import { authApi, menuApi, userApi } from '@/api';
 import { LoginUserContext } from '@/contexts';
 import { BrandLogo } from '@/components/brand';
 import useThemeStore from '@/store/useThemeStore';
@@ -146,7 +146,7 @@ export default function AdminLayout() {
   const loadCurrentUser = useCallback(async () => {
     try {
       setUserLoading(true);
-      const res: any = await request.get('/auth/current');
+      const res: any = await authApi.getCurrent();
       const userData = res.data || res;
 
       if (userData.code === 1002 || userData.code === 1109) {
@@ -172,7 +172,7 @@ export default function AdminLayout() {
 
   const loadDynamicMenu = useCallback(async () => {
     try {
-      const res: any = await request.get('/system/menu/all');
+      const res: any = await menuApi.getAll();
       const data = res.data || res;
       const antMenu = convertBackendMenuToAnt(data);
       setMenuItems(antMenu || []);
@@ -196,7 +196,7 @@ export default function AdminLayout() {
 
   const handleLogout = useCallback(async () => {
     try {
-      await request.post('/auth/logout');
+      await authApi.logout();
       localStorage.clear();
       sessionStorage.clear();
       document.cookie = 'JSESSIONID=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;';
@@ -219,7 +219,7 @@ export default function AdminLayout() {
     const formData = new FormData();
     formData.append('avatar', file);
     try {
-      const res: any = await request.post('/sysUser/uploadAvatar', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const res: any = await userApi.uploadAvatar(formData);
       const avatarPath = res.data || res;
       onSuccess(avatarPath);
       profileForm.setFieldValue('avatar', avatarPath);
@@ -236,7 +236,7 @@ export default function AdminLayout() {
     setProfileModalVisible(true);
     setLoading(true);
     try {
-      const res: any = await request.get(`/sysUser/user/${loginUser.id}`);
+      const res: any = await userApi.getById(loginUser.id);
       const userInfo = res.data || res;
       profileForm.setFieldsValue(userInfo);
       setAvatarUrl(userInfo.avatar || '');
@@ -252,7 +252,7 @@ export default function AdminLayout() {
       const values = await profileForm.validateFields();
       const submitData = { ...values };
       if (!submitData.password) delete submitData.password;
-      await request.put(`/sysUser/user/${loginUser.id}`, submitData);
+      await userApi.update(loginUser.id, submitData);
       await loadCurrentUser();
       message.success('保存成功');
       setProfileModalVisible(false);

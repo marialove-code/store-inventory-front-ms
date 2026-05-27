@@ -1,0 +1,41 @@
+.pageCard {
+  height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.searchInput {
+  width: 240px;
+}
+
+.tableWrap {
+  flex: 1;
+  overflow: auto;
+}
+
+.redisPanel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.redisToolbar {
+  margin-bottom: 16px;
+}
+
+.redisSearchInput {
+  width: 300px;
+}
+
+.redisTableWrap {
+  flex: 1;
+  overflow: auto;
+}

@@ -1,2 +1,2 @@
-export { useDocumentTitle } from './useDocumentTitle';
-export { usePermission } from './usePermission';
+export { useDocumentTitle } from './common/useDocumentTitle';
+export { usePermission } from './common/usePermission';

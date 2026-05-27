@@ -1,0 +1,1 @@
+export { usePermissionPage } from './usePermissionPage';

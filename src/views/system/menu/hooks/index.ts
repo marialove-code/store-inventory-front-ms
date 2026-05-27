@@ -1,0 +1,1 @@
+export { useMenuPage } from './useMenuPage';

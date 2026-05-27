@@ -1,0 +1,3 @@
+export const IMG_ACCEPT = '.png,.jpg,.jpeg,.webp';
+export const IMG_MAX_SIZE = 5 * 1024 * 1024;
+export const IMPORT_ACCEPT = '.xlsx,.xls';

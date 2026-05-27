@@ -1,0 +1,19 @@
+.pageCard {
+  min-height: 100%;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.searchInput {
+  width: 200px;
+}
+
+.filterSelect {
+  width: 120px;
+}

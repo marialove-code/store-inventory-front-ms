@@ -1,0 +1,65 @@
+.pageCard {
+  min-height: 100%;
+}
+
+.searchBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.searchKeyword {
+  width: 200px;
+}
+
+.searchCategory {
+  width: 180px;
+}
+
+.searchBrand {
+  width: 140px;
+}
+
+.searchShelf {
+  width: 120px;
+}
+
+.advancedSearch {
+  margin-bottom: 16px;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.lowStock {
+  color: #cf1322;
+  font-weight: 500;
+}
+
+.productImage {
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.importHint {
+  margin-bottom: 16px;
+}
+
+.importUpload {
+  width: 100%;
+}
+
+.productCodeInput {
+  max-width: 360px;
+}

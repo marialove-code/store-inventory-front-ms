@@ -1,3 +1,2 @@
-export { default as AppRoutes } from './AppRoutes';
-export { adminRoutes } from './adminRoutes';
-export type { AdminRouteItem } from './adminRoutes';
+/** @deprecated 请使用 @/router */
+export * from '@/router';

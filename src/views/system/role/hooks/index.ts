@@ -1,0 +1,1 @@
+export { useRolePage } from './useRolePage';

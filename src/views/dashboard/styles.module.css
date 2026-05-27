@@ -1,0 +1,24 @@
+.pageRoot {
+  background: var(--saas-page-bg);
+}
+
+.pageTitle {
+  margin-top: 0;
+}
+
+.statRow {
+  margin-bottom: 20px;
+}
+
+.chartRow {
+  margin-bottom: 16px;
+}
+
+.todoItem {
+  padding: 12px 0;
+  border-block-end: 1px solid #f2f3f5;
+}
+
+.todoDesc {
+  font-size: 12px;
+}

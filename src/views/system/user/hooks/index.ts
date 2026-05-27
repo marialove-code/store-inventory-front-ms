@@ -1,0 +1,1 @@
+export { useUserPage } from './useUserPage';
