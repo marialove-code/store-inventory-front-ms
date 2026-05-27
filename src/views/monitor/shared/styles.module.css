@@ -1,0 +1,58 @@
+.pageCard {
+  min-height: 100%;
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--saas-text-title, #111827);
+}
+
+.sectionRow {
+  margin-bottom: 16px;
+}
+
+.statCard :global(.ant-statistic-title) {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.chartCard {
+  height: 100%;
+}
+
+.chartWrap {
+  min-height: 280px;
+}
+
+.searchBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.searchInput {
+  width: 220px;
+}
+
+.searchSelect {
+  width: 140px;
+}
+
+.searchDateRange {
+  width: 260px;
+}
+
+.summaryRow {
+  margin-bottom: 16px;
+}

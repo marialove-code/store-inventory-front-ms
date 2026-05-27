@@ -10,6 +10,19 @@ import OnlineUserPage from '@/views/system/online';
 import ProductCategoryPage from '@/views/goods/category';
 import ProductBrandPage from '@/views/goods/brand';
 import ProductListPage from '@/views/goods/product';
+import StockListPage from '@/views/stock/list';
+import StockInPage from '@/views/stock/in';
+import StockOutPage from '@/views/stock/out';
+import StockWarnPage from '@/views/stock/warn';
+import StockFlowPage from '@/views/stock/flow';
+import OrderListPage from '@/views/order/list';
+import OrderDeliverPage from '@/views/order/deliver';
+import OrderRefundPage from '@/views/order/refund';
+import RedisMonitorPage from '@/views/monitor/redis';
+import ServerMonitorPage from '@/views/monitor/server';
+import ApiMonitorPage from '@/views/monitor/api';
+import ProfileInfoPage from '@/views/profile/info';
+import ProfileLogsPage from '@/views/profile/logs';
 
 export interface AdminRouteItem {
   path: string;
@@ -71,18 +84,74 @@ export const adminRoutes: AdminRouteItem[] = [
     element: <ProductBrandPage />,
     permissionCode: 'goods:brand:list',
   },
-  { path: 'stock/list', title: '库存列表', element: <ModulePlaceholderPage title="库存列表" /> },
-  { path: 'stock/in', title: '入库管理', element: <ModulePlaceholderPage title="入库管理" /> },
-  { path: 'stock/out', title: '出库管理', element: <ModulePlaceholderPage title="出库管理" /> },
-  { path: 'stock/warn', title: '库存预警', element: <ModulePlaceholderPage title="库存预警" /> },
-  { path: 'stock/flow', title: '库存流水', element: <ModulePlaceholderPage title="库存流水" /> },
-  { path: 'order/list', title: '订单列表', element: <ModulePlaceholderPage title="订单列表" /> },
-  { path: 'order/deliver', title: '发货管理', element: <ModulePlaceholderPage title="发货管理" /> },
-  { path: 'order/refund', title: '退款管理', element: <ModulePlaceholderPage title="退款管理" /> },
-  { path: 'monitor/redis', title: 'Redis监控', element: <ModulePlaceholderPage title="Redis监控" /> },
-  { path: 'monitor/server', title: '服务监控', element: <ModulePlaceholderPage title="服务监控" /> },
-  { path: 'monitor/api', title: '接口监控', element: <ModulePlaceholderPage title="接口监控" /> },
+  {
+    path: 'stock/list',
+    title: '库存列表',
+    element: <StockListPage />,
+    permissionCode: 'stock:list:list',
+  },
+  {
+    path: 'stock/in',
+    title: '入库管理',
+    element: <StockInPage />,
+    permissionCode: 'stock:receipt:list',
+  },
+  {
+    path: 'stock/out',
+    title: '出库管理',
+    element: <StockOutPage />,
+    permissionCode: 'stock:outbound:list',
+  },
+  {
+    path: 'stock/warn',
+    title: '库存预警',
+    element: <StockWarnPage />,
+    permissionCode: 'stock:warn:list',
+  },
+  {
+    path: 'stock/flow',
+    title: '库存流水',
+    element: <StockFlowPage />,
+    permissionCode: 'stock:flow:list',
+  },
+  {
+    path: 'order/list',
+    title: '订单列表',
+    element: <OrderListPage />,
+    permissionCode: 'order:list:list',
+  },
+  {
+    path: 'order/deliver',
+    title: '发货管理',
+    element: <OrderDeliverPage />,
+    permissionCode: 'order:deliver:list',
+  },
+  {
+    path: 'order/refund',
+    title: '退款管理',
+    element: <OrderRefundPage />,
+    permissionCode: 'order:refund:list',
+  },
+  {
+    path: 'monitor/redis',
+    title: 'Redis监控',
+    element: <RedisMonitorPage />,
+    permissionCode: 'monitor:redis:view',
+  },
+  {
+    path: 'monitor/server',
+    title: '服务监控',
+    element: <ServerMonitorPage />,
+    permissionCode: 'monitor:server:view',
+  },
+  {
+    path: 'monitor/api',
+    title: '接口监控',
+    element: <ApiMonitorPage />,
+    permissionCode: 'monitor:api:list',
+  },
   { path: 'profile', title: '个人中心', element: <ModulePlaceholderPage title="个人中心" /> },
-  { path: 'profile/info', title: '我的信息', element: <ModulePlaceholderPage title="我的信息" /> },
-  { path: 'profile/pwd', title: '修改密码', element: <ModulePlaceholderPage title="修改密码" /> },
+  { path: 'profile/info', title: '我的信息', element: <ProfileInfoPage /> },
+  { path: 'profile/logs', title: '我的日志', element: <ProfileLogsPage /> },
+  { path: 'profile/pwd', title: '我的日志', element: <Navigate to="/profile/logs" replace /> },
 ];

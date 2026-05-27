@@ -1,0 +1,38 @@
+.pageCard {
+  min-height: 100%;
+}
+
+.searchBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.searchInput {
+  width: 200px;
+}
+
+.searchSelect {
+  width: 140px;
+}
+
+.searchDateRange {
+  width: 260px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.lowStockRow > td {
+  background: rgba(255, 77, 79, 0.08) !important;
+}
+
+.lowStockRow:hover > td {
+  background: rgba(255, 77, 79, 0.12) !important;
+}

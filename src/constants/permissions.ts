@@ -70,4 +70,60 @@ export const PERMISSIONS = {
     IMPORT: 'goods:product:import',
     EXPORT: 'goods:product:export',
   },
+  /** 库存管理 */
+  STOCK_LIST: {
+    LIST: 'stock:list:list',
+    EDIT: 'stock:list:edit',
+    DETAIL: 'stock:list:detail',
+  },
+  STOCK_RECEIPT: {
+    LIST: 'stock:receipt:list',
+    ADD: 'stock:receipt:add',
+    DETAIL: 'stock:receipt:detail',
+  },
+  STOCK_OUTBOUND: {
+    LIST: 'stock:outbound:list',
+    ADD: 'stock:outbound:add',
+    DETAIL: 'stock:outbound:detail',
+  },
+  STOCK_WARN: {
+    LIST: 'stock:warn:list',
+    EDIT: 'stock:warn:edit',
+    DETAIL: 'stock:warn:detail',
+    RECEIPT: 'stock:warn:receipt',
+  },
+  STOCK_FLOW: {
+    LIST: 'stock:flow:list',
+    DETAIL: 'stock:flow:detail',
+    EXPORT: 'stock:flow:export',
+  },
+  /** 订单管理 */
+  ORDER_LIST: {
+    LIST: 'order:list:list',
+    ADD: 'order:list:add',
+    PAY: 'order:list:pay',
+    CANCEL: 'order:list:cancel',
+    DETAIL: 'order:list:detail',
+  },
+  ORDER_DELIVER: {
+    LIST: 'order:deliver:list',
+    DELIVER: 'order:deliver:deliver',
+    DETAIL: 'order:deliver:detail',
+  },
+  ORDER_REFUND: {
+    LIST: 'order:refund:list',
+    APPROVE: 'order:refund:approve',
+    REJECT: 'order:refund:reject',
+    DETAIL: 'order:refund:detail',
+  },
+  /** 系统监控 */
+  MONITOR_REDIS: {
+    VIEW: 'monitor:redis:view',
+  },
+  MONITOR_SERVER: {
+    VIEW: 'monitor:server:view',
+  },
+  MONITOR_API: {
+    LIST: 'monitor:api:list',
+  },
 };

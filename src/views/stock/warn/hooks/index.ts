@@ -1,0 +1,1 @@
+export { useStockWarnPage } from './useStockWarnPage';

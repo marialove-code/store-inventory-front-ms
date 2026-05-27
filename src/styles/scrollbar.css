@@ -4,11 +4,15 @@
  */
 
 :root {
-  color-scheme: light;
   --saas-scrollbar-size: 6px;
-  --saas-scrollbar-thumb: rgba(15, 23, 42, 0.08);
-  --saas-scrollbar-thumb-hover: rgba(30, 94, 255, 0.18);
+  --saas-scrollbar-thumb: rgba(15, 23, 42, 0.12);
+  --saas-scrollbar-thumb-hover: rgba(15, 23, 42, 0.2);
   --saas-scrollbar-fade: 0.25s ease;
+}
+
+html[data-theme='dark'] {
+  --saas-scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --saas-scrollbar-thumb-hover: rgba(255, 255, 255, 0.24);
 }
 
 /* —— Firefox —— */
@@ -34,11 +38,13 @@ html.is-scrolling {
 .ant-table-content:hover,
 .ant-modal-body:hover,
 .ant-drawer-body:hover,
+.ant-layout-sider .saas-scroll:hover,
 html.is-scrolling .saas-scroll,
 html.is-scrolling .ant-table-body,
 html.is-scrolling .ant-table-content,
 html.is-scrolling .ant-modal-body,
-html.is-scrolling .ant-drawer-body {
+html.is-scrolling .ant-drawer-body,
+html.is-scrolling .ant-layout-sider .saas-scroll {
   scrollbar-color: var(--saas-scrollbar-thumb) transparent;
 }
 
@@ -59,13 +65,57 @@ html.is-scrolling .ant-drawer-body {
   transition: background-color var(--saas-scrollbar-fade);
 }
 
+/* 侧栏菜单：细浅灰滑块，避免系统深色粗条（覆盖 color-scheme 与全局 min-height） */
+.saas-sider-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.saas-sider-scroll:hover,
+.saas-sider-scroll:focus-within,
+html.is-scrolling .saas-sider-scroll {
+  scrollbar-color: var(--saas-scrollbar-thumb) transparent;
+}
+
+.saas-sider-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.saas-sider-scroll::-webkit-scrollbar-track,
+.saas-sider-scroll::-webkit-scrollbar-track-piece,
+.saas-sider-scroll::-webkit-scrollbar-corner {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.saas-sider-scroll::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 999px;
+  min-height: 24px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.saas-sider-scroll:hover::-webkit-scrollbar-thumb,
+.saas-sider-scroll:focus-within::-webkit-scrollbar-thumb,
+html.is-scrolling .saas-sider-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--saas-scrollbar-thumb) !important;
+}
+
+.saas-sider-scroll::-webkit-scrollbar-thumb:hover,
+.saas-sider-scroll::-webkit-scrollbar-thumb:active {
+  background-color: var(--saas-scrollbar-thumb-hover) !important;
+}
+
 /* 滚动中：淡入 */
 html.is-scrolling::-webkit-scrollbar-thumb,
 html.is-scrolling .saas-scroll::-webkit-scrollbar-thumb,
 html.is-scrolling .ant-table-body::-webkit-scrollbar-thumb,
 html.is-scrolling .ant-table-content::-webkit-scrollbar-thumb,
 html.is-scrolling .ant-modal-body::-webkit-scrollbar-thumb,
-html.is-scrolling .ant-drawer-body::-webkit-scrollbar-thumb {
+html.is-scrolling .ant-drawer-body::-webkit-scrollbar-thumb,
+html.is-scrolling .ant-layout-sider .saas-scroll::-webkit-scrollbar-thumb {
   background-color: var(--saas-scrollbar-thumb);
 }
 
@@ -74,14 +124,20 @@ html.is-scrolling .ant-drawer-body::-webkit-scrollbar-thumb {
 .ant-table-body:hover::-webkit-scrollbar-thumb,
 .ant-table-content:hover::-webkit-scrollbar-thumb,
 .ant-modal-body:hover::-webkit-scrollbar-thumb,
-.ant-drawer-body:hover::-webkit-scrollbar-thumb {
+.ant-drawer-body:hover::-webkit-scrollbar-thumb,
+.ant-layout-sider .saas-scroll:hover::-webkit-scrollbar-thumb {
   background-color: var(--saas-scrollbar-thumb);
 }
 
-/* 悬停滑块：略加深为品牌淡蓝（避免系统默认深灰/黑色） */
+/* 悬停滑块略加深（侧栏见 .saas-sider-scroll，保持浅灰） */
 *::-webkit-scrollbar-thumb:hover,
 *::-webkit-scrollbar-thumb:active {
   background-color: var(--saas-scrollbar-thumb-hover) !important;
+}
+
+.ant-table-body::-webkit-scrollbar-thumb:hover,
+.ant-table-content::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(30, 94, 255, 0.18) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

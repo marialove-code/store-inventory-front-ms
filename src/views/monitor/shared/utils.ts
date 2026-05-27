@@ -1,0 +1,50 @@
+import type { Dayjs } from 'dayjs';
+import type { MetricTrendPoint } from '@/api';
+
+export function buildTimeRange(times?: [Dayjs, Dayjs] | null) {
+  if (!times?.[0] || !times?.[1]) return {};
+  return {
+    startTime: times[0].startOf('day').format('YYYY-MM-DD HH:mm:ss'),
+    endTime: times[1].endOf('day').format('YYYY-MM-DD HH:mm:ss'),
+  };
+}
+
+export function formatBytes(bytes: number) {
+  if (!Number.isFinite(bytes) || bytes < 0) return '-';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(2)} KB`;
+  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(2)} MB`;
+  return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+}
+
+export function formatPercent(value: number, digits = 1) {
+  if (!Number.isFinite(value)) return '-';
+  return `${value.toFixed(digits)}%`;
+}
+
+export function formatMb(mb: number) {
+  if (!Number.isFinite(mb)) return '-';
+  return `${mb.toFixed(2)} MB`;
+}
+
+export function formatMs(ms: number) {
+  if (!Number.isFinite(ms)) return '-';
+  return `${ms.toFixed(0)} ms`;
+}
+
+export function normalizeTrend(
+  trend: MetricTrendPoint[] | undefined,
+  fallbackValue: number,
+  fallbackLabel = '当前'
+): MetricTrendPoint[] {
+  if (trend?.length) return trend;
+  return [{ time: fallbackLabel, value: fallbackValue }];
+}
+
+export function statusTagColor(status: string) {
+  const s = status?.toUpperCase();
+  if (s === 'UP' || s === 'RUNNING' || s === 'ONLINE' || s === 'NORMAL' || s === 'OK') return 'success';
+  if (s === 'DOWN' || s === 'OFFLINE' || s === 'ERROR' || s === 'FAIL') return 'error';
+  if (s === 'WARN' || s === 'WARNING') return 'warning';
+  return 'default';
+}

@@ -327,17 +327,19 @@ export default function AdminLayout() {
           trigger={null}
           theme="light"
         >
-          <div className={`${styles.siderInner} saas-scroll`}>
-            <Menu
-              mode="inline"
-              inlineCollapsed={collapsed}
-              openKeys={collapsed ? [] : openKeys}
-              onOpenChange={keys => setOpenKeys(keys as string[])}
-              selectedKeys={[currentSelectedKey]}
-              items={menuItems}
-              onClick={onMenuClick}
-              style={{ borderRight: 0, background: 'transparent', flex: 1 }}
-            />
+          <div className={styles.siderInner}>
+            <div className={`${styles.menuScroll} saas-scroll saas-sider-scroll`}>
+              <Menu
+                mode="inline"
+                inlineCollapsed={collapsed}
+                openKeys={collapsed ? [] : openKeys}
+                onOpenChange={keys => setOpenKeys(keys as string[])}
+                selectedKeys={[currentSelectedKey]}
+                items={menuItems}
+                onClick={onMenuClick}
+                style={{ borderRight: 0, background: 'transparent' }}
+              />
+            </div>
             <Button type="text" block icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />} onClick={() => setCollapsed(!collapsed)} style={{ marginTop: 8 }}>
               {!collapsed ? '收起菜单' : ''}
             </Button>

@@ -1,0 +1,1 @@
+export { useStockInPage } from './useStockInPage';
