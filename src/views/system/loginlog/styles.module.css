@@ -1,0 +1,48 @@
+.pageCard {
+  min-height: 100%;
+}
+
+.searchBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.searchInput {
+  width: 140px;
+}
+
+.searchSelect {
+  width: 120px;
+}
+
+.searchPreset {
+  width: 110px;
+}
+
+.searchDateRange {
+  width: 260px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.abnormalRow > td {
+  background: rgba(255, 77, 79, 0.08) !important;
+}
+
+.abnormalRow:hover > td {
+  background: rgba(255, 77, 79, 0.12) !important;
+}
+
+.failReason {
+  color: #cf1322;
+  font-size: 12px;
+}

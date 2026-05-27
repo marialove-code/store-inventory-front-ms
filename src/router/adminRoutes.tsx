@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import DashboardPage from '@/views/dashboard';
 import ModulePlaceholderPage from '@/views/dashboard/placeholder';
+import LoginLogPage from '@/views/system/loginlog';
+import OperLogPage from '@/views/system/operlog';
 import UserManagementPage from '@/views/system/user';
 import RoleManagementPage from '@/views/system/role';
 import PermissionManagementPage from '@/views/system/permission';
@@ -61,8 +63,8 @@ export const adminRoutes: AdminRouteItem[] = [
     permissionCode: 'system:menu:list',
   },
   { path: 'system/online', title: '在线用户', element: <OnlineUserPage /> },
-  { path: 'system/loginlog', title: '登录日志', element: <ModulePlaceholderPage title="登录日志" /> },
-  { path: 'system/operlog', title: '操作日志', element: <ModulePlaceholderPage title="操作日志" /> },
+  { path: 'system/loginlog', title: '登录日志', element: <LoginLogPage /> },
+  { path: 'system/operlog', title: '操作日志', element: <OperLogPage /> },
   {
     path: 'goods/product/list',
     title: '商品列表',
