@@ -7,14 +7,15 @@ import type {
   StockOutboundQuery,
   StockReceiptPayload,
   StockReceiptQuery,
+  StockWarnPayload,
   StockWarnQuery,
 } from '../types/stock';
 
 export const stockListApi = {
-  getList: (params: StockListQuery) => http.get<PageResult<unknown>>('/stock/list', { params }),
-  getDetail: (id: string) => http.get<unknown>(`/stock/list/${id}`),
-  updateWarnThreshold: (id: string, warnThreshold: number) =>
-    http.put<void>(`/stock/list/${id}/warnThreshold`, { warnThreshold }),
+  getList: (params: StockListQuery) => http.get<PageResult<unknown>>('/inventory/stock/list', { params }),
+  getDetail: (id: string) => http.get<unknown>(`/inventory/stock/list/${id}`),
+  updateStockWarn: (id: string, data: StockWarnPayload) =>
+    http.put<void>(`/inventory/stock/list/${id}/stockWarn`, data),
 };
 
 export const stockReceiptApi = {
@@ -32,8 +33,8 @@ export const stockOutboundApi = {
 export const stockWarnApi = {
   getList: (params: StockWarnQuery) => http.get<PageResult<unknown>>('/stock/warn/list', { params }),
   getDetail: (id: string) => http.get<unknown>(`/stock/warn/${id}`),
-  updateWarnThreshold: (id: string, warnThreshold: number) =>
-    http.put<void>(`/stock/warn/${id}/warnThreshold`, { warnThreshold }),
+  updateStockWarn: (id: string, stockWarn: number) =>
+    http.put<void>(`/stock/warn/${id}/stockWarn`, { stockWarn }),
 };
 
 export const stockFlowApi = {

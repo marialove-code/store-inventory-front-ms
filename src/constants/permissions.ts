@@ -72,9 +72,9 @@ export const PERMISSIONS = {
   },
   /** 库存管理 */
   STOCK_LIST: {
-    LIST: 'stock:list:list',
-    EDIT: 'stock:list:edit',
-    DETAIL: 'stock:list:detail',
+    LIST: 'inventory:stock:list',
+    EDIT: 'inventory:stock:edit',
+    DETAIL: 'inventory:stock:detail',
   },
   STOCK_RECEIPT: {
     LIST: 'stock:receipt:list',

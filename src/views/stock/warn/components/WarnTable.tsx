@@ -39,12 +39,12 @@ export function WarnTable({
     { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', ellipsis: true },
     {
       title: '可用库存',
-      dataIndex: 'availableStock',
-      key: 'availableStock',
+      dataIndex: 'stock',
+      key: 'stock',
       width: 100,
       render: (v: number) => <span style={{ color: '#ff4d4f', fontWeight: 600 }}>{v}</span>,
     },
-    { title: '预警阈值', dataIndex: 'warnThreshold', key: 'warnThreshold', width: 100 },
+    { title: '预警阈值', dataIndex: 'stockWarn', key: 'stockWarn', width: 100 },
     {
       title: '缺口数量',
       dataIndex: 'shortageQty',

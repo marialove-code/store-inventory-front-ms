@@ -30,7 +30,7 @@ export function WarnThresholdModal({
     >
       <Form form={form} layout="vertical">
         <Form.Item
-          name="warnThreshold"
+          name="stockWarn"
           label="预警阈值"
           rules={[
             { required: true, message: '请输入预警阈值' },

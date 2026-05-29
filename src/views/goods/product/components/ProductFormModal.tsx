@@ -161,13 +161,30 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
           </Form.Item>
         </Col>
         <Col span={8}>
-          <Form.Item name="stock" label="当前库存">
-            <InputNumber min={0} className={styles.fullWidth} />
+          <Form.Item
+            name="stock"
+            label="当前库存"
+            tooltip={editingProduct ? '请在库存管理模块维护库存数量' : undefined}
+          >
+            <InputNumber
+              min={0}
+              className={styles.fullWidth}
+              disabled={!!editingProduct}
+              placeholder={editingProduct ? '仅展示' : undefined}
+            />
           </Form.Item>
         </Col>
         <Col span={8}>
-          <Form.Item name="stockWarn" label="库存预警值">
-            <InputNumber min={0} className={styles.fullWidth} placeholder="低于此值预警" />
+          <Form.Item
+            name="stockWarn"
+            label="库存预警值"
+            tooltip={editingProduct ? '库存数量请在库存管理模块维护' : undefined}
+          >
+            <InputNumber
+              min={0}
+              className={styles.fullWidth}
+              placeholder="低于此值预警"
+            />
           </Form.Item>
         </Col>
       </Row>

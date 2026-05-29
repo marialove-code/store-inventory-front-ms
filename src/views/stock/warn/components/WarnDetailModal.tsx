@@ -13,8 +13,8 @@ export function WarnDetailModal({ open, loading, data, onClose }: WarnDetailModa
       <Spin spinning={loading}>
         <Descriptions column={1} bordered size="small">
           <Descriptions.Item label="商品名称">{String(data?.goodsName ?? '-')}</Descriptions.Item>
-          <Descriptions.Item label="可用库存">{Number(data?.availableStock ?? 0)}</Descriptions.Item>
-          <Descriptions.Item label="预警阈值">{Number(data?.warnThreshold ?? 0)}</Descriptions.Item>
+          <Descriptions.Item label="可用库存">{Number(data?.stock ?? 0)}</Descriptions.Item>
+          <Descriptions.Item label="预警阈值">{Number(data?.stockWarn ?? 0)}</Descriptions.Item>
           <Descriptions.Item label="缺口数量">{Number(data?.shortageQty ?? 0)}</Descriptions.Item>
           <Descriptions.Item label="最近入库时间">{String(data?.lastReceiptTime ?? '-')}</Descriptions.Item>
         </Descriptions>

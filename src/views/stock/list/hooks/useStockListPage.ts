@@ -23,7 +23,6 @@ export function useStockListPage() {
   const [saveLoading, setSaveLoading] = useState(false);
 
   const [detailOpen, setDetailOpen] = useState(false);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [detailData, setDetailData] = useState<Record<string, unknown> | null>(null);
 
   const loadList = async (
@@ -77,7 +76,7 @@ export function useStockListPage() {
 
   const handleEditThreshold = (record: StockListItem) => {
     setEditingRow(record);
-    thresholdForm.setFieldsValue({ warnThreshold: record.warnThreshold });
+    thresholdForm.setFieldsValue({ stock: record.stock, stockWarn: record.stockWarn });
     setThresholdModalOpen(true);
   };
 
@@ -86,9 +85,12 @@ export function useStockListPage() {
     try {
       const values = await thresholdForm.validateFields();
       setSaveLoading(true);
-      const res: any = await stockListApi.updateWarnThreshold(editingRow.id, values.warnThreshold);
+      const res: any = await stockListApi.updateStockWarn(editingRow.id, {
+        stock: values.stock,
+        stockWarn: values.stockWarn,
+      });
       if (res?.code === 200) {
-        message.success('预警阈值已更新');
+        message.success('库存已更新');
         setThresholdModalOpen(false);
         loadList();
       } else {
@@ -101,24 +103,9 @@ export function useStockListPage() {
     }
   };
 
-  const handleViewDetail = async (record: StockListItem) => {
+  const handleViewDetail = (record: StockListItem) => {
+    setDetailData(record as unknown as Record<string, unknown>);
     setDetailOpen(true);
-    setDetailData(null);
-    setDetailLoading(true);
-    try {
-      const res: any = await stockListApi.getDetail(record.id);
-      if (res?.code === 200) {
-        setDetailData(res.data || normalizeStockList(record as unknown as Record<string, unknown>));
-      } else {
-        message.error(res?.message || '获取详情失败');
-        setDetailOpen(false);
-      }
-    } catch {
-      message.error('获取详情失败');
-      setDetailOpen(false);
-    } finally {
-      setDetailLoading(false);
-    }
   };
 
   return {
@@ -137,7 +124,6 @@ export function useStockListPage() {
     saveLoading,
     detailOpen,
     setDetailOpen,
-    detailLoading,
     detailData,
     handleSearch,
     handleReset,

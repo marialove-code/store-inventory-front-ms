@@ -92,7 +92,7 @@ export const adminRoutes: AdminRouteItem[] = [
     path: 'stock/list',
     title: '库存列表',
     element: <StockListPage />,
-    permissionCode: 'stock:list:list',
+    permissionCode: 'inventory:stock:list',
   },
   {
     path: 'stock/in',

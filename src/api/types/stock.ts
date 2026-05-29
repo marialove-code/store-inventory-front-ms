@@ -6,16 +6,23 @@ export interface StockListVo {
   goodsId?: string;
   goodsName: string;
   categoryName?: string;
-  availableStock: number;
+  stock: number;
   lockStock: number;
-  warnThreshold: number;
-  stockStatus?: string;
+  stockWarn: number;
+  stockStatus?: number;
+  createTime?: string;
 }
 
 export interface StockListQuery extends PageParams {
   goodsName?: string;
   categoryName?: string;
-  stockStatus?: string;
+  stockStatus?: number;
+}
+
+/** 编辑库存 / 预警阈值（对应后端 StockWarnDTO） */
+export interface StockWarnPayload {
+  stock: number;
+  stockWarn: number;
 }
 
 /** 入库单 */
@@ -75,8 +82,8 @@ export interface StockWarnVo {
   id: string;
   goodsId?: string;
   goodsName: string;
-  availableStock: number;
-  warnThreshold: number;
+  stock: number;
+  stockWarn: number;
   shortageQty: number;
   lastReceiptTime?: string;
 }

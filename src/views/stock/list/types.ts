@@ -5,7 +5,7 @@ export type StockListItem = StockListVo;
 export interface StockListSearchParams {
   goodsName: string;
   categoryName: string;
-  stockStatus?: string;
+  stockStatus?: number;
 }
 
 export const initialStockListSearchParams: StockListSearchParams = {

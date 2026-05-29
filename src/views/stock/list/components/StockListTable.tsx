@@ -2,7 +2,7 @@ import { Button, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { EditOutlined, EyeOutlined } from '@ant-design/icons';
 import type { StockListItem } from '../types';
-import { STOCK_STATUS_MAP } from '../../shared/constants';
+import { getStockStatusMeta } from '../../shared/constants';
 import { isLowStock } from '../../shared/utils';
 import styles from '../../shared/styles.module.css';
 
@@ -36,19 +36,20 @@ export function StockListTable({
     },
     { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', ellipsis: true },
     { title: '分类', dataIndex: 'categoryName', key: 'categoryName', width: 120, ellipsis: true },
-    { title: '可用库存', dataIndex: 'availableStock', key: 'availableStock', width: 100 },
+    { title: '可用库存', dataIndex: 'stock', key: 'stock', width: 100 },
     { title: '锁定库存', dataIndex: 'lockStock', key: 'lockStock', width: 100 },
-    { title: '预警阈值', dataIndex: 'warnThreshold', key: 'warnThreshold', width: 100 },
+    { title: '预警阈值', dataIndex: 'stockWarn', key: 'stockWarn', width: 100 },
     {
       title: '库存状态',
       dataIndex: 'stockStatus',
       key: 'stockStatus',
       width: 100,
-      render: (status: string) => {
-        const meta = STOCK_STATUS_MAP[status] || { text: status || '-', color: 'default' };
+      render: (status: number) => {
+        const meta = getStockStatusMeta(status);
         return <Tag color={meta.color}>{meta.text}</Tag>;
       },
     },
+    { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
     {
       title: '操作',
       key: 'action',
@@ -58,7 +59,7 @@ export function StockListTable({
         <Space size="small">
           {canEdit && (
             <Button type="link" size="small" icon={<EditOutlined />} onClick={() => onEditThreshold(record)}>
-              编辑阈值
+              编辑库存
             </Button>
           )}
           {canDetail && (
@@ -77,9 +78,9 @@ export function StockListTable({
       columns={columns}
       dataSource={list}
       loading={loading}
-      scroll={{ x: 900 }}
+      scroll={{ x: 1070 }}
       rowClassName={(record) =>
-        isLowStock(record.availableStock, record.warnThreshold) ? styles.lowStockRow : ''
+        isLowStock(record.stock, record.stockWarn) ? styles.lowStockRow : ''
       }
       pagination={{
         current: pagination.current,

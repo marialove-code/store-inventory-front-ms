@@ -49,11 +49,27 @@ function showError(msg: string) {
 }
 
 axiosInstance.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
+  async (config: InternalAxiosRequestConfig) => {
     const token = TokenService.getToken();
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    if (import.meta.env.VITE_USE_MOCK_DATA === 'true') {
+      const { resolveMockResponse } = await import('@/mock/demo/mockResolver');
+      const mockResult = await resolveMockResponse(config);
+      if (mockResult !== null) {
+        config.adapter = async (cfg) => ({
+          data: mockResult,
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config: cfg,
+          request: {},
+        });
+      }
+    }
+
     return config;
   },
   (error: AxiosError) => Promise.reject(error)

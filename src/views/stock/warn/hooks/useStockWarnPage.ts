@@ -76,7 +76,7 @@ export function useStockWarnPage() {
 
   const handleEditThreshold = (record: StockWarnItem) => {
     setEditingRow(record);
-    thresholdForm.setFieldsValue({ warnThreshold: record.warnThreshold });
+    thresholdForm.setFieldsValue({ stockWarn: record.stockWarn });
     setThresholdModalOpen(true);
   };
 
@@ -85,7 +85,7 @@ export function useStockWarnPage() {
     try {
       const values = await thresholdForm.validateFields();
       setSaveLoading(true);
-      const res: any = await stockWarnApi.updateWarnThreshold(editingRow.id, values.warnThreshold);
+      const res: any = await stockWarnApi.updateStockWarn(editingRow.id, values.stockWarn);
       if (res?.code === 200) {
         message.success('预警阈值已更新');
         setThresholdModalOpen(false);
