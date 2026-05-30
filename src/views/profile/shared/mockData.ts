@@ -139,7 +139,7 @@ export const mockOperLogs: OperLogItem[] = [
     id: '2',
     operateTime: '2026-05-25 09:10:18',
     module: '库存管理',
-    requestUrl: '/api/stock/receipt',
+    requestUrl: '/api/inventory/stockin',
     requestMethod: 'POST',
     operateType: '新增',
     operateResult: 'SUCCESS',

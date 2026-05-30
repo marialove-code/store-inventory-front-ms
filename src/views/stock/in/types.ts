@@ -15,8 +15,4 @@ export const initialStockReceiptSearchParams: StockReceiptSearchParams = {
   timeRange: null,
 };
 
-export interface GoodsOption {
-  label: string;
-  value: string;
-  goodsName: string;
-}
+export type { GoodsOption } from '../shared/goodsOptions';

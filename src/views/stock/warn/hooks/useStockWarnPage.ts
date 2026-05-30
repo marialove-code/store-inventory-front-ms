@@ -101,7 +101,14 @@ export function useStockWarnPage() {
   };
 
   const handleGoReceipt = (record: StockWarnItem) => {
-    navigate('/stock/in', { state: { goodsId: record.goodsId, goodsName: record.goodsName } });
+    if (!record.goodsId) {
+      message.warning('缺少商品 ID，请手动选择商品');
+      navigate('/stock/in');
+      return;
+    }
+    navigate('/stock/in', {
+      state: { goodsId: record.goodsId, goodsName: record.goodsName },
+    });
   };
 
   const handleViewDetail = async (record: StockWarnItem) => {

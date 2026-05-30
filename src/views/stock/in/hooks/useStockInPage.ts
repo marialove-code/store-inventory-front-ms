@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Form, message } from 'antd';
 import { goodsProductApi, stockReceiptApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { buildTimeRange } from '../../shared/utils';
+import { mapProductsToGoodsOptions, mergePrefillGoodsOption } from '../../shared/goodsOptions';
 import type { GoodsOption, StockReceiptItem, StockReceiptSearchParams } from '../types';
 import { initialStockReceiptSearchParams } from '../types';
 import { normalizeReceipt } from '../utils';
@@ -29,21 +30,23 @@ export function useStockInPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailData, setDetailData] = useState<Record<string, unknown> | null>(null);
 
-  const loadGoodsOptions = async () => {
+  const prefillAppliedRef = useRef(false);
+  const receiptPrefillRef = useRef<{ goodsId: string; goodsName: string } | null>(null);
+
+  const loadGoodsOptions = async (prefill?: { goodsId: string; goodsName: string }) => {
     try {
       const res: any = await goodsProductApi.getList({ pageNum: 1, pageSize: 500 });
       if (res?.code === 200) {
         const records = res.data?.records || [];
-        setGoodsOptions(
-          records.map((p: Record<string, unknown>) => ({
-            label: String(p.productName ?? p.goodsName ?? ''),
-            value: String(p.id ?? ''),
-            goodsName: String(p.productName ?? p.goodsName ?? ''),
-          }))
-        );
+        const options = mapProductsToGoodsOptions(records);
+        setGoodsOptions(mergePrefillGoodsOption(options, prefill));
+      } else if (prefill) {
+        setGoodsOptions(mergePrefillGoodsOption([], prefill));
       }
     } catch {
-      /* 商品选项加载失败不阻断 */
+      if (prefill) {
+        setGoodsOptions(mergePrefillGoodsOption([], prefill));
+      }
     }
   };
 
@@ -84,15 +87,29 @@ export function useStockInPage() {
   useEffect(() => {
     if (!canList) return;
     loadList(1, pagination.pageSize);
-    if (canAdd) loadGoodsOptions();
-  }, [canList, canAdd]);
+  }, [canList]);
 
   useEffect(() => {
+    if (!canAdd) return;
+
     const state = location.state as { goodsId?: string; goodsName?: string } | null;
-    if (!canAdd || !state?.goodsId) return;
-    form.setFieldsValue({ goodsId: state.goodsId });
-    setModalVisible(true);
-    window.history.replaceState({}, document.title);
+    const prefill =
+      state?.goodsId && !prefillAppliedRef.current
+        ? { goodsId: String(state.goodsId), goodsName: state.goodsName || '' }
+        : undefined;
+
+    const init = async () => {
+      await loadGoodsOptions(prefill);
+      if (prefill) {
+        receiptPrefillRef.current = prefill;
+        form.setFieldsValue({ goodsId: prefill.goodsId });
+        setModalVisible(true);
+        prefillAppliedRef.current = true;
+        window.history.replaceState({}, document.title);
+      }
+    };
+
+    void init();
   }, [canAdd, location.state]);
 
   const handleSearch = () => loadList(1, pagination.pageSize);
@@ -105,25 +122,30 @@ export function useStockInPage() {
     loadList(page, pageSize);
   };
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     form.resetFields();
+    if (goodsOptions.length === 0) {
+      await loadGoodsOptions();
+    }
     setModalVisible(true);
   };
 
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-      const opt = goodsOptions.find((g) => g.value === values.goodsId);
+      const goodsId = String(values.goodsId);
+      const opt = goodsOptions.find((g) => g.value === goodsId);
       setSaveLoading(true);
       const res: any = await stockReceiptApi.create({
-        goodsId: values.goodsId,
-        goodsName: opt?.goodsName || values.goodsName,
+        goodsId,
+        goodsName: opt?.goodsName || receiptPrefillRef.current?.goodsName || '',
         receiptQty: values.receiptQty,
         remark: values.remark,
       });
       if (res?.code === 200) {
         message.success('入库成功');
         setModalVisible(false);
+        receiptPrefillRef.current = null;
         loadList(1, pagination.pageSize);
       } else {
         message.error(res?.message || '入库失败');

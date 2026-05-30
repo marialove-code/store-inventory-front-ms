@@ -19,27 +19,27 @@ export const stockListApi = {
 };
 
 export const stockReceiptApi = {
-  getList: (params: StockReceiptQuery) => http.get<PageResult<unknown>>('/stock/receipt/list', { params }),
-  getDetail: (id: string) => http.get<unknown>(`/stock/receipt/${id}`),
-  create: (data: StockReceiptPayload) => http.post<void>('/stock/receipt', data),
+  getList: (params: StockReceiptQuery) => http.get<PageResult<unknown>>('/inventory/stockin/list', { params }),
+  getDetail: (id: string) => http.get<unknown>(`/inventory/stockin/${id}`),
+  create: (data: StockReceiptPayload) => http.post<void>('/inventory/stockin', data),
 };
 
 export const stockOutboundApi = {
-  getList: (params: StockOutboundQuery) => http.get<PageResult<unknown>>('/stock/outbound/list', { params }),
-  getDetail: (id: string) => http.get<unknown>(`/stock/outbound/${id}`),
-  create: (data: StockOutboundPayload) => http.post<void>('/stock/outbound', data),
+  getList: (params: StockOutboundQuery) => http.get<PageResult<unknown>>('/inventory/stockout/list', { params }),
+  getDetail: (id: string) => http.get<unknown>(`/inventory/stockout/${id}`),
+  create: (data: StockOutboundPayload) => http.post<void>('/inventory/stockout', data),
 };
 
 export const stockWarnApi = {
-  getList: (params: StockWarnQuery) => http.get<PageResult<unknown>>('/stock/warn/list', { params }),
-  getDetail: (id: string) => http.get<unknown>(`/stock/warn/${id}`),
+  getList: (params: StockWarnQuery) => http.get<PageResult<unknown>>('/inventory/warn/list', { params }),
+  getDetail: (id: string) => http.get<unknown>(`/inventory/warn/${id}`),
   updateStockWarn: (id: string, stockWarn: number) =>
-    http.put<void>(`/stock/warn/${id}/stockWarn`, { stockWarn }),
+    http.put<void>(`/inventory/warn/${id}/stockWarn`, { stockWarn }),
 };
 
 export const stockFlowApi = {
-  getList: (params: StockFlowQuery) => http.get<PageResult<unknown>>('/stock/flow/list', { params }),
-  getDetail: (id: string) => http.get<unknown>(`/stock/flow/${id}`),
+  getList: (params: StockFlowQuery) => http.get<PageResult<unknown>>('/inventory/flow/list', { params }),
+  getDetail: (id: string) => http.get<unknown>(`/inventory/flow/${id}`),
   export: (params: Omit<StockFlowQuery, 'pageNum' | 'pageSize'>) =>
-    httpBlob({ url: '/stock/flow/export', method: 'post', data: params }),
+    httpBlob({ url: '/inventory/flow/export', method: 'post', data: params }),
 };

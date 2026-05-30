@@ -31,7 +31,7 @@ export const demoRedisMonitor: RedisMonitorVo = {
   bigKeyList: [
     { key: 'cache:goods:category:tree', size: 2048576, ttl: 3600, type: 'string' },
     { key: 'session:user:online:*', size: 1536000, ttl: 7200, type: 'hash' },
-    { key: 'stock:warn:list', size: 892416, ttl: 600, type: 'list' },
+    { key: 'inventory:warn:list', size: 892416, ttl: 600, type: 'list' },
     { key: 'order:pending:queue', size: 655360, ttl: -1, type: 'zset' },
     { key: 'sys:dict:all', size: 524288, ttl: 86400, type: 'string' },
   ],
@@ -92,7 +92,7 @@ const demoApiList: ApiMonitorVo['apiList'] = [
   },
   {
     id: 'a5',
-    apiPath: '/api/stock/receipt',
+    apiPath: '/api/inventory/stockin',
     requestCount: 356,
     successCount: 350,
     failCount: 6,
