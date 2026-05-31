@@ -1,12 +1,12 @@
 import React from 'react';
 import { Card } from 'antd';
 import { NoPermissionPage } from '@/components/common';
-import { useOrderDeliverPage } from './hooks';
-import { DeliverSearchBar, DeliverTable, DeliverFormModal, DeliverDetailModal } from './components';
+import { useOrderDeliveryPage } from './hooks';
+import { DeliverySearchBar, DeliveryTable, DeliveryFormModal, DeliveryDetailModal } from './components';
 import styles from '../shared/styles.module.css';
 
-const OrderDeliverPage: React.FC = () => {
-  const page = useOrderDeliverPage();
+const OrderDeliveryPage: React.FC = () => {
+  const page = useOrderDeliveryPage();
 
   if (!page.canList) {
     return <NoPermissionPage />;
@@ -14,34 +14,32 @@ const OrderDeliverPage: React.FC = () => {
 
   return (
     <Card bordered={false} className={styles.pageCard}>
-      <DeliverSearchBar
+      <DeliverySearchBar
         searchParams={page.searchParams}
         setSearchParams={page.setSearchParams}
         onSearch={page.handleSearch}
         onReset={page.handleReset}
       />
-      <DeliverTable
+      <DeliveryTable
         list={page.list}
         loading={page.loading}
         pagination={page.pagination}
-        canDeliver={page.canDeliver}
-        canDetail={page.canDetail}
-        canDeliverRecord={page.canDeliverRecord}
+        canDelivery={page.canDelivery}
+        canDeliveryRecord={page.canDeliveryRecord}
         onPageChange={page.handleTableChange}
-        onDeliver={page.handleDeliver}
+        onOpenDelivery={page.handleOpenDelivery}
         onViewDetail={page.handleViewDetail}
       />
-      <DeliverFormModal
-        open={page.deliverModalOpen}
-        deliveringRow={page.deliveringRow}
-        form={page.deliverForm}
+      <DeliveryFormModal
+        open={page.deliveryModalOpen}
+        deliveryRow={page.deliveryRow}
+        form={page.deliveryForm}
         saveLoading={page.saveLoading}
-        onOk={page.handleSaveDeliver}
-        onCancel={() => page.setDeliverModalOpen(false)}
+        onOk={page.handleSaveDelivery}
+        onCancel={() => page.setDeliveryModalOpen(false)}
       />
-      <DeliverDetailModal
+      <DeliveryDetailModal
         open={page.detailOpen}
-        loading={page.detailLoading}
         data={page.detailData}
         onClose={() => page.setDetailOpen(false)}
       />
@@ -49,4 +47,4 @@ const OrderDeliverPage: React.FC = () => {
   );
 };
 
-export default OrderDeliverPage;
+export default OrderDeliveryPage;

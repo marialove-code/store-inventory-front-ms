@@ -173,7 +173,7 @@ export const mockSystemOperLogs: SystemOperLogItem[] = [
     nickName: '王五',
     module: '订单管理',
     operateType: '修改',
-    requestUrl: '/api/order/deliver/5',
+    requestUrl: '/api/order/delivery/5',
     requestMethod: 'PUT',
     operateStatus: 'SUCCESS',
     costTime: 198,

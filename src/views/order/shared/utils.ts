@@ -1,5 +1,10 @@
 import type { Dayjs } from 'dayjs';
-import { ORDER_STATUS_MAP, ORDER_STATUS_VALUE } from './constants';
+import {
+  ORDER_STATUS_MAP,
+  ORDER_STATUS_VALUE,
+  REFUND_STATUS_MAP,
+  REFUND_STATUS_VALUE,
+} from './constants';
 
 export function buildTimeRange(times?: [Dayjs, Dayjs] | null) {
   if (!times?.[0] || !times?.[1]) return {};
@@ -64,6 +69,51 @@ export function canOrderCancel(orderStatus: string) {
 }
 
 /** 已支付：可发货 */
-export function canOrderDeliver(orderStatus: string) {
+export function canOrderDelivery(orderStatus: string) {
   return orderStatus === String(ORDER_STATUS_VALUE.PAID);
+}
+
+/**
+ * 统一为退款状态码字符串 '0'~'2'（或保留 PENDING 等英文码）
+ * 兼容 refundStatus 数字、英文码、statusName 中文
+ */
+export function normalizeRefundStatus(raw: unknown, statusName?: string): string {
+  const code = raw != null && raw !== '' ? String(raw).trim() : '';
+  const name = statusName?.trim() || '';
+
+  const map: Record<string, string> = {
+    '0': '0',
+    '1': '1',
+    '2': '2',
+    PENDING: '0',
+    APPROVED: '1',
+    REJECTED: '2',
+    待审核: '0',
+    审核通过: '1',
+    已通过: '1',
+    已拒绝: '2',
+  };
+
+  if (map[code] !== undefined) return map[code];
+  if (map[name] !== undefined) return map[name];
+  return code;
+}
+
+/** 退款状态文案优先 statusName，颜色按 refundStatus 状态码 */
+export function getRefundStatusDisplay(refundStatus: string, statusName?: string) {
+  const meta = REFUND_STATUS_MAP[refundStatus] || { text: refundStatus || '-', color: 'default' as const };
+  return { text: statusName?.trim() || meta.text, color: meta.color };
+}
+
+/** 待审核：可通过 / 拒绝 */
+export function canRefundAudit(refundStatus: string) {
+  return refundStatus === String(REFUND_STATUS_VALUE.PENDING);
+}
+
+/** 已发货、已完成：可发起退款 */
+export function canOrderRefund(orderStatus: string) {
+  return (
+    orderStatus === String(ORDER_STATUS_VALUE.SHIPPED) ||
+    orderStatus === String(ORDER_STATUS_VALUE.COMPLETED)
+  );
 }

@@ -1,6 +1,6 @@
 import { Button, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { EyeOutlined, PayCircleOutlined, StopOutlined } from '@ant-design/icons';
+import { EyeOutlined, PayCircleOutlined, RollbackOutlined, StopOutlined } from '@ant-design/icons';
 import type { OrderItem } from '../types';
 import { formatAmount, getOrderStatusDisplay } from '../../shared/utils';
 import { formatMoney } from '@/views/goods/product/utils';
@@ -11,11 +11,14 @@ interface OrderTableProps {
   pagination: { current: number; pageSize: number; total: number };
   canPay: boolean;
   canCancel: boolean;
+  canRefund: boolean;
   canPayRecord: (record: OrderItem) => boolean;
   canCancelRecord: (record: OrderItem) => boolean;
+  canRefundRecord: (record: OrderItem) => boolean;
   onPageChange: (page: number, pageSize: number) => void;
   onConfirmPay: (record: OrderItem) => void;
   onCancel: (record: OrderItem) => void;
+  onApplyRefund: (record: OrderItem) => void;
   onViewDetail: (record: OrderItem) => void;
 }
 
@@ -25,11 +28,14 @@ export function OrderTable({
   pagination,
   canPay,
   canCancel,
+  canRefund,
   canPayRecord,
   canCancelRecord,
+  canRefundRecord,
   onPageChange,
   onConfirmPay,
   onCancel,
+  onApplyRefund,
   onViewDetail,
 }: OrderTableProps) {
   const columns: ColumnsType<OrderItem> = [
@@ -78,7 +84,7 @@ export function OrderTable({
     {
       title: '操作',
       key: 'action',
-      width: 240,
+      width: 300,
       fixed: 'right',
       render: (_, record) => (
         <Space size="small" wrap>
@@ -90,6 +96,11 @@ export function OrderTable({
           {canCancel && canCancelRecord(record) && (
             <Button type="link" size="small" danger icon={<StopOutlined />} onClick={() => onCancel(record)}>
               取消订单
+            </Button>
+          )}
+          {canRefund && canRefundRecord(record) && (
+            <Button type="link" size="small" icon={<RollbackOutlined />} onClick={() => onApplyRefund(record)}>
+              发起退款
             </Button>
           )}
           <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>

@@ -18,7 +18,7 @@ import StockOutPage from '@/views/stock/out';
 import StockWarnPage from '@/views/stock/warn';
 import StockFlowPage from '@/views/stock/flow';
 import OrderListPage from '@/views/order/list';
-import OrderDeliverPage from '@/views/order/deliver';
+import OrderDeliveryPage from '@/views/order/delivery';
 import OrderRefundPage from '@/views/order/refund';
 import RedisMonitorPage from '@/views/monitor/redis';
 import ServerMonitorPage from '@/views/monitor/server';
@@ -125,10 +125,10 @@ export const adminRoutes: AdminRouteItem[] = [
     permissionCode: 'order:info:list',
   },
   {
-    path: 'order/deliver',
+    path: 'order/delivery',
     title: '发货管理',
-    element: <OrderDeliverPage />,
-    permissionCode: 'order:deliver:list',
+    element: <OrderDeliveryPage />,
+    permissionCode: 'order:delivery:list',
   },
   {
     path: 'order/refund',

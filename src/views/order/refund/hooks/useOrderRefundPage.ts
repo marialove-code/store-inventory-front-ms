@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Form, Modal, message } from 'antd';
+import { Form, message } from 'antd';
 import { orderRefundApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
-import { REFUND_STATUS } from '../../shared/constants';
-import { buildTimeRange } from '../../shared/utils';
+import { buildTimeRange, canRefundAudit } from '../../shared/utils';
 import type { AuditAction, RefundItem, RefundSearchParams } from '../types';
 import { initialRefundSearchParams } from '../types';
 import { normalizeRefund } from '../utils';
@@ -13,7 +12,6 @@ export function useOrderRefundPage() {
   const canList = usePermission(PERMISSIONS.ORDER_REFUND.LIST);
   const canApprove = usePermission(PERMISSIONS.ORDER_REFUND.APPROVE);
   const canReject = usePermission(PERMISSIONS.ORDER_REFUND.REJECT);
-  const canDetail = usePermission(PERMISSIONS.ORDER_REFUND.DETAIL);
 
   const [list, setList] = useState<RefundItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -27,8 +25,7 @@ export function useOrderRefundPage() {
   const [saveLoading, setSaveLoading] = useState(false);
 
   const [detailOpen, setDetailOpen] = useState(false);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [detailData, setDetailData] = useState<Record<string, unknown> | null>(null);
+  const [detailData, setDetailData] = useState<RefundItem | null>(null);
 
   const loadList = async (
     pageNum = pagination.current,
@@ -106,33 +103,17 @@ export function useOrderRefundPage() {
     }
   };
 
-  const handleViewDetail = async (record: RefundItem) => {
+  const handleViewDetail = (record: RefundItem) => {
+    setDetailData(record);
     setDetailOpen(true);
-    setDetailData(null);
-    setDetailLoading(true);
-    try {
-      const res: any = await orderRefundApi.getDetail(record.id);
-      if (res?.code === 200) {
-        setDetailData(res.data);
-      } else {
-        message.error(res?.message || '获取详情失败');
-        setDetailOpen(false);
-      }
-    } catch {
-      message.error('获取详情失败');
-      setDetailOpen(false);
-    } finally {
-      setDetailLoading(false);
-    }
   };
 
-  const canAuditRecord = (record: RefundItem) => record.refundStatus === REFUND_STATUS.PENDING;
+  const canAuditRecord = (record: RefundItem) => canRefundAudit(record.refundStatus);
 
   return {
     canList,
     canApprove,
     canReject,
-    canDetail,
     list,
     loading,
     searchParams,
@@ -146,7 +127,6 @@ export function useOrderRefundPage() {
     saveLoading,
     detailOpen,
     setDetailOpen,
-    detailLoading,
     detailData,
     handleSearch,
     handleReset,

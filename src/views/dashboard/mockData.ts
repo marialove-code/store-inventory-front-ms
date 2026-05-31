@@ -126,13 +126,13 @@ export const mockHotProductsTop5: HotProductItem[] = [
 
 export const mockTodoItems: DashboardTodoItem[] = [
   {
-    id: 'deliver',
+    id: 'delivery',
     title: '待发货订单',
     count: 23,
     statusLabel: '待处理',
     statusColor: 'processing',
-    path: '/order/deliver',
-    icon: 'deliver',
+    path: '/order/delivery',
+    icon: 'delivery',
   },
   {
     id: 'pay',

@@ -2,8 +2,7 @@ import { Button, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { CheckOutlined, CloseOutlined, EyeOutlined } from '@ant-design/icons';
 import type { AuditAction, RefundItem } from '../types';
-import { REFUND_STATUS_MAP } from '../../shared/constants';
-import { formatAmount } from '../../shared/utils';
+import { formatAmount, getRefundStatusDisplay } from '../../shared/utils';
 
 interface RefundTableProps {
   list: RefundItem[];
@@ -11,7 +10,6 @@ interface RefundTableProps {
   pagination: { current: number; pageSize: number; total: number };
   canApprove: boolean;
   canReject: boolean;
-  canDetail: boolean;
   canAuditRecord: (record: RefundItem) => boolean;
   onPageChange: (page: number, pageSize: number) => void;
   onAudit: (record: RefundItem, action: AuditAction) => void;
@@ -24,7 +22,6 @@ export function RefundTable({
   pagination,
   canApprove,
   canReject,
-  canDetail,
   canAuditRecord,
   onPageChange,
   onAudit,
@@ -39,7 +36,7 @@ export function RefundTable({
     },
     { title: '订单号', dataIndex: 'orderNo', key: 'orderNo', width: 160 },
     { title: '用户名称', dataIndex: 'userName', key: 'userName', width: 110 },
-    { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', ellipsis: true },
+    { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', width: 160, ellipsis: true },
     {
       title: '退款金额',
       dataIndex: 'refundAmount',
@@ -52,12 +49,20 @@ export function RefundTable({
       dataIndex: 'refundStatus',
       key: 'refundStatus',
       width: 100,
-      render: (status: string) => {
-        const meta = REFUND_STATUS_MAP[status] || { text: status || '-', color: 'default' };
-        return <Tag color={meta.color}>{meta.text}</Tag>;
+      render: (status: string, record) => {
+        const { text, color } = getRefundStatusDisplay(status, record.statusName);
+        return <Tag color={color}>{text}</Tag>;
       },
     },
     { title: '申请时间', dataIndex: 'applyTime', key: 'applyTime', width: 170 },
+    {
+      title: '审核备注',
+      dataIndex: 'auditRemark',
+      key: 'auditRemark',
+      width: 140,
+      ellipsis: true,
+      render: (v) => v || '-',
+    },
     {
       title: '操作',
       key: 'action',
@@ -88,11 +93,9 @@ export function RefundTable({
                 拒绝退款
               </Button>
             )}
-            {canDetail && (
-              <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
-                详情
-              </Button>
-            )}
+            <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
+              详情
+            </Button>
           </Space>
         );
       },
@@ -105,7 +108,7 @@ export function RefundTable({
       columns={columns}
       dataSource={list}
       loading={loading}
-      scroll={{ x: 1100 }}
+      scroll={{ x: 1280 }}
       pagination={{
         current: pagination.current,
         pageSize: pagination.pageSize,

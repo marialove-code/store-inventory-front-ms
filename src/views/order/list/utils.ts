@@ -9,27 +9,24 @@ export function calcOrderAmount(salePrice: number, buyQty: number) {
 
 export function normalizeOrder(row: Record<string, unknown>): OrderItem {
   const r = row as Record<string, unknown>;
+  const statusName =
+    r.statusName != null || r.status_name != null ? String(r.statusName ?? r.status_name) : undefined;
+  const logistics = r.logisticsNo ?? r.logistics_no;
   return {
     id: String(row.id ?? ''),
-    orderNo: String(row.orderNo ?? ''),
-    userId: row.userId != null ? String(row.userId) : undefined,
-    userName: String(row.userName ?? ''),
-    goodsId: row.goodsId != null ? String(row.goodsId) : undefined,
-    goodsName: String(row.goodsName ?? ''),
+    orderNo: String(r.orderNo ?? r.order_no ?? ''),
+    userId: r.userId != null || r.user_id != null ? String(r.userId ?? r.user_id) : undefined,
+    userName: String(r.userName ?? r.user_name ?? ''),
+    goodsId: r.goodsId != null || r.goods_id != null ? String(r.goodsId ?? r.goods_id) : undefined,
+    goodsName: String(r.goodsName ?? r.goods_name ?? ''),
     costPrice: numOrUndef(r.costPrice ?? r.cost_price),
     salePrice: numOrUndef(r.salePrice ?? r.sale_price),
-    buyQty: Number(row.buyQty ?? 0),
-    orderAmount: Number(row.orderAmount ?? 0),
-    statusName:
-      r.statusName != null || r.status_name != null
-        ? String(r.statusName ?? r.status_name)
-        : undefined,
-    orderStatus: normalizeOrderStatus(
-      r.orderStatus ?? r.order_status ?? r.status,
-      r.statusName != null || r.status_name != null ? String(r.statusName ?? r.status_name) : undefined
-    ),
-    logisticsNo: row.logisticsNo != null ? String(row.logisticsNo) : undefined,
-    remark: row.remark != null ? String(row.remark) : undefined,
-    createTime: String(row.createTime ?? ''),
+    buyQty: Number(r.buyQty ?? r.buy_qty ?? 0),
+    orderAmount: Number(r.orderAmount ?? r.order_amount ?? 0),
+    statusName,
+    orderStatus: normalizeOrderStatus(r.orderStatus ?? r.order_status ?? r.status, statusName),
+    logisticsNo: logistics != null ? String(logistics) : undefined,
+    remark: r.remark != null ? String(r.remark) : undefined,
+    createTime: String(r.createTime ?? r.create_time ?? ''),
   };
 }

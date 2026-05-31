@@ -42,13 +42,13 @@ export interface OrderCreatePayload {
 }
 
 /** 发货（已支付订单） */
-export interface OrderDeliverQuery extends PageParams {
+export interface OrderDeliveryQuery extends PageParams {
   orderNo?: string;
   startTime?: string;
   endTime?: string;
 }
 
-export interface OrderDeliverPayload {
+export interface OrderDeliveryPayload {
   logisticsNo: string;
   remark?: string;
 }
@@ -62,6 +62,8 @@ export interface OrderRefundVo {
   goodsName: string;
   refundAmount: number;
   refundStatus: string;
+  /** 退款状态展示名（后端返回） */
+  statusName?: string;
   applyTime: string;
   auditRemark?: string;
 }
@@ -74,5 +76,11 @@ export interface OrderRefundQuery extends PageParams {
 }
 
 export interface OrderRefundAuditPayload {
+  remark?: string;
+}
+
+export interface OrderRefundCreatePayload {
+  orderId: string;
+  refundAmount?: number;
   remark?: string;
 }

@@ -61,7 +61,7 @@ const pathIconMap: Record<string, ReactNode> = {
   'stock/flow': <ProfileOutlined />,
   // 订单管理
   'order/list': <FileTextOutlined />,
-  'order/deliver': <SendOutlined />,
+  'order/delivery': <SendOutlined />,
   'order/refund': <RollbackOutlined />,
   // 系统监控
   'monitor/redis': <CloudServerOutlined />,
@@ -101,7 +101,7 @@ const iconKeyMap: Record<string, ReactNode> = {
   outbound: <ExportOutlined />,
   warn: <WarningOutlined />,
   flow: <ProfileOutlined />,
-  deliver: <SendOutlined />,
+  delivery: <SendOutlined />,
   refund: <RollbackOutlined />,
   redis: <CloudServerOutlined />,
   server: <DashboardOutlined />,

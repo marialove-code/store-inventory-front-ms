@@ -1,18 +1,18 @@
 import { Button, DatePicker, Input, Space } from 'antd';
 import { SearchOutlined, ReloadOutlined } from '@ant-design/icons';
-import type { DeliverSearchParams } from '../types';
+import type { DeliverySearchParams } from '../types';
 import styles from '../../shared/styles.module.css';
 
 const { RangePicker } = DatePicker;
 
-interface DeliverSearchBarProps {
-  searchParams: DeliverSearchParams;
-  setSearchParams: React.Dispatch<React.SetStateAction<DeliverSearchParams>>;
+interface DeliverySearchBarProps {
+  searchParams: DeliverySearchParams;
+  setSearchParams: React.Dispatch<React.SetStateAction<DeliverySearchParams>>;
   onSearch: () => void;
   onReset: () => void;
 }
 
-export function DeliverSearchBar({ searchParams, setSearchParams, onSearch, onReset }: DeliverSearchBarProps) {
+export function DeliverySearchBar({ searchParams, setSearchParams, onSearch, onReset }: DeliverySearchBarProps) {
   return (
     <div className={styles.searchBar}>
       <Input
@@ -26,7 +26,7 @@ export function DeliverSearchBar({ searchParams, setSearchParams, onSearch, onRe
       <RangePicker
         className={styles.searchDateRange}
         value={searchParams.timeRange}
-        onChange={(v) => setSearchParams((p) => ({ ...p, timeRange: v as DeliverSearchParams['timeRange'] }))}
+        onChange={(v) => setSearchParams((p) => ({ ...p, timeRange: v as DeliverySearchParams['timeRange'] }))}
       />
       <Space>
         <Button type="primary" icon={<SearchOutlined />} onClick={onSearch}>

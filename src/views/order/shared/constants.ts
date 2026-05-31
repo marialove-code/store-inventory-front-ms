@@ -41,21 +41,35 @@ export const ORDER_STATUS_MAP: Record<string, { text: string; color: string }> =
   CANCELLED: { text: '已取消', color: 'error' },
 };
 
-/** 退款状态 */
-export const REFUND_STATUS = {
-  PENDING: 'PENDING',
-  APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED',
+/**
+ * 退款状态（与后端一致）
+ * 0-待审核 1-审核通过 2-已拒绝
+ */
+export const REFUND_STATUS_VALUE = {
+  PENDING: 0,
+  APPROVED: 1,
+  REJECTED: 2,
 } as const;
 
+/** @deprecated 兼容 Mock；列表归一化后以数字字符串 '0'~'2' 或英文码存储 */
+export const REFUND_STATUS = {
+  PENDING: String(REFUND_STATUS_VALUE.PENDING),
+  APPROVED: String(REFUND_STATUS_VALUE.APPROVED),
+  REJECTED: String(REFUND_STATUS_VALUE.REJECTED),
+} as const;
+
+/** 筛选下拉：value 与后端 refundStatus 一致 */
 export const REFUND_STATUS_OPTIONS = [
-  { label: '待审核', value: REFUND_STATUS.PENDING },
-  { label: '已通过', value: REFUND_STATUS.APPROVED },
-  { label: '已拒绝', value: REFUND_STATUS.REJECTED },
+  { label: '待审核', value: REFUND_STATUS_VALUE.PENDING },
+  { label: '审核通过', value: REFUND_STATUS_VALUE.APPROVED },
+  { label: '已拒绝', value: REFUND_STATUS_VALUE.REJECTED },
 ];
 
 export const REFUND_STATUS_MAP: Record<string, { text: string; color: string }> = {
+  '0': { text: '待审核', color: 'warning' },
+  '1': { text: '审核通过', color: 'success' },
+  '2': { text: '已拒绝', color: 'error' },
   PENDING: { text: '待审核', color: 'warning' },
-  APPROVED: { text: '已通过', color: 'success' },
+  APPROVED: { text: '审核通过', color: 'success' },
   REJECTED: { text: '已拒绝', color: 'error' },
 };

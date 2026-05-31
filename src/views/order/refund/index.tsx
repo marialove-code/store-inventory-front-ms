@@ -26,7 +26,6 @@ const OrderRefundPage: React.FC = () => {
         pagination={page.pagination}
         canApprove={page.canApprove}
         canReject={page.canReject}
-        canDetail={page.canDetail}
         canAuditRecord={page.canAuditRecord}
         onPageChange={page.handleTableChange}
         onAudit={page.openAudit}
@@ -43,7 +42,6 @@ const OrderRefundPage: React.FC = () => {
       />
       <RefundDetailModal
         open={page.detailOpen}
-        loading={page.detailLoading}
         data={page.detailData}
         onClose={() => page.setDetailOpen(false)}
       />

@@ -1,36 +1,36 @@
 import { Form, Input, Modal } from 'antd';
 import type { FormInstance } from 'antd';
-import type { DeliverOrderItem } from '../types';
+import type { DeliveryOrderItem } from '../types';
 
-interface DeliverFormModalProps {
+interface DeliveryFormModalProps {
   open: boolean;
-  deliveringRow: DeliverOrderItem | null;
+  deliveryRow: DeliveryOrderItem | null;
   form: FormInstance;
   saveLoading: boolean;
   onOk: () => void;
   onCancel: () => void;
 }
 
-export function DeliverFormModal({
+export function DeliveryFormModal({
   open,
-  deliveringRow,
+  deliveryRow,
   form,
   saveLoading,
   onOk,
   onCancel,
-}: DeliverFormModalProps) {
+}: DeliveryFormModalProps) {
   return (
     <Modal
-      title={`订单发货${deliveringRow ? ` - ${deliveringRow.orderNo}` : ''}`}
+      title={`订单发货${deliveryRow ? ` - ${deliveryRow.orderNo}` : ''}`}
       open={open}
       confirmLoading={saveLoading}
       onOk={onOk}
       onCancel={onCancel}
       destroyOnClose
     >
-      {deliveringRow && (
+      {deliveryRow && (
         <p style={{ color: '#666', marginBottom: 16 }}>
-          商品：{deliveringRow.goodsName} × {deliveringRow.buyQty}
+          商品：{deliveryRow.goodsName} × {deliveryRow.buyQty}
         </p>
       )}
       <Form form={form} layout="vertical">

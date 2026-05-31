@@ -14,7 +14,7 @@ import styles from '../styles.module.css';
 const { Text, Link } = Typography;
 
 const todoIconMap: Record<string, React.ReactNode> = {
-  deliver: <SendOutlined />,
+  delivery: <SendOutlined />,
   pay: <WalletOutlined />,
   warn: <WarningOutlined />,
   receipt: <InboxOutlined />,

@@ -1,33 +1,31 @@
 import { Button, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { CarOutlined, EyeOutlined } from '@ant-design/icons';
-import type { DeliverOrderItem } from '../types';
-import { ORDER_STATUS_MAP } from '../../shared/constants';
+import type { DeliveryOrderItem } from '../types';
+import { formatAmount, getOrderStatusDisplay } from '../../shared/utils';
 
-interface DeliverTableProps {
-  list: DeliverOrderItem[];
+interface DeliveryTableProps {
+  list: DeliveryOrderItem[];
   loading: boolean;
   pagination: { current: number; pageSize: number; total: number };
-  canDeliver: boolean;
-  canDetail: boolean;
-  canDeliverRecord: (record: DeliverOrderItem) => boolean;
+  canDelivery: boolean;
+  canDeliveryRecord: (record: DeliveryOrderItem) => boolean;
   onPageChange: (page: number, pageSize: number) => void;
-  onDeliver: (record: DeliverOrderItem) => void;
-  onViewDetail: (record: DeliverOrderItem) => void;
+  onOpenDelivery: (record: DeliveryOrderItem) => void;
+  onViewDetail: (record: DeliveryOrderItem) => void;
 }
 
-export function DeliverTable({
+export function DeliveryTable({
   list,
   loading,
   pagination,
-  canDeliver,
-  canDetail,
-  canDeliverRecord,
+  canDelivery,
+  canDeliveryRecord,
   onPageChange,
-  onDeliver,
+  onOpenDelivery,
   onViewDetail,
-}: DeliverTableProps) {
-  const columns: ColumnsType<DeliverOrderItem> = [
+}: DeliveryTableProps) {
+  const columns: ColumnsType<DeliveryOrderItem> = [
     {
       title: '#',
       key: 'index',
@@ -36,19 +34,35 @@ export function DeliverTable({
     },
     { title: '订单号', dataIndex: 'orderNo', key: 'orderNo', width: 160 },
     { title: '用户名称', dataIndex: 'userName', key: 'userName', width: 110 },
-    { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', ellipsis: true },
+    { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', width: 160, ellipsis: true },
+    { title: '购买数量', dataIndex: 'buyQty', key: 'buyQty', width: 90 },
+    {
+      title: '订单金额',
+      dataIndex: 'orderAmount',
+      key: 'orderAmount',
+      width: 110,
+      render: (v: number) => formatAmount(v),
+    },
     { title: '物流单号', dataIndex: 'logisticsNo', key: 'logisticsNo', width: 150, render: (v) => v || '-' },
     {
       title: '订单状态',
       dataIndex: 'orderStatus',
       key: 'orderStatus',
       width: 100,
-      render: (status: string) => {
-        const meta = ORDER_STATUS_MAP[status] || { text: status || '-', color: 'default' };
-        return <Tag color={meta.color}>{meta.text}</Tag>;
+      render: (status: string, record) => {
+        const { text, color } = getOrderStatusDisplay(status, record.statusName);
+        return <Tag color={color}>{text}</Tag>;
       },
     },
     { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
+    {
+      title: '备注',
+      dataIndex: 'remark',
+      key: 'remark',
+      width: 120,
+      ellipsis: true,
+      render: (v) => v || '-',
+    },
     {
       title: '操作',
       key: 'action',
@@ -56,28 +70,26 @@ export function DeliverTable({
       fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          {canDeliver && canDeliverRecord(record) && (
-            <Button type="link" size="small" icon={<CarOutlined />} onClick={() => onDeliver(record)}>
+          {canDelivery && canDeliveryRecord(record) && (
+            <Button type="link" size="small" icon={<CarOutlined />} onClick={() => onOpenDelivery(record)}>
               发货
             </Button>
           )}
-          {canDetail && (
-            <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
-              详情
-            </Button>
-          )}
+          <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
+            详情
+          </Button>
         </Space>
       ),
     },
   ];
 
   return (
-    <Table<DeliverOrderItem>
+    <Table<DeliveryOrderItem>
       rowKey="id"
       columns={columns}
       dataSource={list}
       loading={loading}
-      scroll={{ x: 1000 }}
+      scroll={{ x: 1400 }}
       pagination={{
         current: pagination.current,
         pageSize: pagination.pageSize,

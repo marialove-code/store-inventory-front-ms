@@ -8,6 +8,7 @@ import {
   OrderTable,
   OrderFormModal,
   OrderDetailModal,
+  RefundApplyModal,
 } from './components';
 import styles from '../shared/styles.module.css';
 
@@ -33,11 +34,14 @@ const OrderListPage: React.FC = () => {
         pagination={page.pagination}
         canPay={page.canPay}
         canCancel={page.canCancel}
+        canRefund={page.canRefund}
         canPayRecord={page.canPayRecord}
         canCancelRecord={page.canCancelRecord}
+        canRefundRecord={page.canRefundRecord}
         onPageChange={page.handleTableChange}
         onConfirmPay={page.handleConfirmPay}
         onCancel={page.handleCancel}
+        onApplyRefund={page.handleApplyRefund}
         onViewDetail={page.handleViewDetail}
       />
       <OrderFormModal
@@ -54,6 +58,14 @@ const OrderListPage: React.FC = () => {
         open={page.detailOpen}
         data={page.detailData}
         onClose={() => page.setDetailOpen(false)}
+      />
+      <RefundApplyModal
+        open={page.refundModalOpen}
+        order={page.refundingRow}
+        form={page.refundForm}
+        saveLoading={page.refundSaveLoading}
+        onOk={page.handleSaveRefund}
+        onCancel={() => page.setRefundModalOpen(false)}
       />
     </Card>
   );

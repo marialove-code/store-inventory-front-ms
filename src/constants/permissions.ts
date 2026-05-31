@@ -104,16 +104,15 @@ export const PERMISSIONS = {
     PAY: 'order:info:pay',
     CANCEL: 'order:info:cancel',
   },
-  ORDER_DELIVER: {
-    LIST: 'order:deliver:list',
-    DELIVER: 'order:deliver:deliver',
-    DETAIL: 'order:deliver:detail',
+  ORDER_DELIVERY: {
+    LIST: 'order:delivery:list',
+    DELIVERY: 'order:delivery:delivery',
   },
   ORDER_REFUND: {
     LIST: 'order:refund:list',
+    APPLY: 'order:refund:apply',
     APPROVE: 'order:refund:approve',
     REJECT: 'order:refund:reject',
-    DETAIL: 'order:refund:detail',
   },
   /** 系统监控 */
   MONITOR_REDIS: {

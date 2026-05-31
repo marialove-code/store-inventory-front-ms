@@ -1,14 +1,14 @@
 import type { Dayjs } from 'dayjs';
 import type { OrderVo } from '@/api';
 
-export type DeliverOrderItem = OrderVo;
+export type DeliveryOrderItem = OrderVo;
 
-export interface DeliverSearchParams {
+export interface DeliverySearchParams {
   orderNo: string;
   timeRange?: [Dayjs, Dayjs] | null;
 }
 
-export const initialDeliverSearchParams: DeliverSearchParams = {
+export const initialDeliverySearchParams: DeliverySearchParams = {
   orderNo: '',
   timeRange: null,
 };

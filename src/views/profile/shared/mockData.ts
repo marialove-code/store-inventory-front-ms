@@ -65,7 +65,7 @@ export const mockPermissionInfo: ProfilePermissionInfo = {
       title: '订单管理',
       children: [
         { key: 'order:info', title: '订单列表' },
-        { key: 'order:deliver', title: '发货管理' },
+        { key: 'order:delivery', title: '发货管理' },
       ],
     },
     {

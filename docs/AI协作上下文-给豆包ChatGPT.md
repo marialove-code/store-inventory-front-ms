@@ -127,7 +127,7 @@ com.store.inventory
 | 操作日志 | `GET /system/operate/log/list`、`GET .../export` |
 | 商品 | `/goods/product/...`、`/goods/category/...`、`/goods/brand/...` |
 | 库存 | `/stock/list/...`、`/stock/receipt/...`、`/stock/outbound/...`、`/stock/warn/...`、`/stock/flow/...` |
-| 订单 | `/order/list/...`、`/order/deliver/...`、`/order/refund/...` |
+| 订单 | `/order/list/...`、`/order/delivery/...`、`/order/refund/...` |
 | 监控 | `/monitor/redis/...`、`/monitor/server/...`、`/monitor/api/...` |
 
 具体字段以 `store-inventory-front/src/api/modules/*.ts` 与 `src/api/types/*.ts` 为准。

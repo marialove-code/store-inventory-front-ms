@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Form, Modal, message } from 'antd';
-import { goodsProductApi, orderListApi } from '@/api';
+import { goodsProductApi, orderListApi, orderRefundApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
-import { buildTimeRange, canOrderCancel, canOrderPay } from '../../shared/utils';
+import { buildTimeRange, canOrderCancel, canOrderPay, canOrderRefund } from '../../shared/utils';
 import type { GoodsOption, OrderItem, OrderSearchParams } from '../types';
 import { initialOrderSearchParams } from '../types';
 import { normalizeProduct } from '@/views/goods/product/utils';
@@ -14,6 +14,7 @@ export function useOrderListPage() {
   const canAdd = usePermission(PERMISSIONS.ORDER_LIST.ADD);
   const canPay = usePermission(PERMISSIONS.ORDER_LIST.PAY);
   const canCancel = usePermission(PERMISSIONS.ORDER_LIST.CANCEL);
+  const canRefund = usePermission(PERMISSIONS.ORDER_REFUND.APPLY);
   const [list, setList] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchParams, setSearchParams] = useState<OrderSearchParams>(initialOrderSearchParams);
@@ -26,6 +27,11 @@ export function useOrderListPage() {
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailData, setDetailData] = useState<Record<string, unknown> | null>(null);
+
+  const [refundModalOpen, setRefundModalOpen] = useState(false);
+  const [refundingRow, setRefundingRow] = useState<OrderItem | null>(null);
+  const [refundForm] = Form.useForm();
+  const [refundSaveLoading, setRefundSaveLoading] = useState(false);
 
   const loadGoodsOptions = async () => {
     try {
@@ -195,14 +201,49 @@ export function useOrderListPage() {
     setDetailOpen(true);
   };
 
+  const handleApplyRefund = (record: OrderItem) => {
+    setRefundingRow(record);
+    refundForm.setFieldsValue({
+      refundAmount: record.orderAmount,
+      remark: undefined,
+    });
+    setRefundModalOpen(true);
+  };
+
+  const handleSaveRefund = async () => {
+    if (!refundingRow) return;
+    try {
+      const values = await refundForm.validateFields();
+      setRefundSaveLoading(true);
+      const res: any = await orderRefundApi.create({
+        orderId: refundingRow.id,
+        refundAmount: Number(values.refundAmount),
+        remark: values.remark,
+      });
+      if (res?.code === 200) {
+        message.success('退款申请已提交，请至退款管理审核');
+        setRefundModalOpen(false);
+        loadList();
+      } else {
+        message.error(res?.message || '发起退款失败');
+      }
+    } catch {
+      /* 校验失败 */
+    } finally {
+      setRefundSaveLoading(false);
+    }
+  };
+
   const canPayRecord = (record: OrderItem) => canOrderPay(record.orderStatus);
   const canCancelRecord = (record: OrderItem) => canOrderCancel(record.orderStatus);
+  const canRefundRecord = (record: OrderItem) => canOrderRefund(record.orderStatus);
 
   return {
     canList,
     canAdd,
     canPay,
     canCancel,
+    canRefund,
     list,
     loading,
     searchParams,
@@ -225,8 +266,16 @@ export function useOrderListPage() {
     handleSave,
     handleConfirmPay,
     handleCancel,
+    handleApplyRefund,
+    handleSaveRefund,
     handleViewDetail,
     canPayRecord,
     canCancelRecord,
+    canRefundRecord,
+    refundModalOpen,
+    setRefundModalOpen,
+    refundingRow,
+    refundForm,
+    refundSaveLoading,
   };
 }
