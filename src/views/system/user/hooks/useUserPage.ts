@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { message, Modal } from 'antd';
+import { Form, message, Modal } from 'antd';
 import { userApi, roleApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
@@ -29,6 +29,11 @@ export function useUserPage() {
   const [allRoles, setAllRoles] = useState<Role[]>([]);
   const [checkedRoleIds, setCheckedRoleIds] = useState<React.Key[]>([]);
   const [roleLoading, setRoleLoading] = useState(false);
+
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [editForm] = Form.useForm();
+  const [saveLoading, setSaveLoading] = useState(false);
 
   const dataFetchedRef = useRef(false);
 
@@ -116,6 +121,57 @@ export function useUserPage() {
     });
   };
 
+  const fillEditForm = (record: User, detail?: Record<string, unknown>) => {
+    editForm.setFieldsValue({
+      userName: detail?.userName ?? record.userName,
+      nickName: detail?.nickName ?? record.nickName,
+      age: detail?.age ?? record.age,
+      sex: detail?.sex ?? record.sex ?? 2,
+      phone: detail?.phone ?? record.phone,
+    });
+  };
+
+  const handleEdit = async (record: User) => {
+    setEditingUser(record);
+    setEditModalVisible(true);
+    editForm.resetFields();
+    fillEditForm(record);
+    try {
+      const res: any = await userApi.getById(record.id);
+      if (res?.code === 200 && res.data) {
+        fillEditForm(record, res.data as Record<string, unknown>);
+      }
+    } catch {
+      message.warning('加载用户详情失败，已使用列表数据填充');
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingUser) return;
+    try {
+      const values = await editForm.validateFields();
+      setSaveLoading(true);
+      const res: any = await userApi.update(editingUser.id, {
+        nickName: values.nickName,
+        age: values.age,
+        sex: values.sex,
+        phone: values.phone,
+      });
+      if (res?.code === 200) {
+        message.success('保存成功');
+        setEditModalVisible(false);
+        loadUsers(pagination.current, pagination.pageSize);
+      } else {
+        message.error(res?.message || '保存失败');
+      }
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      message.error('保存失败');
+    } finally {
+      setSaveLoading(false);
+    }
+  };
+
   const handleResetPwd = (id: string) => {
     Modal.confirm({
       title: '重置密码',
@@ -198,11 +254,17 @@ export function useUserPage() {
     loadUsers,
     handleSearch,
     handleReset,
+    handleEdit,
+    handleSaveEdit,
     handleDelete,
     handleBatchDelete,
     handleResetPwd,
     handleStatusChange,
     handleOpenRoleModal,
     handleSaveUserRole,
+    editModalVisible,
+    setEditModalVisible,
+    editForm,
+    saveLoading,
   };
 }

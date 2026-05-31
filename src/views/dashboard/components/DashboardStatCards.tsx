@@ -5,67 +5,67 @@ import {
   RiseOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
-import { SAAS_CARD_STYLE } from '@/constants';
-import type { DashboardStatItem } from '../types';
-import { compareTextClass, formatAmount } from '../utils';
+import { DASHBOARD_CARD_STYLE } from '../constants';
+import type { AiInsightSummary, DashboardStatItem } from '../types';
+import { compareTextClass, formatAmount, formatCurrency } from '../utils';
+import { AiInsightMiniCard } from './AiInsightMiniCard';
 import styles from '../styles.module.css';
 
 const { Text } = Typography;
 
 const iconMap: Record<string, React.ReactNode> = {
-  orderAmount: <RiseOutlined className={styles.statIcon} />,
+  todaySales: <RiseOutlined className={styles.statIcon} />,
+  todayOrders: <FileTextOutlined className={styles.statIcon} />,
   stockTotal: <DatabaseOutlined className={styles.statIcon} />,
-  warnCount: <WarningOutlined className={styles.statIcon} />,
-  orderCount: <FileTextOutlined className={styles.statIcon} />,
+  warnCount: <WarningOutlined className={`${styles.statIcon} ${styles.statIconDanger}`} />,
 };
 
 interface DashboardStatCardsProps {
   items: DashboardStatItem[];
+  aiInsight: AiInsightSummary;
 }
 
-function CompareLine({ text }: { text?: string }) {
-  if (!text) return null;
-  const cls = styles[compareTextClass(text) as keyof typeof styles];
-  return <div className={`${styles.compareLine} ${cls || ''}`}>{text}</div>;
-}
-
-export function DashboardStatCards({ items }: DashboardStatCardsProps) {
+/** 第一行：4 个业务指标 + 1 个 AI 建议（5 列等宽） */
+export function DashboardStatCards({ items, aiInsight }: DashboardStatCardsProps) {
   return (
-    <Row gutter={[16, 16]} className={styles.statRow}>
+    <Row gutter={[24, 24]} className={styles.gridRow}>
       {items.map((item) => (
-        <Col xs={24} sm={12} lg={6} key={item.key} className={styles.statCol}>
+        <Col xs={24} sm={12} flex="1 1 0" key={item.key} className={styles.gridCol}>
           <Card
             variant="borderless"
-            style={SAAS_CARD_STYLE}
-            className={styles.statCard}
-            styles={{ body: { padding: '20px 22px', height: '100%' } }}
+            style={DASHBOARD_CARD_STYLE}
+            className={`${styles.statCard} ${item.danger ? styles.statCardDanger : ''}`}
+            styles={{ body: { padding: '16px 18px', height: '100%' } }}
           >
             <div className={styles.statHead}>
               <Text className={styles.statTitle}>{item.title}</Text>
               {iconMap[item.key]}
             </div>
             <div className={styles.statValue}>
-              <span className={styles.statNumber}>
-                {typeof item.value === 'number' ? formatAmount(item.value) : item.value}
+              <span
+                className={`${styles.statNumber} ${item.danger ? styles.statNumberDanger : ''} ${item.currency ? styles.statNumberPrimary : ''}`}
+              >
+                {item.currency && typeof item.value === 'number'
+                  ? formatCurrency(item.value)
+                  : typeof item.value === 'number'
+                    ? formatAmount(item.value)
+                    : item.value}
               </span>
               {item.suffix && <span className={styles.statSuffix}>{item.suffix}</span>}
             </div>
-            <div className={styles.statCompare}>
-              <CompareLine text={item.ringCompare} />
-              {item.yearCompare && <CompareLine text={item.yearCompare} />}
-            </div>
-            <div className={styles.statFooter}>
-              {item.extraNote ? (
-                <Text type="secondary" className={styles.statNote}>
-                  {item.extraNote}
-                </Text>
-              ) : (
-                <span className={styles.statNotePlaceholder} />
-              )}
-            </div>
+            {item.ringCompare && (
+              <div
+                className={`${styles.compareLine} ${styles[compareTextClass(item.ringCompare, item.danger)]}`}
+              >
+                {item.ringCompare}
+              </div>
+            )}
           </Card>
         </Col>
       ))}
+      <Col xs={24} sm={12} flex="1 1 0" className={styles.gridCol}>
+        <AiInsightMiniCard data={aiInsight} />
+      </Col>
     </Row>
   );
 }

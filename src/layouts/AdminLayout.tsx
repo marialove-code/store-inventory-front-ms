@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState, useEffect } from 'react';
-import type { ReactNode } from 'react';
 
 import {
   Layout,
@@ -21,16 +20,6 @@ import type { MenuProps } from 'antd';
 import type { MenuInfo } from 'rc-menu/lib/interface';
 
 import {
-  DashboardOutlined,
-  DatabaseOutlined,
-  AppstoreOutlined,
-  ImportOutlined,
-  ExportOutlined,
-  ShoppingOutlined,
-  TeamOutlined,
-  ShopOutlined,
-  UserOutlined,
-  SettingOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   BellOutlined,
@@ -39,10 +28,7 @@ import {
   UploadOutlined,
   MoonOutlined,
   SunOutlined,
-  HomeOutlined,
-  MonitorOutlined,
-  InboxOutlined,
-  RobotOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
 import { AiChatFloat } from '@/components/ai';
 
@@ -53,29 +39,11 @@ import { APP_TITLE } from '@/constants';
 import styles from './AdminLayout.module.css';
 import { authApi, menuApi, userApi } from '@/api';
 import { LoginUserContext } from '@/contexts';
-import { BrandLogo } from '@/components/brand';
+import { HeaderBrand } from '@/components/brand';
 import useThemeStore from '@/store/useThemeStore';
+import { resolveMenuIcon } from './menuIcons';
 
 const { Header, Sider, Content } = Layout;
-
-const iconMap: Record<string, ReactNode> = {
-  home: <HomeOutlined />,
-  system: <SettingOutlined />,
-  goods: <AppstoreOutlined />,
-  stock: <InboxOutlined />,
-  order: <ShoppingOutlined />,
-  monitor: <MonitorOutlined />,
-  user: <UserOutlined />,
-  dashboard: <DashboardOutlined />,
-  inventory: <DatabaseOutlined />,
-  parts: <AppstoreOutlined />,
-  inbound: <ImportOutlined />,
-  outbound: <ExportOutlined />,
-  customers: <TeamOutlined />,
-  suppliers: <ShopOutlined />,
-  settings: <SettingOutlined />,
-  ai: <RobotOutlined />,
-};
 
 interface BackendMenu {
   id: number | string;
@@ -124,7 +92,7 @@ const convertBackendMenuToAnt = (menus: BackendMenu[]): MenuProps['items'] => {
     return {
       key: cleanedPath,
       label: item.permName,
-      icon: iconMap[item.icon || ''] || <AppstoreOutlined />,
+      icon: resolveMenuIcon(cleanedPath, item.icon),
       children: item.children?.length ? convertBackendMenuToAnt(item.children) : undefined,
     };
   });
@@ -293,10 +261,7 @@ export default function AdminLayout() {
     <Layout className={`${styles.shell} saas-app`} hasSider>
         <Header className={styles.header}>
           <div className={styles.brand}>
-            <BrandLogo variant="mark" className={styles.brandLogo} />
-            <span className={`saas-brand-name saas-brand-name--header ${styles.brandTitle}`}>
-              智联数贸平台
-            </span>
+            <HeaderBrand />
           </div>
           <div className={styles.headerRight}>
             <span className={styles.userName}>{displayName}</span>
@@ -333,6 +298,7 @@ export default function AdminLayout() {
           <div className={styles.siderInner}>
             <div className={`${styles.menuScroll} saas-scroll saas-sider-scroll`}>
               <Menu
+                className={styles.sideMenu}
                 mode="inline"
                 inlineCollapsed={collapsed}
                 openKeys={collapsed ? [] : openKeys}

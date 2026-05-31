@@ -13,28 +13,76 @@
 
 .saas-app .ant-menu-light {
   background: transparent !important;
-  font-weight: var(--saas-fw-menu);
+}
+
+/* 一级菜单：根级单项（如首页） */
+.saas-app .ant-menu-light.ant-menu-inline > .ant-menu-item {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--saas-menu-l1-color) !important;
+}
+
+/* 一级菜单：带子菜单的标题 */
+.saas-app .ant-menu-light.ant-menu-inline > .ant-menu-submenu > .ant-menu-submenu-title {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--saas-menu-l1-color) !important;
+}
+
+/* 二级菜单 */
+.saas-app .ant-menu-light .ant-menu-sub .ant-menu-item {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: var(--saas-menu-l2-color) !important;
 }
 
 .saas-app .ant-menu-light .ant-menu-item,
 .saas-app .ant-menu-light .ant-menu-submenu-title {
   margin-inline: 10px !important;
-  margin-block: 4px !important;
+  margin-block: 3px !important;
   width: calc(100% - 20px) !important;
-  border-radius: var(--saas-radius-md) !important;
-  transition: var(--saas-transition) !important;
-  color: var(--saas-text-secondary) !important;
+  border-radius: var(--saas-menu-radius) !important;
+  transition: background 0.2s ease, color 0.2s ease !important;
+  height: 42px !important;
+  line-height: 42px !important;
+}
+
+.saas-app .ant-menu-light .ant-menu-sub .ant-menu-item {
+  height: 38px !important;
+  line-height: 38px !important;
+  padding-inline-start: 40px !important;
+}
+
+.saas-app .ant-menu-light .ant-menu-item .ant-menu-item-icon,
+.saas-app .ant-menu-light .ant-menu-submenu-title .ant-menu-item-icon,
+.saas-app .ant-menu-light .ant-menu-item .anticon,
+.saas-app .ant-menu-light .ant-menu-submenu-title .anticon {
+  font-size: 16px;
+  min-width: 16px;
+  color: inherit;
 }
 
 .saas-app .ant-menu-light .ant-menu-item:hover,
 .saas-app .ant-menu-light .ant-menu-submenu-title:hover {
-  color: var(--saas-primary-mid) !important;
-  background: rgba(30, 94, 255, 0.08) !important;
+  color: var(--saas-primary) !important;
+  background: rgba(30, 94, 255, 0.06) !important;
 }
 
+/* 一级菜单展开态 */
+.saas-app .ant-menu-light .ant-menu-submenu-open > .ant-menu-submenu-title {
+  color: var(--saas-primary) !important;
+  font-weight: 600 !important;
+}
+
+.saas-app .ant-menu-light .ant-menu-submenu-open > .ant-menu-submenu-title .anticon {
+  color: var(--saas-primary) !important;
+}
+
+/* 选中项 */
 .saas-app .ant-menu-light .ant-menu-item-selected {
   color: var(--saas-primary) !important;
-  background: rgba(30, 94, 255, 0.08) !important;
+  background: var(--saas-menu-selected-bg) !important;
+  font-weight: 500 !important;
 }
 
 .saas-app .ant-menu-light .ant-menu-item-selected .ant-menu-item-icon,

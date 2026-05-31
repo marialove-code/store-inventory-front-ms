@@ -3,8 +3,7 @@ import { Form, message } from 'antd';
 import { orderDeliverApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
-import { ORDER_STATUS } from '../../shared/constants';
-import { buildTimeRange } from '../../shared/utils';
+import { buildTimeRange, canOrderDeliver } from '../../shared/utils';
 import type { DeliverOrderItem, DeliverSearchParams } from '../types';
 import { initialDeliverSearchParams } from '../types';
 import { normalizeDeliverOrder } from '../utils';
@@ -124,7 +123,7 @@ export function useOrderDeliverPage() {
     }
   };
 
-  const canDeliverRecord = (record: DeliverOrderItem) => record.orderStatus === ORDER_STATUS.PAID;
+  const canDeliverRecord = (record: DeliverOrderItem) => canOrderDeliver(record.orderStatus);
 
   return {
     canList,

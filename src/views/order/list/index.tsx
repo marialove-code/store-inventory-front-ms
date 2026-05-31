@@ -33,7 +33,6 @@ const OrderListPage: React.FC = () => {
         pagination={page.pagination}
         canPay={page.canPay}
         canCancel={page.canCancel}
-        canDetail={page.canDetail}
         canPayRecord={page.canPayRecord}
         canCancelRecord={page.canCancelRecord}
         onPageChange={page.handleTableChange}
@@ -47,12 +46,12 @@ const OrderListPage: React.FC = () => {
         saveLoading={page.saveLoading}
         goodsOptions={page.goodsOptions}
         onGoodsChange={page.handleGoodsChange}
+        onBuyQtyChange={page.handleBuyQtyChange}
         onOk={page.handleSave}
         onCancel={() => page.setModalVisible(false)}
       />
       <OrderDetailModal
         open={page.detailOpen}
-        loading={page.detailLoading}
         data={page.detailData}
         onClose={() => page.setDetailOpen(false)}
       />

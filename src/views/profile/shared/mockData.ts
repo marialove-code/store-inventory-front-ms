@@ -64,7 +64,7 @@ export const mockPermissionInfo: ProfilePermissionInfo = {
       key: 'order',
       title: '订单管理',
       children: [
-        { key: 'order:list', title: '订单列表' },
+        { key: 'order:info', title: '订单列表' },
         { key: 'order:deliver', title: '发货管理' },
       ],
     },
@@ -150,7 +150,7 @@ export const mockOperLogs: OperLogItem[] = [
     id: '3',
     operateTime: '2026-05-24 16:42:33',
     module: '订单管理',
-    requestUrl: '/api/order/1/pay',
+    requestUrl: '/api/order/info/1/pay',
     requestMethod: 'PUT',
     operateType: '修改',
     operateResult: 'FAIL',

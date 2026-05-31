@@ -87,7 +87,7 @@ export const mockOpsLogs: AiOpsLogItem[] = [
     id: '2',
     level: 'warn',
     service: 'Order-Service',
-    message: '订单服务接口 /api/order/list 响应时间 > 2000ms',
+    message: '订单服务接口 /api/order/info/list 响应时间 > 2000ms',
     time: '2026-05-25 09:58:42',
     analysis: '数据库慢查询导致，order 表缺少组合索引，分页查询扫描行数过多。',
     solution: '为 create_time + status 添加联合索引；开启慢 SQL 日志并优化分页。',

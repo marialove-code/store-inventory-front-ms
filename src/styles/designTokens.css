@@ -70,6 +70,10 @@
   --saas-shadow-btn-hover: 0 8px 20px rgba(30, 94, 255, 0.12);
   --saas-card-border: rgba(255, 255, 255, 0.72);
   --saas-divider: #eef2f6;
+  --saas-menu-l1-color: #1f2937;
+  --saas-menu-l2-color: #6b7280;
+  --saas-menu-selected-bg: #eef4ff;
+  --saas-menu-radius: 10px;
 
   /* 表格 */
   --saas-table-surface-bg: rgba(255, 255, 255, 0.6);
@@ -105,6 +109,10 @@ html[data-theme='dark'] {
   --saas-shadow-btn-hover: 0 8px 20px rgba(30, 94, 255, 0.2);
   --saas-card-border: rgba(255, 255, 255, 0.08);
   --saas-divider: #2d3748;
+
+  --saas-menu-l1-color: #f3f4f6;
+  --saas-menu-l2-color: #9ca3af;
+  --saas-menu-selected-bg: rgba(30, 94, 255, 0.14);
 
   --saas-table-surface-bg: #1a1f27;
   --saas-table-header-bg: #1a2030;

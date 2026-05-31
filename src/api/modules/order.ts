@@ -10,11 +10,10 @@ import type {
 } from '../types/order';
 
 export const orderListApi = {
-  getList: (params: OrderQuery) => http.get<PageResult<unknown>>('/order/list', { params }),
-  getDetail: (id: string) => http.get<unknown>(`/order/${id}`),
-  create: (data: OrderCreatePayload) => http.post<void>('/order', data),
-  confirmPay: (id: string) => http.put<void>(`/order/${id}/pay`),
-  cancel: (id: string) => http.put<void>(`/order/${id}/cancel`),
+  getList: (params: OrderQuery) => http.get<PageResult<unknown>>('/order/info/list', { params }),
+  create: (data: OrderCreatePayload) => http.post<void>('/order/info', data),
+  confirmPay: (id: string) => http.put<void>(`/order/info/${id}/pay`),
+  cancel: (id: string) => http.put<void>(`/order/info/${id}/cancel`),
 };
 
 export const orderDeliverApi = {

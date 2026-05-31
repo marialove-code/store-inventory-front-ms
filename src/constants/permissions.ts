@@ -99,11 +99,10 @@ export const PERMISSIONS = {
   },
   /** 订单管理 */
   ORDER_LIST: {
-    LIST: 'order:list:list',
-    ADD: 'order:list:add',
-    PAY: 'order:list:pay',
-    CANCEL: 'order:list:cancel',
-    DETAIL: 'order:list:detail',
+    LIST: 'order:info:list',
+    ADD: 'order:info:add',
+    PAY: 'order:info:pay',
+    CANCEL: 'order:info:cancel',
   },
   ORDER_DELIVER: {
     LIST: 'order:deliver:list',

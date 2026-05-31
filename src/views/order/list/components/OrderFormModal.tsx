@@ -8,6 +8,7 @@ interface OrderFormModalProps {
   saveLoading: boolean;
   goodsOptions: GoodsOption[];
   onGoodsChange: (goodsId: string) => void;
+  onBuyQtyChange: () => void;
   onOk: () => void;
   onCancel: () => void;
 }
@@ -18,6 +19,7 @@ export function OrderFormModal({
   saveLoading,
   goodsOptions,
   onGoodsChange,
+  onBuyQtyChange,
   onOk,
   onCancel,
 }: OrderFormModalProps) {
@@ -36,6 +38,12 @@ export function OrderFormModal({
             onChange={onGoodsChange}
           />
         </Form.Item>
+        <Form.Item name="costPrice" label="进货价（成本价）">
+          <InputNumber min={0} precision={2} style={{ width: '100%' }} addonBefore="¥" disabled />
+        </Form.Item>
+        <Form.Item name="salePrice" label="售价">
+          <InputNumber min={0} precision={2} style={{ width: '100%' }} addonBefore="¥" disabled />
+        </Form.Item>
         <Form.Item
           name="buyQty"
           label="购买数量"
@@ -48,18 +56,16 @@ export function OrderFormModal({
             min={1}
             precision={0}
             style={{ width: '100%' }}
-            onChange={() => {
-              const goodsId = form.getFieldValue('goodsId');
-              if (goodsId) onGoodsChange(goodsId);
-            }}
+            onChange={onBuyQtyChange}
           />
         </Form.Item>
         <Form.Item
           name="orderAmount"
           label="订单金额"
-          rules={[{ required: true, message: '请输入订单金额' }]}
+          tooltip="根据售价 × 购买数量自动计算"
+          rules={[{ required: true, message: '请先选择商品并填写数量' }]}
         >
-          <InputNumber min={0} precision={2} style={{ width: '100%' }} addonBefore="¥" />
+          <InputNumber min={0} precision={2} style={{ width: '100%' }} addonBefore="¥" disabled />
         </Form.Item>
         <Form.Item name="remark" label="备注">
           <Input.TextArea rows={2} maxLength={200} placeholder="选填" />

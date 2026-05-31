@@ -99,20 +99,7 @@ body,
   color: var(--saas-text) !important;
 }
 
-/* 菜单 */
-.saas-app .ant-menu-light {
-  font-weight: var(--saas-fw-menu) !important;
-  font-size: var(--saas-fs-base) !important;
-}
-
-.saas-app .ant-menu-light .ant-menu-item,
-.saas-app .ant-menu-light .ant-menu-submenu-title {
-  font-weight: var(--saas-fw-menu) !important;
-}
-
-.saas-app .ant-menu-light .ant-menu-item-selected {
-  font-weight: var(--saas-fw-menu) !important;
-}
+/* 菜单层级样式见 saasOverrides.css */
 
 /* 表格 */
 .saas-app .ant-table-thead > tr > th {

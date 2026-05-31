@@ -29,37 +29,8 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
   min-width: 0;
-}
-
-.brandLogo {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  min-height: 32px;
-  max-width: 32px;
-  max-height: 32px;
-  overflow: hidden;
-}
-
-.brandTitle {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@media (max-width: 992px) {
-  .brandTitle {
-    max-width: 200px;
-  }
-}
-
-@media (max-width: 576px) {
-  .brandTitle {
-    display: none;
-  }
 }
 
 .headerRight {
@@ -121,6 +92,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 2px;
+}
+
+.sideMenu:global(.ant-menu-inline) {
+  border-inline-end: none;
 }
 
 .sider :global(.ant-layout-sider-children) {

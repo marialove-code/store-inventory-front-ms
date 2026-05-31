@@ -4,33 +4,56 @@ export interface DashboardStatItem {
   title: string;
   value: number | string;
   suffix?: string;
+  /** 较昨日等环比文案 */
   ringCompare?: string;
-  yearCompare?: string;
-  extraNote?: string;
+  /** 预警类红色强调 */
+  danger?: boolean;
+  /** 以 ¥ 前缀展示金额 */
+  currency?: boolean;
 }
 
-/** 销售趋势 */
 export interface SalesTrendPoint {
   date: string;
   amount: number;
 }
 
-/** 分类库存占比 */
 export interface CategoryStockItem {
   categoryName: string;
   value: number;
 }
 
-/** 热销商品 */
 export interface HotProductItem {
   goodsName: string;
   salesQty: number;
 }
 
-/** 待办事项 */
-export interface TodoItem {
+/** 待办事项（可跳转） */
+export interface DashboardTodoItem {
   id: string;
   title: string;
-  docType: 'purchase' | 'outbound' | 'return' | 'audit' | 'inventory';
-  time: string;
+  count: number;
+  statusLabel: string;
+  statusColor: string;
+  path: string;
+  icon: string;
+}
+
+/** AI 洞察摘要 */
+export interface AiInsightSummary {
+  healthScore: number;
+  replenishCount: number;
+  slowMovingCount: number;
+  suggestion: string;
+  analysisPath?: string;
+}
+
+/** 运营概览卡片 */
+export interface OpsOverviewItem {
+  key: string;
+  title: string;
+  status?: string;
+  statusType?: 'success' | 'warning' | 'error';
+  metricLabel: string;
+  metricValue: string;
+  path?: string;
 }

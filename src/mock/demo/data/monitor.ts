@@ -65,7 +65,7 @@ const demoApiList: ApiMonitorVo['apiList'] = [
   },
   {
     id: 'a2',
-    apiPath: '/api/order/list',
+    apiPath: '/api/order/info/list',
     requestCount: 1520,
     successCount: 1510,
     failCount: 10,

@@ -47,66 +47,7 @@ export async function resolveMockResponse(
 
   // 商品管理模块走真实后端，不在此 mock（/goods/**）
 
-  // ---------- 系统监控 ----------
-  if (method === 'get' && url === '/order/list') {
-    let list = [...demoStore.orders];
-    if (params.orderNo) {
-      list = list.filter((o) => includesKw(o.orderNo, String(params.orderNo)));
-    }
-    if (params.goodsName) {
-      list = list.filter((o) => includesKw(o.goodsName, String(params.goodsName)));
-    }
-    if (params.orderStatus) {
-      list = list.filter((o) => o.orderStatus === params.orderStatus);
-    }
-    list = list.filter((o) =>
-      matchTimeRange(o.createTime, params.startTime as string, params.endTime as string)
-    );
-    list.sort((a, b) => b.createTime.localeCompare(a.createTime));
-    return ok(page(list, pageNum, pageSize));
-  }
-
-  const orderDetailMatch = url.match(/^\/order\/([^/]+)$/);
-  if (method === 'get' && orderDetailMatch && !url.includes('deliver') && !url.includes('refund')) {
-    const id = orderDetailMatch[1];
-    const row = demoStore.orders.find((o) => o.id === id);
-    return row ? ok({ ...row }) : ok(null, '订单不存在');
-  }
-
-  if (method === 'post' && url === '/order') {
-    const payload = body || {};
-    const id = `o${Date.now()}`;
-    const row = {
-      id,
-      orderNo: demoStore.nextOrderNo(),
-      userName: String(payload.userName || ''),
-      goodsId: String(payload.goodsId || ''),
-      goodsName: String(payload.goodsName || ''),
-      buyQty: Number(payload.buyQty) || 1,
-      orderAmount: Number(payload.orderAmount) || 0,
-      orderStatus: ORDER_STATUS.PENDING_PAY,
-      remark: payload.remark ? String(payload.remark) : undefined,
-      createTime: new Date().toISOString().slice(0, 19).replace('T', ' '),
-    };
-    demoStore.orders.unshift(row);
-    return ok(null, '订单创建成功');
-  }
-
-  const orderPayMatch = url.match(/^\/order\/([^/]+)\/pay$/);
-  if (method === 'put' && orderPayMatch) {
-    const row = demoStore.orders.find((o) => o.id === orderPayMatch[1]);
-    if (row && row.orderStatus === ORDER_STATUS.PENDING_PAY) {
-      row.orderStatus = ORDER_STATUS.PAID;
-    }
-    return ok(null, '支付成功');
-  }
-
-  const orderCancelMatch = url.match(/^\/order\/([^/]+)\/cancel$/);
-  if (method === 'put' && orderCancelMatch) {
-    const row = demoStore.orders.find((o) => o.id === orderCancelMatch[1]);
-    if (row) row.orderStatus = ORDER_STATUS.CANCELLED;
-    return ok(null, '订单已取消');
-  }
+  // 订单列表走真实后端（/order/info/**）；商品走真实后端（/goods/**）
 
   // ---------- 发货 ----------
   if (method === 'get' && url === '/order/deliver/list') {

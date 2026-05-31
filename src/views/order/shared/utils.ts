@@ -1,4 +1,5 @@
 import type { Dayjs } from 'dayjs';
+import { ORDER_STATUS_MAP, ORDER_STATUS_VALUE } from './constants';
 
 export function buildTimeRange(times?: [Dayjs, Dayjs] | null) {
   if (!times?.[0] || !times?.[1]) return {};
@@ -10,4 +11,59 @@ export function buildTimeRange(times?: [Dayjs, Dayjs] | null) {
 
 export function formatAmount(amount: number) {
   return `¥${Number(amount).toFixed(2)}`;
+}
+
+/**
+ * 统一为后端状态码字符串 '0'~'4'
+ * 兼容 orderStatus 数字、旧英文码、statusName 中文
+ */
+export function normalizeOrderStatus(raw: unknown, statusName?: string): string {
+  const code = raw != null && raw !== '' ? String(raw).trim() : '';
+  const name = statusName?.trim() || '';
+
+  const map: Record<string, string> = {
+    '0': '0',
+    '1': '1',
+    '2': '2',
+    '3': '3',
+    '4': '4',
+    PENDING_PAY: '0',
+    PAID: '1',
+    SHIPPED: '2',
+    COMPLETED: '3',
+    CANCELLED: '4',
+    待支付: '0',
+    已支付: '1',
+    已发货: '2',
+    已完成: '3',
+    已取消: '4',
+  };
+
+  if (map[code] !== undefined) return map[code];
+  if (map[name] !== undefined) return map[name];
+  return code;
+}
+
+/** 状态文案优先 statusName，颜色按数字状态码 */
+export function getOrderStatusDisplay(orderStatus: string, statusName?: string) {
+  const meta = ORDER_STATUS_MAP[orderStatus] || { text: orderStatus || '-', color: 'default' as const };
+  return { text: statusName?.trim() || meta.text, color: meta.color };
+}
+
+/** 待支付：可确认支付 */
+export function canOrderPay(orderStatus: string) {
+  return orderStatus === String(ORDER_STATUS_VALUE.PENDING_PAY);
+}
+
+/** 待支付、已支付：可取消 */
+export function canOrderCancel(orderStatus: string) {
+  return (
+    orderStatus === String(ORDER_STATUS_VALUE.PENDING_PAY) ||
+    orderStatus === String(ORDER_STATUS_VALUE.PAID)
+  );
+}
+
+/** 已支付：可发货 */
+export function canOrderDeliver(orderStatus: string) {
+  return orderStatus === String(ORDER_STATUS_VALUE.PAID);
 }

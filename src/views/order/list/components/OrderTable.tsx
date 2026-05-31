@@ -2,8 +2,8 @@ import { Button, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { EyeOutlined, PayCircleOutlined, StopOutlined } from '@ant-design/icons';
 import type { OrderItem } from '../types';
-import { ORDER_STATUS_MAP } from '../../shared/constants';
-import { formatAmount } from '../../shared/utils';
+import { formatAmount, getOrderStatusDisplay } from '../../shared/utils';
+import { formatMoney } from '@/views/goods/product/utils';
 
 interface OrderTableProps {
   list: OrderItem[];
@@ -11,7 +11,6 @@ interface OrderTableProps {
   pagination: { current: number; pageSize: number; total: number };
   canPay: boolean;
   canCancel: boolean;
-  canDetail: boolean;
   canPayRecord: (record: OrderItem) => boolean;
   canCancelRecord: (record: OrderItem) => boolean;
   onPageChange: (page: number, pageSize: number) => void;
@@ -26,7 +25,6 @@ export function OrderTable({
   pagination,
   canPay,
   canCancel,
-  canDetail,
   canPayRecord,
   canCancelRecord,
   onPageChange,
@@ -44,6 +42,20 @@ export function OrderTable({
     { title: '订单号', dataIndex: 'orderNo', key: 'orderNo', width: 160 },
     { title: '下单用户', dataIndex: 'userName', key: 'userName', width: 110 },
     { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', ellipsis: true },
+    {
+      title: '进货价（成本价）',
+      dataIndex: 'costPrice',
+      key: 'costPrice',
+      width: 120,
+      render: (v: number | undefined) => formatMoney(v),
+    },
+    {
+      title: '售价',
+      dataIndex: 'salePrice',
+      key: 'salePrice',
+      width: 100,
+      render: (v: number | undefined) => formatMoney(v),
+    },
     { title: '购买数量', dataIndex: 'buyQty', key: 'buyQty', width: 90 },
     {
       title: '订单金额',
@@ -57,9 +69,9 @@ export function OrderTable({
       dataIndex: 'orderStatus',
       key: 'orderStatus',
       width: 100,
-      render: (status: string) => {
-        const meta = ORDER_STATUS_MAP[status] || { text: status || '-', color: 'default' };
-        return <Tag color={meta.color}>{meta.text}</Tag>;
+      render: (status: string, record) => {
+        const { text, color } = getOrderStatusDisplay(status, record.statusName);
+        return <Tag color={color}>{text}</Tag>;
       },
     },
     { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
@@ -80,11 +92,9 @@ export function OrderTable({
               取消订单
             </Button>
           )}
-          {canDetail && (
-            <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
-              详情
-            </Button>
-          )}
+          <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
+            详情
+          </Button>
         </Space>
       ),
     },
@@ -96,7 +106,7 @@ export function OrderTable({
       columns={columns}
       dataSource={list}
       loading={loading}
-      scroll={{ x: 1200 }}
+      scroll={{ x: 1320 }}
       pagination={{
         current: pagination.current,
         pageSize: pagination.pageSize,

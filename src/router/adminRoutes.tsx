@@ -122,7 +122,7 @@ export const adminRoutes: AdminRouteItem[] = [
     path: 'order/list',
     title: '订单列表',
     element: <OrderListPage />,
-    permissionCode: 'order:list:list',
+    permissionCode: 'order:info:list',
   },
   {
     path: 'order/deliver',

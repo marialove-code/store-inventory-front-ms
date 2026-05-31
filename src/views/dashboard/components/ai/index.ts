@@ -1,1 +1,1 @@
-export { AiInventoryHealthCard } from './AiInventoryHealthCard';
+export { AiInsightMiniCard } from '../AiInsightMiniCard';

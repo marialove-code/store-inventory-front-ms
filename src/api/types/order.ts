@@ -8,9 +8,15 @@ export interface OrderVo {
   userName: string;
   goodsId?: string;
   goodsName: string;
+  /** 进货价（成本价），字段名同商品列表 costPrice */
+  costPrice?: number;
+  /** 售价，字段名同商品列表 salePrice */
+  salePrice?: number;
   buyQty: number;
   orderAmount: number;
   orderStatus: string;
+  /** 订单状态展示名（后端返回） */
+  statusName?: string;
   logisticsNo?: string;
   remark?: string;
   createTime: string;
@@ -28,6 +34,8 @@ export interface OrderCreatePayload {
   userName: string;
   goodsId?: string;
   goodsName: string;
+  costPrice?: number;
+  salePrice?: number;
   buyQty: number;
   orderAmount?: number;
   remark?: string;

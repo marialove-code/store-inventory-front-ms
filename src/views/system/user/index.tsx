@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card } from 'antd';
 import { NoPermissionPage } from '@/components/common';
-import { UserToolbar, UserTable, UserRoleModal } from './components';
+import { UserToolbar, UserTable, UserFormModal, UserRoleModal } from './components';
 import { useUserPage } from './hooks';
 import styles from './styles.module.css';
 
@@ -35,10 +35,18 @@ const UserManagementPage: React.FC = () => {
         canChangeStatus={vm.canChangeStatus}
         onSelectionChange={vm.setSelectedRowKeys}
         onPageChange={vm.loadUsers}
+        onEdit={vm.handleEdit}
         onDelete={vm.handleDelete}
         onResetPwd={vm.handleResetPwd}
         onOpenRoleModal={vm.handleOpenRoleModal}
         onStatusChange={vm.handleStatusChange}
+      />
+      <UserFormModal
+        open={vm.editModalVisible}
+        form={vm.editForm}
+        saveLoading={vm.saveLoading}
+        onOk={vm.handleSaveEdit}
+        onCancel={() => vm.setEditModalVisible(false)}
       />
       <UserRoleModal
         open={vm.roleModalVisible}

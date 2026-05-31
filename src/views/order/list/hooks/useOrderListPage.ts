@@ -3,19 +3,17 @@ import { Form, Modal, message } from 'antd';
 import { goodsProductApi, orderListApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
-import { ORDER_STATUS } from '../../shared/constants';
-import { buildTimeRange } from '../../shared/utils';
+import { buildTimeRange, canOrderCancel, canOrderPay } from '../../shared/utils';
 import type { GoodsOption, OrderItem, OrderSearchParams } from '../types';
 import { initialOrderSearchParams } from '../types';
-import { normalizeOrder } from '../utils';
+import { normalizeProduct } from '@/views/goods/product/utils';
+import { calcOrderAmount, normalizeOrder } from '../utils';
 
 export function useOrderListPage() {
   const canList = usePermission(PERMISSIONS.ORDER_LIST.LIST);
   const canAdd = usePermission(PERMISSIONS.ORDER_LIST.ADD);
   const canPay = usePermission(PERMISSIONS.ORDER_LIST.PAY);
   const canCancel = usePermission(PERMISSIONS.ORDER_LIST.CANCEL);
-  const canDetail = usePermission(PERMISSIONS.ORDER_LIST.DETAIL);
-
   const [list, setList] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchParams, setSearchParams] = useState<OrderSearchParams>(initialOrderSearchParams);
@@ -27,7 +25,6 @@ export function useOrderListPage() {
   const [goodsOptions, setGoodsOptions] = useState<GoodsOption[]>([]);
 
   const [detailOpen, setDetailOpen] = useState(false);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [detailData, setDetailData] = useState<Record<string, unknown> | null>(null);
 
   const loadGoodsOptions = async () => {
@@ -36,12 +33,16 @@ export function useOrderListPage() {
       if (res?.code === 200) {
         const records = res.data?.records || [];
         setGoodsOptions(
-          records.map((p: Record<string, unknown>) => ({
-            label: String(p.productName ?? p.goodsName ?? ''),
-            value: String(p.id ?? ''),
-            goodsName: String(p.productName ?? p.goodsName ?? ''),
-            price: Number(p.actualSalePrice ?? p.salePrice ?? 0),
-          }))
+          records.map((row: Record<string, unknown>) => {
+            const p = normalizeProduct(row);
+            return {
+              label: p.productName,
+              value: p.id,
+              goodsName: p.productName,
+              costPrice: p.costPrice ?? 0,
+              salePrice: p.salePrice ?? 0,
+            };
+          })
         );
       }
     } catch {
@@ -105,13 +106,24 @@ export function useOrderListPage() {
     setModalVisible(true);
   };
 
-  const handleGoodsChange = (goodsId: string) => {
+  const applyGoodsToForm = (goodsId: string) => {
     const opt = goodsOptions.find((g) => g.value === goodsId);
     if (!opt) return;
-    const buyQty = form.getFieldValue('buyQty') || 1;
-    if (opt.price) {
-      form.setFieldsValue({ orderAmount: Number((opt.price * buyQty).toFixed(2)) });
-    }
+    const buyQty = Number(form.getFieldValue('buyQty')) || 1;
+    form.setFieldsValue({
+      costPrice: opt.costPrice,
+      salePrice: opt.salePrice,
+      orderAmount: calcOrderAmount(opt.salePrice, buyQty),
+    });
+  };
+
+  const handleGoodsChange = (goodsId: string) => {
+    applyGoodsToForm(goodsId);
+  };
+
+  const handleBuyQtyChange = () => {
+    const goodsId = form.getFieldValue('goodsId');
+    if (goodsId) applyGoodsToForm(goodsId);
   };
 
   const handleSave = async () => {
@@ -119,12 +131,16 @@ export function useOrderListPage() {
       const values = await form.validateFields();
       const opt = goodsOptions.find((g) => g.value === values.goodsId);
       setSaveLoading(true);
+      const salePrice = Number(values.salePrice ?? opt?.salePrice ?? 0);
+      const buyQty = Number(values.buyQty) || 1;
       const res: any = await orderListApi.create({
         userName: values.userName,
         goodsId: values.goodsId,
         goodsName: opt?.goodsName || '',
-        buyQty: values.buyQty,
-        orderAmount: values.orderAmount,
+        costPrice: Number(values.costPrice ?? opt?.costPrice ?? 0),
+        salePrice,
+        buyQty,
+        orderAmount: calcOrderAmount(salePrice, buyQty),
         remark: values.remark,
       });
       if (res?.code === 200) {
@@ -174,37 +190,19 @@ export function useOrderListPage() {
     });
   };
 
-  const handleViewDetail = async (record: OrderItem) => {
+  const handleViewDetail = (record: OrderItem) => {
+    setDetailData({ ...record });
     setDetailOpen(true);
-    setDetailData(null);
-    setDetailLoading(true);
-    try {
-      const res: any = await orderListApi.getDetail(record.id);
-      if (res?.code === 200) {
-        setDetailData(res.data);
-      } else {
-        message.error(res?.message || '获取详情失败');
-        setDetailOpen(false);
-      }
-    } catch {
-      message.error('获取详情失败');
-      setDetailOpen(false);
-    } finally {
-      setDetailLoading(false);
-    }
   };
 
-  const canPayRecord = (record: OrderItem) =>
-    record.orderStatus === ORDER_STATUS.PENDING_PAY;
-  const canCancelRecord = (record: OrderItem) =>
-    record.orderStatus === ORDER_STATUS.PENDING_PAY || record.orderStatus === ORDER_STATUS.PAID;
+  const canPayRecord = (record: OrderItem) => canOrderPay(record.orderStatus);
+  const canCancelRecord = (record: OrderItem) => canOrderCancel(record.orderStatus);
 
   return {
     canList,
     canAdd,
     canPay,
     canCancel,
-    canDetail,
     list,
     loading,
     searchParams,
@@ -217,13 +215,13 @@ export function useOrderListPage() {
     goodsOptions,
     detailOpen,
     setDetailOpen,
-    detailLoading,
     detailData,
     handleSearch,
     handleReset,
     handleTableChange,
     handleAdd,
     handleGoodsChange,
+    handleBuyQtyChange,
     handleSave,
     handleConfirmPay,
     handleCancel,

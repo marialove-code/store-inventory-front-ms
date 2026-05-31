@@ -1,55 +1,111 @@
 import type {
+  AiInsightSummary,
   CategoryStockItem,
   DashboardStatItem,
+  DashboardTodoItem,
   HotProductItem,
+  OpsOverviewItem,
   SalesTrendPoint,
-  TodoItem,
 } from './types';
 
 export const mockStatCards: DashboardStatItem[] = [
   {
-    key: 'orderAmount',
-    title: '今日订单总额',
+    key: 'todaySales',
+    title: '今日销售额',
     value: 286580,
-    suffix: '元',
-    ringCompare: '较昨日环比 +12.6%',
-    yearCompare: '较去年同期 +18.3%',
+    ringCompare: '较昨日 ↑12.6%',
+    currency: true,
+  },
+  {
+    key: 'todayOrders',
+    title: '今日订单数',
+    value: 142,
+    suffix: '单',
+    ringCompare: '较昨日 ↑8.4%',
   },
   {
     key: 'stockTotal',
-    title: '总库存件数',
+    title: '当前库存总量',
     value: 42860,
     suffix: '件',
-    ringCompare: '较上月环比 +3.2%',
-    extraNote: '含在途商品 1,240 件',
+    ringCompare: '较昨日 ↓2.3%',
   },
   {
     key: 'warnCount',
-    title: '库存预警商品数',
+    title: '库存预警商品',
     value: 37,
-    suffix: '种',
-    ringCompare: '较上周环比 -5.1%',
-    extraNote: '建议补货，优先处理紧缺商品',
+    suffix: '个',
+    ringCompare: '较昨日 ↑5.1%',
+    danger: true,
+  },
+];
+
+export const mockAiInsight: AiInsightSummary = {
+  healthScore: 78,
+  replenishCount: 3,
+  slowMovingCount: 12,
+  suggestion: '建议优先关注库存预警商品',
+  analysisPath: '/stock/warn',
+};
+
+export const mockOpsOverview: OpsOverviewItem[] = [
+  {
+    key: 'redis',
+    title: 'Redis 状态',
+    status: '正常',
+    statusType: 'success',
+    metricLabel: '内存使用',
+    metricValue: '62%',
+    path: '/monitor/redis',
   },
   {
-    key: 'orderCount',
-    title: '今日订单量',
-    value: 142,
-    suffix: '单',
-    ringCompare: '较昨日环比 +8.4%',
-    extraNote: '待发货订单 23 单',
+    key: 'online',
+    title: '在线用户',
+    metricLabel: '当前在线',
+    metricValue: '12 人',
+    path: '/system/online',
+  },
+  {
+    key: 'api',
+    title: '接口调用量',
+    metricLabel: '今日调用',
+    metricValue: '18,426 次',
+    path: '/monitor/api',
   },
 ];
 
 export const mockSalesTrend7d: SalesTrendPoint[] = [
-  { date: '周一', amount: 32800 },
-  { date: '周二', amount: 35200 },
-  { date: '周三', amount: 30100 },
-  { date: '周四', amount: 38900 },
-  { date: '周五', amount: 41600 },
-  { date: '周六', amount: 37800 },
-  { date: '周日', amount: 43200 },
+  { date: '05-25', amount: 32800 },
+  { date: '05-26', amount: 35200 },
+  { date: '05-27', amount: 30100 },
+  { date: '05-28', amount: 38900 },
+  { date: '05-29', amount: 41600 },
+  { date: '05-30', amount: 37800 },
+  { date: '05-31', amount: 43200 },
 ];
+
+/** 生成模拟销售趋势（按天数） */
+function buildSalesTrend(days: number): SalesTrendPoint[] {
+  const base = 28000;
+  const result: SalesTrendPoint[] = [];
+  const now = new Date(2026, 4, 31);
+  for (let i = days - 1; i >= 0; i -= 1) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const label =
+      days <= 7
+        ? `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        : days <= 30
+          ? `${d.getMonth() + 1}/${d.getDate()}`
+          : `${d.getMonth() + 1}月`;
+    const wave = Math.sin(i * 0.45) * 6000 + Math.cos(i * 0.18) * 3200;
+    result.push({ date: label, amount: Math.round(base + wave + (days - i) * 180) });
+  }
+  return result;
+}
+
+export const mockSalesTrend30d = buildSalesTrend(30);
+export const mockSalesTrend90d = buildSalesTrend(90);
 
 export const mockCategoryStock: CategoryStockItem[] = [
   { categoryName: '机油滤芯', value: 28 },
@@ -60,24 +116,49 @@ export const mockCategoryStock: CategoryStockItem[] = [
   { categoryName: '其他', value: 7 },
 ];
 
-export const mockHotProductsTop10: HotProductItem[] = [
+export const mockHotProductsTop5: HotProductItem[] = [
   { goodsName: '全合成机油 5W-30', salesQty: 186 },
   { goodsName: '实心胎 650-10', salesQty: 162 },
   { goodsName: '机油滤芯 LF-01', salesQty: 148 },
   { goodsName: '多路阀片组件', salesQty: 132 },
   { goodsName: '刹车蹄片套装', salesQty: 118 },
-  { goodsName: '空气滤芯 AF-88', salesQty: 105 },
-  { goodsName: '液压油缸修理包', salesQty: 96 },
-  { goodsName: 'LED 大灯总成', salesQty: 88 },
-  { goodsName: '座椅总成', salesQty: 76 },
-  { goodsName: '配重块 500kg', salesQty: 64 },
 ];
 
-export const mockTodoList: TodoItem[] = [
-  { id: '1', title: '采购单 PO-20260525-001 待确认入库', docType: 'purchase', time: '今天 09:20' },
-  { id: '2', title: '出库单 SO-20260525-118 待拣货发运', docType: 'outbound', time: '今天 10:05' },
-  { id: '3', title: '退货单 RT-20260524-07 待质检确认', docType: 'return', time: '昨天 16:40' },
-  { id: '4', title: '库存盘点任务 PT-库区A 待复核', docType: 'inventory', time: '昨天 11:12' },
-  { id: '5', title: '退款申请 RF-20260524-03 待审核', docType: 'audit', time: '昨天 14:30' },
-  { id: '6', title: '调价申请 PA-20260523-02 待审核', docType: 'audit', time: '前天 09:00' },
+export const mockTodoItems: DashboardTodoItem[] = [
+  {
+    id: 'deliver',
+    title: '待发货订单',
+    count: 23,
+    statusLabel: '待处理',
+    statusColor: 'processing',
+    path: '/order/deliver',
+    icon: 'deliver',
+  },
+  {
+    id: 'pay',
+    title: '待支付订单',
+    count: 18,
+    statusLabel: '待支付',
+    statusColor: 'default',
+    path: '/order/list',
+    icon: 'pay',
+  },
+  {
+    id: 'warn',
+    title: '库存预警',
+    count: 37,
+    statusLabel: '风险',
+    statusColor: 'error',
+    path: '/stock/warn',
+    icon: 'warn',
+  },
+  {
+    id: 'receipt',
+    title: '待入库商品',
+    count: 12,
+    statusLabel: '待入库',
+    statusColor: 'warning',
+    path: '/stock/in',
+    icon: 'receipt',
+  },
 ];

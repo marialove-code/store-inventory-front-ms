@@ -15,6 +15,7 @@ interface UserTableProps {
   canChangeStatus: boolean;
   onSelectionChange: (keys: React.Key[]) => void;
   onPageChange: (page: number, pageSize: number) => void;
+  onEdit: (record: User) => void;
   onDelete: (id: string) => void;
   onResetPwd: (id: string) => void;
   onOpenRoleModal: (userId: string) => void;
@@ -33,6 +34,7 @@ export function UserTable({
   canChangeStatus,
   onSelectionChange,
   onPageChange,
+  onEdit,
   onDelete,
   onResetPwd,
   onOpenRoleModal,
@@ -84,7 +86,11 @@ export function UserTable({
       width: 380,
       render: (_, record) => (
         <Space size="small">
-          {canEdit && <Button type="link" size="small">编辑</Button>}
+          {canEdit && (
+            <Button type="link" size="small" onClick={() => onEdit(record)}>
+              编辑
+            </Button>
+          )}
           {canResetPwd && (
             <Button type="link" size="small" onClick={() => onResetPwd(record.id)}>
               重置密码

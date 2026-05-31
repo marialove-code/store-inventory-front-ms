@@ -1,22 +1,43 @@
-/** 订单状态 */
-export const ORDER_STATUS = {
-  PENDING_PAY: 'PENDING_PAY',
-  PAID: 'PAID',
-  SHIPPED: 'SHIPPED',
-  CANCELLED: 'CANCELLED',
+/**
+ * 后端订单状态枚举
+ * 0-待支付 1-已支付 2-已发货 3-已完成 4-已取消
+ */
+export const ORDER_STATUS_VALUE = {
+  PENDING_PAY: 0,
+  PAID: 1,
+  SHIPPED: 2,
+  COMPLETED: 3,
+  CANCELLED: 4,
 } as const;
 
+/** @deprecated 请使用 ORDER_STATUS_VALUE 数字；保留别名便于发货 Mock 等兼容 */
+export const ORDER_STATUS = {
+  PENDING_PAY: String(ORDER_STATUS_VALUE.PENDING_PAY),
+  PAID: String(ORDER_STATUS_VALUE.PAID),
+  SHIPPED: String(ORDER_STATUS_VALUE.SHIPPED),
+  COMPLETED: String(ORDER_STATUS_VALUE.COMPLETED),
+  CANCELLED: String(ORDER_STATUS_VALUE.CANCELLED),
+} as const;
+
+/** 筛选下拉：value 与后端 orderStatus 一致 */
 export const ORDER_STATUS_OPTIONS = [
-  { label: '待支付', value: ORDER_STATUS.PENDING_PAY },
-  { label: '已支付', value: ORDER_STATUS.PAID },
-  { label: '已发货', value: ORDER_STATUS.SHIPPED },
-  { label: '已取消', value: ORDER_STATUS.CANCELLED },
+  { label: '待支付', value: ORDER_STATUS_VALUE.PENDING_PAY },
+  { label: '已支付', value: ORDER_STATUS_VALUE.PAID },
+  { label: '已发货', value: ORDER_STATUS_VALUE.SHIPPED },
+  { label: '已完成', value: ORDER_STATUS_VALUE.COMPLETED },
+  { label: '已取消', value: ORDER_STATUS_VALUE.CANCELLED },
 ];
 
 export const ORDER_STATUS_MAP: Record<string, { text: string; color: string }> = {
+  '0': { text: '待支付', color: 'default' },
+  '1': { text: '已支付', color: 'processing' },
+  '2': { text: '已发货', color: 'success' },
+  '3': { text: '已完成', color: 'success' },
+  '4': { text: '已取消', color: 'error' },
   PENDING_PAY: { text: '待支付', color: 'default' },
   PAID: { text: '已支付', color: 'processing' },
   SHIPPED: { text: '已发货', color: 'success' },
+  COMPLETED: { text: '已完成', color: 'success' },
   CANCELLED: { text: '已取消', color: 'error' },
 };
 
