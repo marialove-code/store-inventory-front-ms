@@ -5,6 +5,7 @@ import type { RedisMonitorVo } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { ADMIN_PRIMARY } from '@/constants';
+import { buildSingleTrendOption } from '../../shared/chartTheme';
 import { normalizeTrend } from '../../shared/utils';
 import { normalizeRedisMonitor } from '../utils';
 
@@ -46,51 +47,36 @@ export function useRedisMonitorPage() {
     if (canView) loadData();
   }, [canView, loadData]);
 
-  const memoryChartConfig = useMemo(
-    () => ({
-      data: normalizeTrend(data.memoryUsageTrend, data.memoryUsage).map((p) => ({
-        time: p.time,
-        memoryUsage: p.value,
-      })),
-      xField: 'time',
-      yField: 'memoryUsage',
-      height: 280,
-      smooth: true,
-      color: ADMIN_PRIMARY,
-      axis: { y: { title: 'MB' } },
-    }),
+  const memoryChartOption = useMemo(
+    () =>
+      buildSingleTrendOption(
+        normalizeTrend(data.memoryUsageTrend, data.memoryUsage),
+        '内存使用量',
+        ADMIN_PRIMARY,
+        'MB'
+      ),
     [data]
   );
 
-  const hitRateChartConfig = useMemo(
-    () => ({
-      data: normalizeTrend(data.hitRateTrend, data.hitRate).map((p) => ({
-        time: p.time,
-        hitRate: p.value,
-      })),
-      xField: 'time',
-      yField: 'hitRate',
-      height: 280,
-      smooth: true,
-      color: '#52c41a',
-      axis: { y: { title: '%' } },
-    }),
+  const hitRateChartOption = useMemo(
+    () =>
+      buildSingleTrendOption(
+        normalizeTrend(data.hitRateTrend, data.hitRate),
+        '缓存命中率',
+        '#52c41a',
+        '%'
+      ),
     [data]
   );
 
-  const commandQpsChartConfig = useMemo(
-    () => ({
-      data: normalizeTrend(data.commandQpsTrend, data.commandQps).map((p) => ({
-        time: p.time,
-        commandQps: p.value,
-      })),
-      xField: 'time',
-      yField: 'commandQps',
-      height: 280,
-      smooth: true,
-      color: '#722ed1',
-      axis: { y: { title: 'QPS' } },
-    }),
+  const commandQpsChartOption = useMemo(
+    () =>
+      buildSingleTrendOption(
+        normalizeTrend(data.commandQpsTrend, data.commandQps),
+        '命令执行速率',
+        '#722ed1',
+        'QPS'
+      ),
     [data]
   );
 
@@ -99,8 +85,8 @@ export function useRedisMonitorPage() {
     data,
     loading,
     loadData,
-    memoryChartConfig,
-    hitRateChartConfig,
-    commandQpsChartConfig,
+    memoryChartOption,
+    hitRateChartOption,
+    commandQpsChartOption,
   };
 }

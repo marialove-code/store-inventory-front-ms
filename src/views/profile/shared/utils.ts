@@ -1,5 +1,25 @@
+import type { DataNode } from 'antd/es/tree';
 import type { Dayjs } from 'dayjs';
 import type { LoginLogItem, OperLogItem } from './types';
+
+/** 无头像时的默认网络占位图（阳光可爱风格） */
+export const DEFAULT_PROFILE_AVATAR =
+  'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=384&h=384&fit=crop&crop=faces&auto=format';
+
+/** 解析展示用头像：优先用户头像，否则使用默认网络图 */
+export function resolveProfileAvatar(avatar?: string | null) {
+  return avatar?.trim() || DEFAULT_PROFILE_AVATAR;
+}
+
+/** 统计菜单树叶子节点数量（用于展示，不新增数据字段） */
+export function countMenuTreeLeaves(nodes: DataNode[]): number {
+  return nodes.reduce((sum, node) => {
+    if (node.children?.length) {
+      return sum + countMenuTreeLeaves(node.children);
+    }
+    return sum + 1;
+  }, 0);
+}
 
 export function maskPhone(phone: string) {
   if (!phone || phone.length < 7) return phone || '-';

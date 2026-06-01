@@ -1,7 +1,8 @@
-import React from 'react';
-import { Card, Spin } from 'antd';
+﻿import React from 'react';
+import { Spin } from 'antd';
 import { NoPermissionPage } from '@/components/common';
 import { MonitorPageHeader } from '../shared/components';
+import { MONITOR_PAGE_DESCRIPTIONS } from '../shared/constants';
 import { useServerMonitorPage } from './hooks';
 import { ServerInfoCards, ServerJvmCharts, ServerSystemInfo } from './components';
 import styles from '../shared/styles.module.css';
@@ -14,18 +15,28 @@ const ServerMonitorPage: React.FC = () => {
   }
 
   return (
-    <Card bordered={false} className={styles.pageCard}>
-      <MonitorPageHeader title="Spring Boot 服务监控" loading={page.loading} onRefresh={page.loadData} />
-      <Spin spinning={page.loading}>
-        <ServerInfoCards data={page.data} />
-        <ServerJvmCharts
-          heapChartConfig={page.heapChartConfig}
-          nonHeapChartConfig={page.nonHeapChartConfig}
-          gcChartConfig={page.gcChartConfig}
-        />
-        <ServerSystemInfo data={page.data} />
+    <div className={`${styles.pageRoot} ${styles.pageRootServer}`}>
+      <MonitorPageHeader
+        description={MONITOR_PAGE_DESCRIPTIONS.server}
+        loading={page.loading}
+        onRefresh={page.loadData}
+      />
+      <Spin spinning={page.loading} wrapperClassName={styles.pageSpin}>
+        <section className={styles.rowStats}>
+          <ServerInfoCards data={page.data} />
+        </section>
+        <section className={styles.rowFlexPrimary}>
+          <ServerJvmCharts
+            heapChartOption={page.heapChartOption}
+            nonHeapChartOption={page.nonHeapChartOption}
+            gcChartOption={page.gcChartOption}
+          />
+        </section>
+        <section className={styles.rowFlexOps}>
+          <ServerSystemInfo data={page.data} />
+        </section>
       </Spin>
-    </Card>
+    </div>
   );
 };
 

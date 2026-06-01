@@ -1,60 +1,53 @@
 import React from 'react';
-import { Card, Col, Row } from 'antd';
+import { Col, Row } from 'antd';
+import { useOpenProfileModal } from '@/contexts';
 import { useProfileInfoPage } from './hooks';
 import {
   ProfileBasicCard,
-  ProfileEditModal,
   AccountSecurityCard,
-  ChangePasswordModal,
   MyPermissionCard,
   ProfileStatCards,
+  ProfileRecentLoginCard,
 } from './components';
+import dashboardStyles from '@/views/dashboard/styles.module.css';
+import { PAGE_CARD_GUTTER } from '@/views/shared/pageLayoutConstants';
 import styles from '../shared/styles.module.css';
 
 const ProfileInfoPage: React.FC = () => {
   const page = useProfileInfoPage();
+  const openProfileModal = useOpenProfileModal();
 
   return (
-    <Card bordered={false} className={styles.pageCard}>
-      <ProfileBasicCard
-        basicInfo={page.basicInfo}
-        onEdit={page.handleEditOpen}
-        beforeAvatarUpload={page.beforeAvatarUpload}
-      />
+    <div className={`${styles.pageRoot} ${styles.pageRootInfo}`}>
+      <section className={`${styles.rowBasic} ${styles.rowFull}`}>
+        <ProfileBasicCard basicInfo={page.basicInfo} onEdit={openProfileModal} />
+      </section>
 
-      <Row gutter={[16, 16]} className={`${styles.section} ${styles.equalHeightRow}`}>
-        <Col xs={24} lg={12} className={styles.equalHeightCol}>
-          <AccountSecurityCard
-            securityInfo={page.securityInfo}
-            onChangePassword={() => {
-              page.pwdForm.resetFields();
-              page.setPwdModalOpen(true);
-            }}
-            onLogoutAll={page.handleLogoutAllDevices}
-          />
-        </Col>
-        <Col xs={24} lg={12} className={styles.equalHeightCol}>
-          <MyPermissionCard permissionInfo={page.permissionInfo} />
-        </Col>
-      </Row>
+      <section className={dashboardStyles.rowStats}>
+        <ProfileStatCards
+          stats={page.workbenchStats}
+          permissionInfo={page.permissionInfo}
+          securityInfo={page.securityInfo}
+        />
+      </section>
 
-      <ProfileStatCards stats={page.workbenchStats} />
-
-      <ProfileEditModal
-        open={page.editModalOpen}
-        form={page.editForm}
-        onOk={page.handleEditSave}
-        onCancel={() => page.setEditModalOpen(false)}
-      />
-
-      <ChangePasswordModal
-        open={page.pwdModalOpen}
-        form={page.pwdForm}
-        loading={page.pwdLoading}
-        onOk={page.handleChangePassword}
-        onCancel={() => page.setPwdModalOpen(false)}
-      />
-    </Card>
+      <section className={`${dashboardStyles.rowFlexSecondary} ${styles.rowFlexSplit}`}>
+        <Row gutter={PAGE_CARD_GUTTER} className={dashboardStyles.gridRowFill}>
+          <Col xs={24} xl={12} className={dashboardStyles.gridCol}>
+            <div className={styles.profileLeftStack}>
+              <AccountSecurityCard
+                securityInfo={page.securityInfo}
+                onLogoutAll={page.handleLogoutAllDevices}
+              />
+              <ProfileRecentLoginCard list={page.recentLoginLogs} />
+            </div>
+          </Col>
+          <Col xs={24} xl={12} className={dashboardStyles.gridCol}>
+            <MyPermissionCard permissionInfo={page.permissionInfo} />
+          </Col>
+        </Row>
+      </section>
+    </div>
   );
 };
 

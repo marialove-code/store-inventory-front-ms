@@ -1,9 +1,184 @@
-.pageCard {
-  min-height: 100%;
+/* ========== 页面容器（对齐 shared/pageLayout） ========== */
+.pageRoot {
+  composes: pageRoot from '../../shared/pageLayout.module.css';
 }
 
-.section {
-  margin-bottom: 16px;
+/* 个人主页：对齐首页一屏布局 */
+.pageRootInfo {
+  composes: pageRootFullscreen from '../../shared/pageLayout.module.css';
+}
+
+/* 全宽行 */
+.rowFull {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.rowFull > :global(.ant-card),
+.rowFull > * > :global(.ant-card) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.pageRootInfo .rowBasic {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* 第二行：指标小卡（略小于首页 150px） */
+.pageRootInfo .profileStatCard {
+  height: 150px;
+}
+
+.pageRootInfo .profileStatCard :global(.ant-card-body) {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* 底部双列：左列（账号安全 + 最近登录）| 右列（我的权限） */
+.pageRootInfo .rowFlexSplit {
+  flex: 1.4 1 0;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pageRootInfo .rowFlexSplit > :global(.ant-row) {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.pageRootInfo .rowFlexSplit :global(.ant-col) {
+  height: 100%;
+}
+
+.profileLeftStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+}
+
+.profileLeftStack > :first-child {
+  flex: 0 0 auto;
+}
+
+.profileLeftStack > :last-child {
+  flex: 1 1 auto;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.profileLeftStack .recentLoginPanel {
+  flex: 1 1 auto !important;
+  min-height: 220px !important;
+  height: auto !important;
+}
+
+.profileLeftStack .recentLoginTableWrap {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow: auto;
+}
+
+.profileLeftStack .recentLoginPanel :global(.ant-table-body) {
+  overflow: visible !important;
+}
+
+/* 个人主页描边小按钮（修改信息 / 一键下线） */
+.profileOutlineBtnPrimary:global(.ant-btn) {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  color: var(--saas-primary-light) !important;
+  border-color: rgba(30, 94, 255, 0.35) !important;
+  background: var(--saas-accent-soft) !important;
+  box-shadow: none;
+}
+
+.profileOutlineBtnPrimary:global(.ant-btn:hover) {
+  color: var(--saas-primary-mid) !important;
+  border-color: var(--saas-primary-light) !important;
+  background: rgba(30, 94, 255, 0.18) !important;
+}
+
+.profileOutlineBtnPrimary :global(.anticon) {
+  color: var(--saas-primary-light) !important;
+}
+
+.profileOutlineBtnDanger:global(.ant-btn) {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  color: var(--saas-danger) !important;
+  border-color: var(--saas-danger-border-soft) !important;
+  background: var(--saas-danger-bg-soft) !important;
+  box-shadow: none;
+}
+
+.profileOutlineBtnDanger:global(.ant-btn:hover) {
+  color: var(--saas-danger-hover) !important;
+  border-color: var(--saas-danger) !important;
+  background: rgba(245, 108, 108, 0.16) !important;
+}
+
+.profileOutlineBtnDanger :global(.anticon) {
+  color: var(--saas-danger) !important;
+}
+
+.basicColRight .profileOutlineBtnPrimary {
+  margin-top: 2px;
+  align-self: flex-end;
+}
+
+.basicEditLink:global(.ant-typography) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--saas-primary-light) !important;
+  align-self: flex-end;
+  flex-shrink: 0;
+}
+
+.basicEditLink:global(.ant-typography:hover) {
+  color: var(--saas-primary-mid) !important;
+}
+
+.basicEditLink :global(.anticon) {
+  font-size: 14px;
+}
+
+/* 栅格行与全宽行共用同一内容宽度 */
+.pageRootInfo .rowStats,
+.pageRootInfo .rowFlexSplit {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.rowSection {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* 日志页保留 */
+.pageCard {
+  min-height: 100%;
 }
 
 .searchBar {
@@ -29,63 +204,216 @@
   margin-bottom: 12px;
 }
 
-.basicCard :global(.ant-card-body) {
-  padding: 24px;
+/* ========== 基础信息（对齐首页大卡片：圆角/阴影/字号/三列对齐） ========== */
+.basicPanel {
+  width: 100%;
+  height: auto !important;
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  --basic-avatar-size: 192px;
 }
 
+.basicPanel :global(.ant-card-head) {
+  min-height: 52px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--saas-divider);
+  flex-shrink: 0;
+}
+
+.basicPanel :global(.ant-card-head-title) {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--saas-text);
+}
+
+.basicPanel :global(.ant-card-body) {
+  flex: 0 0 auto !important;
+  display: block !important;
+  min-height: calc(var(--basic-avatar-size) + 32px);
+  box-sizing: border-box;
+}
+
+/* 左-中-右三列，垂直居中、等高 */
 .basicMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 48px;
+  align-items: stretch;
+  min-height: var(--basic-avatar-size);
+  box-sizing: border-box;
+}
+
+.basicCol {
   display: flex;
-  gap: 24px;
-  align-items: flex-start;
-  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--basic-avatar-size);
+  box-sizing: border-box;
+}
+
+.basicColLeft {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 48px;
+  padding-left: 20px;
+  text-align: left;
+}
+
+.basicColMid {
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  padding-inline: 8px;
+}
+
+.basicColRight {
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0;
+  text-align: right;
+}
+
+.basicColRightMain {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
 }
 
 .avatarBlock {
   display: flex;
-  flex-direction: column;
+  flex-shrink: 0;
   align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
+  justify-content: center;
 }
 
-.infoGrid {
-  flex: 1;
-  min-width: 280px;
+.avatarBlock :global(.ant-avatar) {
+  width: var(--basic-avatar-size);
+  height: var(--basic-avatar-size);
+  line-height: var(--basic-avatar-size);
+  font-size: 84px;
+  border: 2px solid rgba(30, 94, 255, 0.12);
+  background: var(--saas-accent-soft);
 }
 
-.infoActions {
+.basicUserMeta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.equalHeightRow {
-  align-items: stretch;
-}
-
-.equalHeightCol {
-  display: flex;
-}
-
-.equalHeightCol > :global(.ant-card) {
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
   flex: 1;
+  padding-left: 20px;
+}
+
+.basicUsername {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--saas-text);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  margin-bottom: 2px;
+}
+
+.basicField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   width: 100%;
+  max-width: 100%;
+}
+
+.basicFieldAlign_start {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.basicFieldAlign_center {
+  align-items: center;
+  text-align: center;
+}
+
+.basicFieldAlign_end {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.basicLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--saas-text-muted);
+  line-height: 1.4;
+}
+
+.basicValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--saas-text);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.basicFieldAlign_center .basicValue,
+.basicFieldAlign_end .basicValue {
+  width: 100%;
+}
+
+.basicFieldAlign_end .basicValue :global(.ant-tag) {
+  margin-inline-end: 0;
+}
+
+
+/* ========== 账号安全 / 我的权限（对齐首页双列 panelCard） ========== */
+.securityPanel,
+.permissionPanel {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 左列堆叠时账号安全仅占用内容高度，勿 height:100% 挤掉最近登录 */
+.profileLeftStack .securityPanel {
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+
+.securityBody {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-.equalHeightCol > :global(.ant-card) :global(.ant-card-body) {
+.securityList {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  gap: 2px;
+}
+
+.securityActions {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--saas-divider);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .securityItem {
   display: flex;
   justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px dashed var(--saas-border-subtle, #f0f0f0);
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--saas-divider);
 }
 
 .securityItem:last-child {
@@ -93,29 +421,232 @@
 }
 
 .securityLabel {
-  color: #6b7280;
+  color: var(--saas-text-muted);
+  font-size: 13px;
+  flex-shrink: 0;
 }
 
 .securityValue {
   font-weight: 500;
-  color: #111827;
+  color: var(--saas-text);
+  font-size: 13px;
+  text-align: right;
+}
+
+.permissionBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.permissionLabel {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+  line-height: 1.3;
 }
 
 .permissionRoles {
-  margin-bottom: 12px;
+  flex-shrink: 0;
+  margin-bottom: 8px;
 }
 
 .menuTreeWrap {
   flex: 1;
-  min-height: 160px;
-  max-height: 280px;
+  min-height: 0;
   overflow: auto;
-  margin-bottom: 12px;
-  padding: 8px;
-  background: var(--saas-page-bg, #f7f9fc);
+  padding: 4px 8px;
+  background: var(--saas-accent-soft);
+  border: 1px solid var(--saas-border);
   border-radius: 8px;
 }
 
+.menuTreeWrap :global(.ant-tree) {
+  font-size: 12px;
+}
+
+.menuTreeWrap :global(.ant-tree-treenode) {
+  padding: 0;
+  line-height: 1.35;
+}
+
+/* ========== 快捷入口（全宽、紧凑，对齐首页 panelCard 内边距） ========== */
+.quickEntryPanel {
+  width: 100%;
+  height: auto !important;
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+}
+
+.quickEntryPanel :global(.ant-card-head) {
+  min-height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--saas-divider);
+  flex-shrink: 0;
+}
+
+.quickEntryPanel :global(.ant-card-body) {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center;
+  padding: 2px 12px 8px !important;
+  min-height: 0;
+}
+
+.quickEntryActions {
+  width: 100%;
+}
+
+.quickEntryActions:global(.ant-space) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px !important;
+}
+
+.quickEntryActions :global(.ant-space-item) {
+  margin: 0 !important;
+}
+
+/* ========== 最近登录（全宽拉伸，保证 3 行数据完整展示） ========== */
+.recentLoginPanel {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pageRootInfo .recentLoginPanel :global(.ant-card-body) {
+  flex: 1 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 4px 12px 6px !important;
+}
+
+.recentLoginTableWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.recentLoginTableWrap :global(.ant-table-wrapper) {
+  width: 100%;
+  max-width: 100%;
+}
+
+.recentLoginTable:global(.ant-table) {
+  width: 100% !important;
+}
+
+.recentLoginPanel :global(.ant-spin-nested-loading),
+.recentLoginPanel :global(.ant-spin-container) {
+  height: 100%;
+  min-height: 0;
+}
+
+.recentLoginPanel :global(.ant-spin-container) {
+  display: flex;
+  flex-direction: column;
+}
+
+.recentLoginPanel :global(.ant-table) {
+  font-size: 12px;
+}
+
+.recentLoginPanel :global(.ant-table-wrapper) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.recentLoginPanel :global(.ant-table-container) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 表头铺满卡片宽度，消除右侧留白 */
+.recentLoginPanel :global(.ant-table-header) {
+  flex-shrink: 0;
+  overflow: hidden !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+.recentLoginPanel :global(.ant-table-header table),
+.recentLoginPanel :global(.ant-table-body table),
+.recentLoginPanel :global(.ant-table-content table) {
+  width: 100% !important;
+  table-layout: fixed;
+}
+
+.recentLoginPanel :global(.ant-table-body) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+.recentLoginPanel :global(.ant-table-thead > tr > th) {
+  padding: 5px 10px !important;
+  line-height: 1.45;
+  vertical-align: middle;
+  background: var(--saas-table-header-bg) !important;
+  color: var(--saas-text-secondary) !important;
+}
+
+.recentLoginPanel :global(.ant-table-tbody > tr > td) {
+  padding: 5px 10px !important;
+  line-height: 1.45;
+  vertical-align: middle;
+  overflow: visible;
+  color: var(--saas-text-secondary);
+  background: var(--saas-table-cell-bg);
+}
+
+.recentLoginPanel :global(.ant-table-tbody > tr:hover > td) {
+  background: var(--saas-table-cell-hover-bg) !important;
+}
+
+.recentLoginPanel :global(.ant-table-cell) {
+  overflow: visible;
+}
+
+.recentLoginPanel :global(.ant-table-cell-ellipsis) {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.recentLoginFooter {
+  padding-top: 4px;
+  margin-top: 2px;
+  border-top: 1px solid var(--saas-divider);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.recentLoginViewAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--saas-primary) !important;
+  cursor: pointer;
+}
+
+.recentLoginViewAll:hover {
+  color: var(--saas-primary-mid) !important;
+}
+
+/* ========== 日志页 ========== */
 .abnormalRow > td {
   background: rgba(255, 77, 79, 0.08) !important;
 }
@@ -124,7 +655,48 @@
   background: rgba(255, 77, 79, 0.12) !important;
 }
 
-.statCard :global(.ant-statistic-title) {
-  font-size: 13px;
-  color: #6b7280;
+/* 小屏 / 低高度：允许滚动（对齐首页回退策略） */
+@media (max-height: 820px), (max-width: 768px) {
+  .pageRootInfo {
+    height: auto;
+    min-height: calc(100vh - 60px - 48px);
+    overflow: visible;
+  }
+
+  .pageRootInfo .rowFlexSplit {
+    min-height: 280px;
+  }
+
+  .basicMain {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+    min-height: 0;
+  }
+
+  .basicCol {
+    min-height: 0;
+  }
+
+  .basicColLeft {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .basicColMid,
+  .basicColRight {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .basicFieldAlign_center,
+  .basicFieldAlign_end {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .basicColRight .profileOutlineBtnPrimary,
+  .basicColRight .basicEditLink {
+    align-self: flex-start;
+  }
 }

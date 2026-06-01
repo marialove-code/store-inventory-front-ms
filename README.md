@@ -16,7 +16,7 @@
 |------|------|
 | 框架 | React 18、React Router 6 |
 | 构建 | Vite 6、TypeScript 5.7 |
-| UI | Ant Design 5、@ant-design/plots |
+| UI | Ant Design 5、ECharts |
 | 请求 | Axios（封装 Token 刷新队列） |
 | 状态 | Zustand 全局状态管理 |
 

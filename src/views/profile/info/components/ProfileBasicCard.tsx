@@ -1,14 +1,13 @@
-import { Avatar, Button, Card, Descriptions, Tag, Upload } from 'antd';
-import { EditOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons';
-import { SAAS_CARD_STYLE } from '@/constants';
+import { Avatar, Card, Tag, Typography } from 'antd';
+import { EditOutlined } from '@ant-design/icons';
+import { DASHBOARD_CARD_STYLE } from '@/views/dashboard/constants';
 import type { ProfileBasicInfo } from '../../shared/types';
-import { maskEmail, maskPhone } from '../../shared/utils';
+import { maskEmail, maskPhone, resolveProfileAvatar } from '../../shared/utils';
 import styles from '../../shared/styles.module.css';
 
 interface ProfileBasicCardProps {
   basicInfo: ProfileBasicInfo;
   onEdit: () => void;
-  beforeAvatarUpload: Parameters<typeof Upload>[0]['beforeUpload'];
 }
 
 const statusMap: Record<string, { text: string; color: string }> = {
@@ -17,45 +16,69 @@ const statusMap: Record<string, { text: string; color: string }> = {
   LOCKED: { text: '锁定', color: 'warning' },
 };
 
-export function ProfileBasicCard({ basicInfo, onEdit, beforeAvatarUpload }: ProfileBasicCardProps) {
+type FieldAlign = 'start' | 'center' | 'end';
+
+function InfoField({
+  label,
+  value,
+  align = 'start',
+}: {
+  label: string;
+  value: React.ReactNode;
+  align?: FieldAlign;
+}) {
+  return (
+    <div className={`${styles.basicField} ${styles[`basicFieldAlign_${align}`]}`}>
+      <span className={styles.basicLabel}>{label}</span>
+      <span className={styles.basicValue}>{value}</span>
+    </div>
+  );
+}
+
+export function ProfileBasicCard({ basicInfo, onEdit }: ProfileBasicCardProps) {
   const statusMeta = statusMap[basicInfo.accountStatus] || {
     text: basicInfo.accountStatus,
     color: 'default',
   };
 
   return (
-    <Card title="基础信息" variant="borderless" style={SAAS_CARD_STYLE} className={`${styles.section} ${styles.basicCard}`}>
+    <Card
+      title="基础信息"
+      variant="borderless"
+      style={DASHBOARD_CARD_STYLE}
+      className={styles.basicPanel}
+    >
       <div className={styles.basicMain}>
-        <div className={styles.avatarBlock}>
-          <Avatar size={96} src={basicInfo.avatar || undefined} icon={<UserOutlined />} />
-          <Upload showUploadList={false} beforeUpload={beforeAvatarUpload} accept="image/*">
-            <Button icon={<UploadOutlined />} size="small">
-              上传头像
-            </Button>
-          </Upload>
+        <div className={`${styles.basicCol} ${styles.basicColLeft}`}>
+          <div className={styles.avatarBlock}>
+            <Avatar src={resolveProfileAvatar(basicInfo.avatar)} />
+          </div>
+          <div className={styles.basicUserMeta}>
+            <div className={styles.basicUsername}>{basicInfo.username}</div>
+            <InfoField label="邮箱" value={maskEmail(basicInfo.email)} />
+            <InfoField label="创建时间" value={basicInfo.createTime} />
+          </div>
         </div>
 
-        <div className={styles.infoGrid}>
-          <Descriptions column={{ xs: 1, sm: 2, md: 3 }} size="small">
-            <Descriptions.Item label="用户昵称">{basicInfo.username}</Descriptions.Item>
-            <Descriptions.Item label="登录账号">{basicInfo.account}</Descriptions.Item>
-            <Descriptions.Item label="手机号">{maskPhone(basicInfo.phone)}</Descriptions.Item>
-            <Descriptions.Item label="邮箱">{maskEmail(basicInfo.email)}</Descriptions.Item>
-            <Descriptions.Item label="所属角色">{basicInfo.roleName}</Descriptions.Item>
-            <Descriptions.Item label="账号状态">
-              <Tag color={statusMeta.color}>{statusMeta.text}</Tag>
-            </Descriptions.Item>
-            <Descriptions.Item label="账号创建时间">{basicInfo.createTime}</Descriptions.Item>
-            <Descriptions.Item label="最后登录时间" span={2}>
-              {basicInfo.lastLoginTime}
-            </Descriptions.Item>
-          </Descriptions>
+        <div className={`${styles.basicCol} ${styles.basicColMid}`}>
+          <InfoField label="登录账号" value={basicInfo.account} align="center" />
+          <InfoField label="所属角色" value={basicInfo.roleName} align="center" />
+          <InfoField label="最后登录" value={basicInfo.lastLoginTime} align="center" />
         </div>
 
-        <div className={styles.infoActions}>
-          <Button type="primary" icon={<EditOutlined />} onClick={onEdit}>
-            编辑信息
-          </Button>
+        <div className={`${styles.basicCol} ${styles.basicColRight}`}>
+          <div className={styles.basicColRightMain}>
+            <InfoField label="手机号" value={maskPhone(basicInfo.phone)} align="end" />
+            <InfoField
+              label="账号状态"
+              value={<Tag color={statusMeta.color}>{statusMeta.text}</Tag>}
+              align="end"
+            />
+          </div>
+          <Typography.Link className={styles.basicEditLink} onClick={onEdit}>
+            <EditOutlined />
+            修改信息
+          </Typography.Link>
         </div>
       </div>
     </Card>

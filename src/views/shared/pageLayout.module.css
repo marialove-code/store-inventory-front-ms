@@ -1,0 +1,44 @@
+/**
+ * 业务页内容区容器（与列表页 Card 同宽、同间距基准）
+ */
+.pageRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+/** 一屏看板（首页 / 监控 / 个人主页）：抵消 Content 内边距，避免页面级滚动条 */
+.pageRootFullscreen {
+  composes: pageRoot;
+  margin: -4px 0 -16px;
+  min-height: 0;
+  height: calc(100vh - 60px - 48px);
+  overflow: hidden;
+}
+
+/** Row gutter=[16,16]：仅横向负边距撑满宽度，纵向间距交给 gutter / pageRoot gap */
+.pageGridRow {
+  margin-left: -8px !important;
+  margin-right: -8px !important;
+}
+
+.pageGridRowFill {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  margin-left: -8px !important;
+  margin-right: -8px !important;
+  align-items: stretch;
+}
+
+.pageGridCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}

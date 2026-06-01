@@ -16,14 +16,13 @@ export function DashboardOpsRow({ items }: DashboardOpsRowProps) {
   const navigate = useNavigate();
 
   return (
-    <Row gutter={[24, 24]} className={styles.gridRowFill}>
+    <Row gutter={[16, 16]} className={styles.gridRowFill}>
       {items.map((item) => (
         <Col xs={24} md={8} key={item.key} className={styles.gridCol}>
           <Card
             variant="borderless"
             style={DASHBOARD_CARD_STYLE}
             className={`${styles.opsCard} ${item.path ? styles.opsCardClickable : ''}`}
-            styles={{ body: { padding: '16px 18px', height: '100%' } }}
             onClick={item.path ? () => navigate(item.path!) : undefined}
           >
             <div className={styles.opsHead}>

@@ -48,3 +48,17 @@ export function statusTagColor(status: string) {
   if (s === 'WARN' || s === 'WARNING') return 'warning';
   return 'default';
 }
+
+/** 解析运行时长字符串为分钟数（用于派生指标） */
+export function parseUptimeMinutes(uptime: string): number {
+  if (!uptime) return 60;
+  const day = uptime.match(/(\d+)\s*天/);
+  const hour = uptime.match(/(\d+)\s*小时/);
+  const min = uptime.match(/(\d+)\s*分/);
+  let total = 0;
+  if (day) total += Number(day[1]) * 24 * 60;
+  if (hour) total += Number(hour[1]) * 60;
+  if (min) total += Number(min[1]);
+  if (!total && /^\d+$/.test(uptime.trim())) total = Number(uptime);
+  return total > 0 ? total : 60;
+}

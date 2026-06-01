@@ -21,7 +21,7 @@ export function DashboardBusinessRow({
   todoList,
 }: DashboardBusinessRowProps) {
   return (
-    <Row gutter={[24, 24]} className={styles.gridRowFill}>
+    <Row gutter={[16, 16]} className={styles.gridRowFill}>
       <Col xs={24} xl={17} className={styles.gridCol}>
         <Card
           title="销售趋势分析"

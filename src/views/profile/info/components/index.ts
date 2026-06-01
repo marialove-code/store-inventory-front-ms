@@ -3,4 +3,4 @@ export { ProfileEditModal } from './ProfileEditModal';
 export { AccountSecurityCard } from './AccountSecurityCard';
 export { ChangePasswordModal } from './ChangePasswordModal';
 export { MyPermissionCard } from './MyPermissionCard';
-export { ProfileStatCards } from './ProfileStatCards';
+export { ProfileStatCards, ProfileRecentLoginCard } from './ProfileStatCards';

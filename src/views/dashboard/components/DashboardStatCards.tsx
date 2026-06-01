@@ -28,14 +28,13 @@ interface DashboardStatCardsProps {
 /** 第一行：4 个业务指标 + 1 个 AI 建议（5 列等宽） */
 export function DashboardStatCards({ items, aiInsight }: DashboardStatCardsProps) {
   return (
-    <Row gutter={[24, 24]} className={styles.gridRow}>
+    <Row gutter={[16, 16]} className={styles.gridRow}>
       {items.map((item) => (
         <Col xs={24} sm={12} flex="1 1 0" key={item.key} className={styles.gridCol}>
           <Card
             variant="borderless"
             style={DASHBOARD_CARD_STYLE}
             className={`${styles.statCard} ${item.danger ? styles.statCardDanger : ''}`}
-            styles={{ body: { padding: '16px 18px', height: '100%' } }}
           >
             <div className={styles.statHead}>
               <Text className={styles.statTitle}>{item.title}</Text>
@@ -43,7 +42,7 @@ export function DashboardStatCards({ items, aiInsight }: DashboardStatCardsProps
             </div>
             <div className={styles.statValue}>
               <span
-                className={`${styles.statNumber} ${item.danger ? styles.statNumberDanger : ''} ${item.currency ? styles.statNumberPrimary : ''}`}
+                className={`${styles.statNumber} ${item.danger ? styles.statNumberDanger : ''}`}
               >
                 {item.currency && typeof item.value === 'number'
                   ? formatCurrency(item.value)

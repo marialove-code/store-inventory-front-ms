@@ -12,7 +12,7 @@ interface DashboardAnalysisRowProps {
 /** 第三行：热销 TOP5（60%）+ 分类占比（40%），高度 320px */
 export function DashboardAnalysisRow({ hotBarOption, categoryPieOption }: DashboardAnalysisRowProps) {
   return (
-    <Row gutter={[24, 24]} className={styles.gridRowFill}>
+    <Row gutter={[16, 16]} className={styles.gridRowFill}>
       <Col xs={24} xl={14} className={styles.gridCol}>
         <Card
           title="热销商品 TOP5"

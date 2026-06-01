@@ -38,7 +38,7 @@ import ImgCrop from 'antd-img-crop';
 import { APP_TITLE } from '@/constants';
 import styles from './AdminLayout.module.css';
 import { authApi, menuApi, userApi } from '@/api';
-import { LoginUserContext } from '@/contexts';
+import { LoginUserContext, ProfileModalContext } from '@/contexts';
 import { HeaderBrand } from '@/components/brand';
 import useThemeStore from '@/store/useThemeStore';
 import { resolveMenuIcon } from './menuIcons';
@@ -317,9 +317,11 @@ export default function AdminLayout() {
 
         <Layout className={styles.mainWrap} style={{ marginLeft: siderWidth }}>
           <Content className={`${styles.content} saas-scroll saas-content-enter`}>
-            <LoginUserContext.Provider value={loginUser}>
-              <Outlet />
-            </LoginUserContext.Provider>
+            <ProfileModalContext.Provider value={openProfile}>
+              <LoginUserContext.Provider value={loginUser}>
+                <Outlet />
+              </LoginUserContext.Provider>
+            </ProfileModalContext.Provider>
           </Content>
         </Layout>
       </Layout>

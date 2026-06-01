@@ -5,6 +5,7 @@ import type { ServerMonitorVo } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { ADMIN_PRIMARY } from '@/constants';
+import { buildSingleTrendOption } from '../../shared/chartTheme';
 import { normalizeTrend } from '../../shared/utils';
 import { normalizeServerMonitor } from '../utils';
 
@@ -46,51 +47,36 @@ export function useServerMonitorPage() {
     if (canView) loadData();
   }, [canView, loadData]);
 
-  const heapChartConfig = useMemo(
-    () => ({
-      data: normalizeTrend(data.heapUsedTrend, data.heapUsed).map((p) => ({
-        time: p.time,
-        heapUsed: p.value,
-      })),
-      xField: 'time',
-      yField: 'heapUsed',
-      height: 280,
-      smooth: true,
-      color: ADMIN_PRIMARY,
-      axis: { y: { title: 'MB' } },
-    }),
+  const heapChartOption = useMemo(
+    () =>
+      buildSingleTrendOption(
+        normalizeTrend(data.heapUsedTrend, data.heapUsed),
+        '堆内存使用',
+        ADMIN_PRIMARY,
+        'MB'
+      ),
     [data]
   );
 
-  const nonHeapChartConfig = useMemo(
-    () => ({
-      data: normalizeTrend(data.nonHeapUsedTrend, data.nonHeapUsed).map((p) => ({
-        time: p.time,
-        nonHeapUsed: p.value,
-      })),
-      xField: 'time',
-      yField: 'nonHeapUsed',
-      height: 280,
-      smooth: true,
-      color: '#13c2c2',
-      axis: { y: { title: 'MB' } },
-    }),
+  const nonHeapChartOption = useMemo(
+    () =>
+      buildSingleTrendOption(
+        normalizeTrend(data.nonHeapUsedTrend, data.nonHeapUsed),
+        '非堆内存使用',
+        '#13c2c2',
+        'MB'
+      ),
     [data]
   );
 
-  const gcChartConfig = useMemo(
-    () => ({
-      data: normalizeTrend(data.gcCountTrend, data.gcCount).map((p) => ({
-        time: p.time,
-        gcCount: p.value,
-      })),
-      xField: 'time',
-      yField: 'gcCount',
-      height: 280,
-      smooth: true,
-      color: '#fa8c16',
-      axis: { y: { title: '次' } },
-    }),
+  const gcChartOption = useMemo(
+    () =>
+      buildSingleTrendOption(
+        normalizeTrend(data.gcCountTrend, data.gcCount),
+        'GC 次数',
+        '#fa8c16',
+        '次'
+      ),
     [data]
   );
 
@@ -99,8 +85,8 @@ export function useServerMonitorPage() {
     data,
     loading,
     loadData,
-    heapChartConfig,
-    nonHeapChartConfig,
-    gcChartConfig,
+    heapChartOption,
+    nonHeapChartOption,
+    gcChartOption,
   };
 }

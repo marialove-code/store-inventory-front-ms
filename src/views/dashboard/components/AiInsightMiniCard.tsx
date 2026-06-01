@@ -20,7 +20,6 @@ export function AiInsightMiniCard({ data }: AiInsightMiniCardProps) {
       variant="borderless"
       style={DASHBOARD_CARD_STYLE}
       className={styles.aiInsightCard}
-      styles={{ body: { padding: '14px 16px', height: '100%' } }}
     >
       <div className={styles.aiInsightHead}>
         <span className={styles.aiInsightTitle}>

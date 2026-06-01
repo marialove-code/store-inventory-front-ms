@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
+import useThemeStore from '@/store/useThemeStore';
+import { getDashboardChartTheme } from '@/views/shared/chartTheme';
 import {
   CHART_BLUE,
   CHART_BLUE_PALETTE,
@@ -17,12 +19,6 @@ import {
   mockTodoItems,
 } from '../mockData';
 
-const axisStyle = {
-  axisLine: { lineStyle: { color: '#e5e7eb' } },
-  axisLabel: { color: '#6b7280', fontSize: 11 },
-  splitLine: { lineStyle: { color: '#f0f2f5', type: 'dashed' as const } },
-};
-
 const trendDataMap: Record<SalesTrendPeriod, typeof mockSalesTrend7d> = {
   '7d': mockSalesTrend7d,
   '30d': mockSalesTrend30d,
@@ -31,10 +27,17 @@ const trendDataMap: Record<SalesTrendPeriod, typeof mockSalesTrend7d> = {
 
 export function useDashboardPage() {
   const [salesPeriod, setSalesPeriod] = useState<SalesTrendPeriod>('7d');
+  const themeMode = useThemeStore((s) => s.mode);
 
   const salesTrendData = trendDataMap[salesPeriod];
 
   const salesTrendOption: EChartsOption = useMemo(() => {
+    const chart = getDashboardChartTheme(themeMode);
+    const axisStyle = {
+      axisLine: { lineStyle: { color: chart.axisLine } },
+      axisLabel: { color: chart.axisLabel, fontSize: 11 },
+      splitLine: { lineStyle: { color: chart.splitLine, type: 'dashed' as const } },
+    };
     const dates = salesTrendData.map((d) => d.date);
     const amounts = salesTrendData.map((d) => d.amount);
     const labelInterval = salesPeriod === '7d' ? 0 : salesPeriod === '30d' ? 4 : 8;
@@ -43,11 +46,11 @@ export function useDashboardPage() {
       color: [CHART_BLUE],
       tooltip: {
         trigger: 'axis',
-        backgroundColor: 'rgba(255,255,255,0.98)',
-        borderColor: '#e5e7eb',
+        backgroundColor: chart.tooltipBg,
+        borderColor: chart.tooltipBorder,
         borderWidth: 1,
         padding: [10, 14],
-        textStyle: { color: '#374151', fontSize: 12 },
+        textStyle: { color: chart.text, fontSize: 12 },
         formatter: (params: unknown) => {
           const list = params as { axisValue: string; data: number }[];
           const p = list[0];
@@ -82,7 +85,7 @@ export function useDashboardPage() {
           symbolSize: salesPeriod === '7d' ? 6 : 0,
           showSymbol: salesPeriod === '7d',
           lineStyle: { width: 2, color: CHART_BLUE },
-          itemStyle: { color: CHART_BLUE, borderColor: '#fff', borderWidth: 2 },
+          itemStyle: { color: CHART_BLUE, borderColor: chart.itemBorder, borderWidth: 2 },
           areaStyle: {
             color: {
               type: 'linear',
@@ -100,10 +103,11 @@ export function useDashboardPage() {
         },
       ],
     };
-  }, [salesPeriod, salesTrendData]);
+  }, [salesPeriod, salesTrendData, themeMode]);
 
-  const categoryPieOption: EChartsOption = useMemo(
-    () => ({
+  const categoryPieOption: EChartsOption = useMemo(() => {
+    const chart = getDashboardChartTheme(themeMode);
+    return {
       color: CHART_BLUE_PALETTE,
       tooltip: {
         trigger: 'item',
@@ -116,7 +120,7 @@ export function useDashboardPage() {
         itemWidth: 8,
         itemHeight: 8,
         itemGap: 10,
-        textStyle: { color: '#6b7280', fontSize: 12 },
+        textStyle: { color: chart.muted, fontSize: 12 },
         formatter: (name: string) => {
           const item = mockCategoryStock.find((c) => c.categoryName === name);
           if (!item) return name;
@@ -131,10 +135,10 @@ export function useDashboardPage() {
           radius: ['52%', '76%'],
           center: ['36%', '50%'],
           avoidLabelOverlap: true,
-          itemStyle: { borderColor: '#fff', borderWidth: 2 },
+          itemStyle: { borderColor: chart.pieBorder, borderWidth: 2 },
           label: { show: false },
           emphasis: {
-            label: { show: true, fontSize: 12, fontWeight: 600 },
+            label: { show: true, fontSize: 12, fontWeight: 600, color: chart.text },
           },
           data: mockCategoryStock.map((item) => ({
             name: item.categoryName,
@@ -142,17 +146,25 @@ export function useDashboardPage() {
           })),
         },
       ],
-    }),
-    []
-  );
+    };
+  }, [themeMode]);
 
   const hotBarOption: EChartsOption = useMemo(() => {
+    const chart = getDashboardChartTheme(themeMode);
+    const axisStyle = {
+      axisLine: { lineStyle: { color: chart.axisLine } },
+      axisLabel: { color: chart.axisLabel, fontSize: 11 },
+      splitLine: { lineStyle: { color: chart.splitLine, type: 'dashed' as const } },
+    };
     const sorted = [...mockHotProductsTop5].sort((a, b) => b.salesQty - a.salesQty);
     return {
       color: [CHART_BLUE],
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
+        backgroundColor: chart.tooltipBg,
+        borderColor: chart.tooltipBorder,
+        textStyle: { color: chart.text, fontSize: 12 },
         formatter: (params: unknown) => {
           const list = params as { name: string; data: number }[];
           const p = list[0];
@@ -166,8 +178,7 @@ export function useDashboardPage() {
         data: sorted.map((i) => i.goodsName),
         axisLine: axisStyle.axisLine,
         axisLabel: {
-          color: '#6b7280',
-          fontSize: 11,
+          ...axisStyle.axisLabel,
           interval: 0,
           width: 72,
           overflow: 'truncate',
@@ -188,7 +199,7 @@ export function useDashboardPage() {
           label: {
             show: true,
             position: 'top',
-            color: '#374151',
+            color: chart.text,
             fontSize: 12,
             fontWeight: 600,
             formatter: '{c}',
@@ -210,7 +221,7 @@ export function useDashboardPage() {
         },
       ],
     };
-  }, []);
+  }, [themeMode]);
 
   return {
     statCards: mockStatCards,

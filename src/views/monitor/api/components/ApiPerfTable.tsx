@@ -1,40 +1,113 @@
-import { Button, Table, Tag } from 'antd';
+﻿import { useEffect, useMemo, useState } from 'react';
+import { Button, Card, Progress, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { EyeOutlined } from '@ant-design/icons';
 import type { ApiPerfItem } from '@/api';
-import { API_STATUS_MAP } from '../../shared/constants';
+import { API_STATUS_MAP, MONITOR_CARD_STYLE } from '../../shared/constants';
 import { formatMs } from '../../shared/utils';
+import styles from '../../shared/styles.module.css';
+
+type ApiQuickFilterKey = 'all' | 'normal' | 'slow' | 'error';
+
+const QUICK_FILTERS: { key: ApiQuickFilterKey; label: string }[] = [
+  { key: 'all', label: '全部' },
+  { key: 'normal', label: '正常' },
+  { key: 'slow', label: '缓慢' },
+  { key: 'error', label: '异常' },
+];
+
+const TIME_BUCKETS = [
+  { label: '0-100ms', min: 0, max: 100 },
+  { label: '100-300ms', min: 100, max: 300 },
+  { label: '300-500ms', min: 300, max: 500 },
+  { label: '500ms+', min: 500, max: Infinity },
+];
+
+function buildDistribution(list: ApiPerfItem[]) {
+  const counts = TIME_BUCKETS.map(() => 0);
+  list.forEach((item) => {
+    const idx = TIME_BUCKETS.findIndex((b) => item.avgTime >= b.min && item.avgTime < b.max);
+    if (idx >= 0) counts[idx] += item.requestCount;
+  });
+  const total = counts.reduce((s, n) => s + n, 0) || 1;
+  return TIME_BUCKETS.map((b, i) => ({
+    label: b.label,
+    count: counts[i],
+    percent: Math.round((counts[i] / total) * 100),
+  }));
+}
+
+interface ApiResponseDistributionProps {
+  list: ApiPerfItem[];
+}
+
+/** 响应时间分布侧栏 */
+export function ApiResponseDistribution({ list }: ApiResponseDistributionProps) {
+  const distribution = useMemo(() => buildDistribution(list), [list]);
+
+  return (
+    <Card title="响应时间分布" variant="borderless" style={MONITOR_CARD_STYLE} className={styles.panelCard}>
+      <div className={styles.distributionBody}>
+        {distribution.map((item) => (
+          <div key={item.label} className={styles.distributionItem}>
+            <div className={styles.distributionMeta}>
+              <span>{item.label}</span>
+              <span>
+                {item.count} 次 · {item.percent}%
+              </span>
+            </div>
+            <Progress percent={item.percent} strokeColor="#1E5EFF" showInfo={false} size="small" />
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
 
 interface ApiPerfTableProps {
   list: ApiPerfItem[];
   loading: boolean;
   onViewDetail: (record: ApiPerfItem) => void;
+  showDistribution?: boolean;
 }
 
-export function ApiPerfTable({ list, loading, onViewDetail }: ApiPerfTableProps) {
+export function ApiPerfTable({ list, loading, onViewDetail, showDistribution = true }: ApiPerfTableProps) {
+  const [quickFilter, setQuickFilter] = useState<ApiQuickFilterKey>('all');
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10 });
+
+  const filteredList = useMemo(() => {
+    if (quickFilter === 'all') return list;
+    const status = quickFilter === 'normal' ? 'NORMAL' : quickFilter === 'slow' ? 'SLOW' : 'ERROR';
+    return list.filter((item) => item.status === status);
+  }, [list, quickFilter]);
+
+  useEffect(() => {
+    setPagination((p) => ({ ...p, current: 1 }));
+  }, [quickFilter, list.length]);
+
   const columns: ColumnsType<ApiPerfItem> = [
     {
       title: '#',
       key: 'index',
-      width: 60,
-      render: (_, __, index) => index + 1,
+      width: 56,
+      render: (_, __, index) => (pagination.current - 1) * pagination.pageSize + index + 1,
     },
-    { title: '接口路径 apiPath', dataIndex: 'apiPath', key: 'apiPath', ellipsis: true },
-    { title: '请求数 requestCount', dataIndex: 'requestCount', key: 'requestCount', width: 120 },
-    { title: '成功数 successCount', dataIndex: 'successCount', key: 'successCount', width: 120 },
-    { title: '失败数 failCount', dataIndex: 'failCount', key: 'failCount', width: 100 },
+    { title: '接口路径', dataIndex: 'apiPath', key: 'apiPath', ellipsis: true },
+    { title: '请求数', dataIndex: 'requestCount', key: 'requestCount', width: 96 },
+    { title: '成功数', dataIndex: 'successCount', key: 'successCount', width: 96 },
+    { title: '失败数', dataIndex: 'failCount', key: 'failCount', width: 88 },
     {
-      title: '平均耗时 avgTime',
+      title: '平均耗时',
       dataIndex: 'avgTime',
       key: 'avgTime',
-      width: 120,
+      width: 100,
       render: (v: number) => formatMs(v),
     },
     {
-      title: '状态 status',
+      title: '状态',
       dataIndex: 'status',
       key: 'status',
-      width: 100,
+      width: 80,
       render: (status: string) => {
         const meta = API_STATUS_MAP[status] || { text: status || '-', color: 'default' };
         return <Tag color={meta.color}>{meta.text}</Tag>;
@@ -43,7 +116,7 @@ export function ApiPerfTable({ list, loading, onViewDetail }: ApiPerfTableProps)
     {
       title: '操作',
       key: 'action',
-      width: 100,
+      width: 88,
       fixed: 'right',
       render: (_, record) => (
         <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
@@ -54,14 +127,45 @@ export function ApiPerfTable({ list, loading, onViewDetail }: ApiPerfTableProps)
   ];
 
   return (
-    <Table<ApiPerfItem>
-      rowKey="id"
-      columns={columns}
-      dataSource={list}
-      loading={loading}
-      scroll={{ x: 1000 }}
-      pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (t) => `共 ${t} 条` }}
-      size="middle"
-    />
+    <Card
+      title="接口性能统计"
+      variant="borderless"
+      style={MONITOR_CARD_STYLE}
+      className={`${styles.panelCard} ${styles.listPanel}`}
+    >
+      {showDistribution && <ApiResponseDistribution list={list} />}
+
+      <div className={styles.listPanelBody}>
+        <div className={styles.filterTagRow}>
+          <span className={styles.filterTagLabel}>快捷筛选：</span>
+          {QUICK_FILTERS.map((f) => (
+            <Tag.CheckableTag
+              key={f.key}
+              checked={quickFilter === f.key}
+              onChange={() => setQuickFilter(f.key)}
+            >
+              {f.label}
+            </Tag.CheckableTag>
+          ))}
+        </div>
+
+        <div className={styles.tableWrap}>
+          <Table<ApiPerfItem>
+            rowKey="id"
+            columns={columns}
+            dataSource={filteredList}
+            loading={loading}
+            scroll={{ x: 1100 }}
+            pagination={{
+              ...pagination,
+              total: filteredList.length,
+              showSizeChanger: true,
+              showTotal: (t) => `共 ${t} 条`,
+              onChange: (current, pageSize) => setPagination({ current, pageSize }),
+            }}
+          />
+        </div>
+      </div>
+    </Card>
   );
 }

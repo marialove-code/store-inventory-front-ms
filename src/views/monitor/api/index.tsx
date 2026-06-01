@@ -1,9 +1,17 @@
-import React from 'react';
-import { Card, Spin } from 'antd';
+﻿import React from 'react';
+import { Button, Col, Row, Spin } from 'antd';
+import { ReloadOutlined } from '@ant-design/icons';
 import { NoPermissionPage } from '@/components/common';
-import { MonitorPageHeader } from '../shared/components';
 import { useApiMonitorPage } from './hooks';
-import { ApiSearchBar, ApiSummaryCards, ApiTrendChart, ApiPerfTable, ApiDetailModal } from './components';
+import {
+  ApiSearchBar,
+  ApiSummaryCards,
+  ApiTrendChart,
+  ApiPerfTable,
+  ApiResponseDistribution,
+  ApiDetailModal,
+} from './components';
+import { PAGE_CARD_GUTTER } from '@/views/shared/pageLayoutConstants';
 import styles from '../shared/styles.module.css';
 
 const ApiMonitorPage: React.FC = () => {
@@ -14,25 +22,53 @@ const ApiMonitorPage: React.FC = () => {
   }
 
   return (
-    <Card bordered={false} className={styles.pageCard}>
-      <MonitorPageHeader title="接口调用监控" loading={page.loading} onRefresh={() => page.loadData()} />
-      <ApiSearchBar
-        searchParams={page.searchParams}
-        setSearchParams={page.setSearchParams}
-        onSearch={page.handleSearch}
-        onReset={page.handleReset}
-      />
-      <Spin spinning={page.loading}>
-        <ApiSummaryCards summary={page.data.summary} />
-        <ApiTrendChart trendChartConfig={page.trendChartConfig} />
-        <ApiPerfTable list={page.data.apiList} loading={page.loading} onViewDetail={page.handleViewDetail} />
+    <div className={`${styles.pageRoot} ${styles.pageRootApi}`}>
+      <header className={styles.apiToolbar}>
+        <ApiSearchBar
+          searchParams={page.searchParams}
+          setSearchParams={page.setSearchParams}
+          onSearch={page.handleSearch}
+          onReset={page.handleReset}
+        />
+        <Button
+          type="primary"
+          icon={<ReloadOutlined />}
+          loading={page.loading}
+          onClick={() => page.loadData()}
+          className={styles.apiToolbarRefresh}
+        >
+          刷新数据
+        </Button>
+      </header>
+      <Spin spinning={page.loading} wrapperClassName={styles.pageSpin}>
+        <section className={styles.rowStats}>
+          <ApiSummaryCards summary={page.data.summary} requestTrend={page.data.requestTrend} />
+        </section>
+        <section className={styles.rowFlexPrimary}>
+          <Row gutter={PAGE_CARD_GUTTER} className={`${styles.gridRow} ${styles.gridRowFill}`}>
+            <Col xs={24} lg={12} className={styles.gridCol}>
+              <ApiTrendChart trendChartOption={page.trendChartOption} />
+            </Col>
+            <Col xs={24} lg={12} className={styles.gridCol}>
+              <ApiResponseDistribution list={page.data.apiList} />
+            </Col>
+          </Row>
+        </section>
+        <section className={styles.rowFlexSecondary}>
+          <ApiPerfTable
+            list={page.data.apiList}
+            loading={page.loading}
+            onViewDetail={page.handleViewDetail}
+            showDistribution={false}
+          />
+        </section>
       </Spin>
       <ApiDetailModal
         open={page.detailOpen}
         record={page.detailRecord}
         onClose={() => page.setDetailOpen(false)}
       />
-    </Card>
+    </div>
   );
 };
 

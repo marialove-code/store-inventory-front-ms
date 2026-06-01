@@ -10,7 +10,6 @@
     "export:logo": "tsx scripts/export-logo-svg.mjs"
   },
   "dependencies": {
-    "@ant-design/plots": "^2.3.3",
     "antd": "^5.24.8",
     "antd-img-crop": "^4.30.0",
     "axios": "^1.16.0",

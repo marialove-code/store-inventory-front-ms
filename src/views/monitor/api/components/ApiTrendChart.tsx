@@ -1,24 +1,22 @@
-import { Card } from 'antd';
-import { Line } from '@ant-design/plots';
-import { SAAS_CARD_STYLE } from '@/constants';
+﻿import { Card } from 'antd';
+import { MONITOR_CARD_STYLE } from '../../shared/constants';
+import { EChartPanel } from '../../shared/components';
 import type { useApiMonitorPage } from '../hooks/useApiMonitorPage';
 import styles from '../../shared/styles.module.css';
 
 interface ApiTrendChartProps {
-  trendChartConfig: ReturnType<typeof useApiMonitorPage>['trendChartConfig'];
+  trendChartOption: ReturnType<typeof useApiMonitorPage>['trendChartOption'];
 }
 
-export function ApiTrendChart({ trendChartConfig }: ApiTrendChartProps) {
+export function ApiTrendChart({ trendChartOption }: ApiTrendChartProps) {
   return (
     <Card
       title="请求量趋势（按时间统计请求数）"
       variant="borderless"
-      style={SAAS_CARD_STYLE}
-      className={styles.sectionRow}
+      style={MONITOR_CARD_STYLE}
+      className={styles.panelCard}
     >
-      <div className={styles.chartWrap}>
-        <Line {...trendChartConfig} />
-      </div>
+      <EChartPanel option={trendChartOption} autoHeight />
     </Card>
   );
 }

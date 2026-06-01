@@ -5,11 +5,9 @@ import { SAAS_CARD_STYLE } from '@/constants';
 export const CHART_BLUE = '#1E5EFF';
 export const CHART_BLUE_PALETTE = ['#1E5EFF', '#3B82FF', '#5EA8FF', '#8EBFFF', '#B7D9FF', '#DCE6FF'];
 
-/** 首页卡片样式：16px 圆角 + 极轻阴影 */
+/** 看板卡片样式：与列表页 .saas-app .ant-card 一致 */
 export const DASHBOARD_CARD_STYLE: CSSProperties = {
   ...SAAS_CARD_STYLE,
-  borderRadius: 16,
-  boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
 };
 
 /** 销售趋势周期 */

@@ -1,14 +1,6 @@
-/* ========== 页面容器：自适应填满视口 ========== */
+/* ========== 页面容器：一屏铺满、无纵向滚动 ========== */
 .pageRoot {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  background: #f5f7fb;
-  margin: -4px -8px -16px;
-  /* 顶栏 60px + 上下内边距各 24px */
-  min-height: calc(100vh - 60px - 48px);
-  height: calc(100vh - 60px - 48px);
-  box-sizing: border-box;
+  composes: pageRootFullscreen from '../shared/pageLayout.module.css';
 }
 
 /* 第一行：固定高度 */
@@ -41,24 +33,21 @@
   min-width: 0;
 }
 
-/* ========== 行 / 列 ========== */
+/* ========== 行 / 列（gutter 16 全宽对齐） ========== */
 .gridRow {
-  margin: 0 !important;
+  composes: pageGridRow from '../shared/pageLayout.module.css';
+  margin-left: -8px !important;
+  margin-right: -8px !important;
 }
 
 .gridRowFill {
-  flex: 1;
-  min-height: 0;
-  height: 100%;
-  margin: 0 !important;
-  align-items: stretch;
+  composes: pageGridRowFill from '../shared/pageLayout.module.css';
+  margin-left: -8px !important;
+  margin-right: -8px !important;
 }
 
 .gridCol {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
+  composes: pageGridCol from '../shared/pageLayout.module.css';
 }
 
 .rowFlexPrimary .gridCol,
@@ -80,14 +69,14 @@
 .panelCard :global(.ant-card-head) {
   min-height: 44px;
   padding: 0 16px;
-  border-bottom: 1px solid #f0f2f5;
+  border-bottom: 1px solid var(--saas-divider);
   flex-shrink: 0;
 }
 
 .panelCard :global(.ant-card-head-title) {
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--saas-text);
 }
 
 .panelCard :global(.ant-card-extra) {
@@ -120,6 +109,12 @@
   transition: box-shadow 0.2s ease;
 }
 
+.statCard :global(.ant-card-body) {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px 18px !important;
+}
+
 .statCard:hover {
   box-shadow: 0 4px 12px rgba(30, 94, 255, 0.06);
 }
@@ -127,6 +122,11 @@
 .statCardDanger {
   background: linear-gradient(135deg, #fffafa 0%, #ffffff 100%) !important;
   border-color: rgba(239, 68, 68, 0.12) !important;
+}
+
+:global(html[data-theme='dark']) .statCardDanger {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(30, 36, 46, 0.92) 100%) !important;
+  border-color: rgba(239, 68, 68, 0.28) !important;
 }
 
 .statCardDanger:hover {
@@ -141,7 +141,7 @@
 }
 
 .statTitle {
-  color: #6b7280;
+  color: var(--saas-text-muted);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
@@ -165,31 +165,26 @@
 }
 
 .statNumber {
-  color: #111827;
+  color: var(--saas-text);
   font-weight: 600;
-  font-size: 24px;
-  letter-spacing: -0.02em;
-}
-
-.statNumberPrimary {
   font-size: 32px;
+  letter-spacing: -0.02em;
 }
 
 .statNumberDanger {
   color: #ef4444;
-  font-size: 32px;
 }
 
 .statSuffix {
-  color: #374151;
-  font-size: 16px;
+  color: var(--saas-text-secondary);
+  font-size: 24px;
   font-weight: 500;
 }
 
 .compareLine {
   font-size: 12px;
   line-height: 1.4;
-  color: #9ca3af;
+  color: var(--saas-text-muted);
 }
 
 .up {
@@ -201,7 +196,7 @@
 }
 
 .flat {
-  color: #9ca3af;
+  color: var(--saas-text-muted);
 }
 
 .dangerUp {
@@ -251,7 +246,7 @@
 }
 
 .todoRow:hover {
-  background: #f5f8ff;
+  background: var(--saas-accent-soft);
 }
 
 .todoRowMain {
@@ -286,7 +281,7 @@
 
 .todoRowTitle {
   font-size: 14px;
-  color: #111827;
+  color: var(--saas-text);
 }
 
 .todoRowTag {
@@ -305,18 +300,18 @@
 .todoRowCount {
   font-size: 22px;
   font-weight: 600;
-  color: #111827;
+  color: var(--saas-text);
   line-height: 1;
 }
 
 .todoRowArrow {
   font-size: 12px;
-  color: #c4c9d4;
+  color: var(--saas-text-muted);
 }
 
 .todoFooter {
   padding-top: 8px;
-  border-top: 1px solid #f0f2f5;
+  border-top: 1px solid var(--saas-divider);
   text-align: center;
   flex-shrink: 0;
 }
@@ -351,6 +346,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  padding: 16px 18px !important;
+  box-sizing: border-box;
 }
 
 .opsCardClickable {
@@ -370,7 +367,7 @@
 .opsTitle {
   font-size: 14px;
   font-weight: 600;
-  color: #111827;
+  color: var(--saas-text);
 }
 
 .opsStatusTag {
@@ -389,13 +386,13 @@
 
 .opsMetricLabel {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--saas-text-muted);
 }
 
 .opsMetricValue {
   font-size: clamp(24px, 2.5vw, 32px);
   font-weight: 600;
-  color: #111827;
+  color: var(--saas-text);
   line-height: 1.2;
 }
 
@@ -404,7 +401,7 @@
   right: 16px;
   bottom: 16px;
   font-size: 12px;
-  color: #c4c9d4;
+  color: var(--saas-text-muted);
 }
 
 /* 小屏回退：允许纵向滚动，取消固定视口高度 */
@@ -412,6 +409,7 @@
   .pageRoot {
     height: auto;
     min-height: calc(100vh - 60px - 48px);
+    overflow: visible;
   }
 
   .rowFlexPrimary {

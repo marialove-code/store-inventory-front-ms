@@ -1,4 +1,4 @@
-import { Button, DatePicker, Input, Select, Space } from 'antd';
+﻿import { Button, DatePicker, Input, Select, Space } from 'antd';
 import { SearchOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ApiMonitorSearchParams } from '../types';
 import { API_STATUS_OPTIONS } from '../../shared/constants';
@@ -18,7 +18,7 @@ export function ApiSearchBar({ searchParams, setSearchParams, onSearch, onReset 
     <div className={styles.searchBar}>
       <Input
         className={styles.searchInput}
-        placeholder="接口路径 apiPath"
+        placeholder="请输入接口路径"
         allowClear
         value={searchParams.apiPath}
         onChange={(e) => setSearchParams((p) => ({ ...p, apiPath: e.target.value }))}
@@ -26,7 +26,7 @@ export function ApiSearchBar({ searchParams, setSearchParams, onSearch, onReset 
       />
       <Select
         className={styles.searchSelect}
-        placeholder="状态 status"
+        placeholder="请选择状态"
         allowClear
         options={API_STATUS_OPTIONS}
         value={searchParams.status}

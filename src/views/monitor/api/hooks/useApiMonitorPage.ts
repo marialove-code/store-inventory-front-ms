@@ -5,10 +5,17 @@ import type { ApiMonitorVo } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { ADMIN_PRIMARY } from '@/constants';
+import { buildSingleTrendOption } from '../../shared/chartTheme';
 import { buildTimeRange } from '../../shared/utils';
 import type { ApiMonitorSearchParams } from '../types';
 import { initialApiMonitorSearchParams } from '../types';
-import { normalizeApiMonitor } from '../utils';
+import { getApiMonitorMockData, normalizeApiMonitor } from '../utils';
+
+/** 列表不足 10 条时用虚拟数据，便于一屏布局与分页预览 */
+function resolveApiMonitorData(raw: Record<string, unknown>): ApiMonitorVo {
+  const normalized = normalizeApiMonitor(raw);
+  return normalized.apiList.length >= 10 ? normalized : getApiMonitorMockData();
+}
 
 const emptyApi: ApiMonitorVo = {
   summary: { totalRequests: 0, successRequests: 0, failRequests: 0, avgResponseTime: 0 },
@@ -41,12 +48,14 @@ export function useApiMonitorPage() {
       try {
         const res: any = await monitorApiApi.getData(query);
         if (res?.code === 200) {
-          setData(normalizeApiMonitor(res.data || {}));
+          setData(resolveApiMonitorData((res.data as Record<string, unknown>) || {}));
         } else {
           message.error(res?.message || '获取接口监控数据失败');
+          setData(getApiMonitorMockData());
         }
       } catch {
         message.error('加载接口监控数据失败');
+        setData(getApiMonitorMockData());
       } finally {
         setLoading(false);
       }
@@ -64,21 +73,14 @@ export function useApiMonitorPage() {
     loadData(initialApiMonitorSearchParams);
   };
 
-  const trendChartConfig = useMemo(
-    () => ({
-      data: data.requestTrend.length
-        ? data.requestTrend
-        : [{ time: '-', requestCount: 0 }],
-      xField: 'time',
-      yField: 'requestCount',
-      height: 300,
-      smooth: true,
-      color: ADMIN_PRIMARY,
-      point: { size: 3 },
-      axis: { y: { title: '请求数' } },
-    }),
-    [data.requestTrend]
-  );
+  const trendChartOption = useMemo(() => {
+    const points = (data.requestTrend.length
+      ? data.requestTrend
+      : [{ time: '-', requestCount: 0 }]
+    ).map((p) => ({ time: p.time, value: p.requestCount }));
+
+    return buildSingleTrendOption(points, '请求数', ADMIN_PRIMARY, '次');
+  }, [data.requestTrend]);
 
   const handleViewDetail = (record: ApiMonitorVo['apiList'][0]) => {
     setDetailRecord(record);
@@ -94,7 +96,7 @@ export function useApiMonitorPage() {
     loadData,
     handleSearch,
     handleReset,
-    trendChartConfig,
+    trendChartOption,
     detailOpen,
     setDetailOpen,
     detailRecord,

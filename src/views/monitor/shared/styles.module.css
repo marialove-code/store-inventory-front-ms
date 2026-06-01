@@ -1,43 +1,420 @@
-.pageCard {
-  min-height: 100%;
+/* ========== 页面容器（对齐首页一屏布局） ========== */
+.pageRoot {
+  composes: pageRootFullscreen from '../../shared/pageLayout.module.css';
 }
 
-.pageHeader {
+.pageSpin {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.pageTitle {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--saas-text-title, #111827);
-}
-
-.sectionRow {
-  margin-bottom: 16px;
-}
-
-.statCard :global(.ant-statistic-title) {
-  font-size: 13px;
-  color: #6b7280;
-}
-
-.chartCard {
+.pageSpin :global(.ant-spin-nested-loading),
+.pageSpin :global(.ant-spin-container) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   height: 100%;
 }
 
-.chartWrap {
-  min-height: 280px;
+.pageSpin :global(.ant-spin-container) {
+  gap: 16px;
+  overflow: hidden;
+}
+
+/* ========== 分区行（对齐首页 flex 比例） ========== */
+.rowStats {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.rowSearch {
+  flex: 0 0 auto;
+}
+
+.rowFlexPrimary {
+  flex: 2 1 0;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowFlexSecondary {
+  flex: 1.5 1 0;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowFlexOps {
+  flex: 1 1 0;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowFlexPrimary > :global(.ant-row),
+.rowFlexSecondary > :global(.ant-row),
+.rowFlexOps > :global(.ant-row) {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+/* ========== 栅格（gutter 16 全宽对齐，与首页一致） ========== */
+.gridRow {
+  composes: pageGridRow from '../../shared/pageLayout.module.css';
+}
+
+.gridRowFill {
+  composes: pageGridRowFill from '../../shared/pageLayout.module.css';
+}
+
+.gridCol {
+  composes: pageGridCol from '../../shared/pageLayout.module.css';
+}
+
+.rowFlexPrimary .gridCol,
+.rowFlexSecondary .gridCol,
+.rowFlexOps .gridCol {
+  height: 100%;
+}
+
+/* ========== 指标卡片（对齐首页 statCard 150px） ========== */
+.statCard {
+  width: 100%;
+  height: 150px;
+  transition: box-shadow 0.2s ease;
+}
+
+.statCard:hover {
+  box-shadow: 0 4px 12px rgba(30, 94, 255, 0.06);
+}
+
+.statCard :global(.ant-card-body) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
+}
+
+.statHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.statTitle {
+  color: var(--saas-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.statIcon {
+  color: #1e5eff;
+  font-size: 22px;
+}
+
+.statIconSuccess {
+  color: #52c41a;
+}
+
+.statIconDanger {
+  color: #ef4444;
+}
+
+.statIconWarning {
+  color: #fa8c16;
+}
+
+.statCard :global(.ant-statistic) {
+  width: 100%;
+}
+
+.statCard :global(.ant-statistic-title) {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.statCard :global(.ant-statistic-content) {
+  text-align: left;
+}
+
+.statCard :global(.ant-statistic-content-value) {
+  font-size: 24px;
+  font-weight: 600;
+  color: #111827;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.statCardInner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.statCardExtra {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+/* 多行指标：略压缩高度，保证一屏内 flex 分区不被挤扁 */
+.pageRootRedis .rowStats .statCard,
+.pageRootServer .rowStats .statCard {
+  height: 118px;
+}
+
+.pageRootServer .rowStats .statCard :global(.ant-statistic-content-value) {
+  font-size: 22px;
+}
+
+/* ========== 面板卡片（对齐首页 panelCard / 待办 listPanel） ========== */
+.panelCard {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panelCard :global(.ant-card-head) {
+  min-height: 52px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--saas-divider);
+  flex-shrink: 0;
+}
+
+.panelCard :global(.ant-card-head-title) {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.panelCard :global(.ant-card-body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 12px 10px !important;
+}
+
+.chartAutoWrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chartAutoWrap :global(> div),
+.chartAutoWrap :global(canvas) {
+  flex: 1;
+  min-height: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.panelCard :global(.ant-card-body) > .chartAutoWrap {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 列表 / 表格面板（对齐待办事项卡片内边距） */
+.listPanel {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.listPanel :global(.ant-card-body) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 12px 10px !important;
+  min-height: 0;
+}
+
+.listPanelBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panelTableWrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.panelTableWrap :global(.ant-table-thead > tr > th),
+.panelTableWrap :global(.ant-table-tbody > tr > td) {
+  padding: 8px 12px !important;
+}
+
+.panelTableWrap :global(.ant-pagination) {
+  margin: 8px 0 0 !important;
+}
+
+/* ========== 底部运营风小卡（对齐首页 opsCard） ========== */
+.opsCard {
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.opsCard :global(.ant-card-body) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.opsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.opsTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.opsMetric {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+  min-height: 0;
+}
+
+.opsMetricValue :global(.ant-statistic-content-value) {
+  font-size: clamp(24px, 2.5vw, 32px) !important;
+  font-weight: 600;
+  color: #111827;
+}
+
+.opsMetricHint {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+/* ========== 响应时间分布（侧栏面板） ========== */
+.distributionBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 4px 4px 0;
+}
+
+.distributionItem {
+  margin-bottom: 10px;
+}
+
+.distributionItem:last-child {
+  margin-bottom: 0;
+}
+
+.distributionMeta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: #374151;
+}
+
+/* ========== 接口监控：筛选与表格 ========== */
+.filterTagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.filterTagLabel {
+  font-size: 13px;
+  color: #6b7280;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.tableWrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tableWrap :global(.ant-table-thead > tr > th) {
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 8px 12px !important;
+  font-size: 13px;
+}
+
+.tableWrap :global(.ant-table-tbody > tr > td) {
+  padding: 8px 12px !important;
+  font-size: 13px;
+}
+
+.tableWrap :global(.ant-pagination) {
+  margin: 8px 0 0 !important;
+  flex-shrink: 0;
+}
+
+.healthScoreHigh {
+  color: #52c41a;
+}
+
+.healthScoreMid {
+  color: #faad14;
+}
+
+.healthScoreLow {
+  color: #ff4d4f;
 }
 
 .searchBar {
   display: flex;
   gap: 10px;
   align-items: center;
-  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
@@ -53,6 +430,172 @@
   width: 260px;
 }
 
-.summaryRow {
-  margin-bottom: 16px;
+/* 监控页顶栏：搜索与刷新同一行（接口监控专用，宽度与下方栅格一致） */
+.monitorToolbar {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.monitorToolbar .searchBar {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  gap: 10px;
+}
+
+.monitorDesc {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+/* 接口监控：图表区 flex 比例 */
+.pageRootApi .pageSpin :global(.ant-spin-container) {
+  gap: 16px;
+}
+
+.pageRootApi .apiToolbar {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.pageRootApi .apiToolbar .searchBar {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.apiToolbarRefresh {
+  flex-shrink: 0;
+}
+
+.pageRootApi .rowStats .statCard :global(.ant-statistic-title),
+.pageRootApi .rowStats .statCard .statTitle {
+  font-size: 13px;
+}
+
+.pageRootApi .rowStats .statCard .statHead {
+  margin-bottom: 4px;
+}
+
+.pageRootApi .rowStats .statCard :global(.ant-statistic-content-value) {
+  font-size: 22px;
+}
+
+.pageRootApi .rowStats .statCardExtra {
+  margin-top: 4px;
+}
+
+/* 第二行图表区压缩 */
+.pageRootApi .rowFlexPrimary {
+  flex: 1.15 1 0;
+  min-height: 0;
+}
+
+.pageRootApi .rowFlexSecondary {
+  flex: 2.9 1 0;
+  min-height: 0;
+}
+
+.pageRootApi .rowFlexPrimary .panelCard :global(.ant-card-head) {
+  min-height: 40px;
+}
+
+.pageRootApi .rowFlexPrimary .panelCard :global(.ant-card-head-title) {
+  font-size: 15px;
+}
+
+.pageRootApi .rowFlexPrimary .panelCard :global(.ant-card-body) {
+  padding: 2px 10px 6px !important;
+}
+
+.pageRootApi .rowFlexPrimary .distributionBody {
+  padding: 0 2px;
+}
+
+.pageRootApi .rowFlexPrimary .distributionItem {
+  margin-bottom: 6px;
+}
+
+.pageRootApi .apiListPanel :global(.ant-card-head) {
+  min-height: 40px;
+}
+
+.pageRootApi .apiListPanel :global(.ant-card-head-title) {
+  font-size: 15px;
+}
+
+/* 接口列表卡片（对齐订单列表：标准内边距，表格自然撑开 + 底部分页） */
+.apiListPanel :global(.ant-card-body) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px 12px !important;
+  min-height: 0;
+  overflow: visible;
+}
+
+.apiFilterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.apiListPanel :global(.ant-table-thead > tr > th),
+.apiListPanel :global(.ant-table-tbody > tr > td) {
+  padding: 10px 14px !important;
+}
+
+.apiListPanel :global(.ant-pagination) {
+  margin: 12px 0 0 !important;
+}
+
+/* 小屏 / 低高度回退（对齐首页） */
+@media (max-height: 820px), (max-width: 768px) {
+  .pageRoot {
+    height: auto;
+    min-height: calc(100vh - 60px - 48px);
+    overflow: visible;
+  }
+
+  .pageSpin :global(.ant-spin-container) {
+    overflow: visible;
+  }
+
+  .rowFlexPrimary {
+    min-height: 280px;
+  }
+
+  .rowFlexSecondary {
+    min-height: 240px;
+  }
+
+  .rowFlexOps {
+    min-height: 160px;
+  }
+
+  .pageRootApi .rowFlexPrimary {
+    min-height: 240px;
+  }
+
+  .pageRootApi .rowFlexSecondary {
+    min-height: 200px;
+  }
+
 }
