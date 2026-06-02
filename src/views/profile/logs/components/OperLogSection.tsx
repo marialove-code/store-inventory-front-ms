@@ -1,7 +1,6 @@
 import { Button, Card, DatePicker, Select, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { ExportOutlined, EyeOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
-import { SAAS_CARD_STYLE } from '@/constants';
 import { MODULE_OPTIONS, OPERATE_TYPE_OPTIONS } from '../../shared/mockData';
 import type { OperLogItem, OperLogSearchParams } from '../../shared/types';
 import styles from '../../shared/styles.module.css';
@@ -59,43 +58,45 @@ export function OperLogSection({
     setSearchParams({ timeRange: null, module: undefined, operateType: undefined });
 
   return (
-    <Card title="操作日志" variant="borderless" style={SAAS_CARD_STYLE} className={styles.section}>
-      <div className={styles.searchBar}>
-        <RangePicker
-          className={styles.searchDateRange}
-          placeholder={['开始日期', '结束日期']}
-          value={searchParams.timeRange}
-          onChange={(v) => setSearchParams((p) => ({ ...p, timeRange: v as OperLogSearchParams['timeRange'] }))}
-        />
-        <Select
-          className={styles.searchSelect}
-          placeholder="操作模块"
-          allowClear
-          options={MODULE_OPTIONS}
-          value={searchParams.module}
-          onChange={(v) => setSearchParams((p) => ({ ...p, module: v }))}
-        />
-        <Select
-          className={styles.searchSelect}
-          placeholder="操作类型"
-          allowClear
-          options={OPERATE_TYPE_OPTIONS}
-          value={searchParams.operateType}
-          onChange={(v) => setSearchParams((p) => ({ ...p, operateType: v }))}
-        />
-        <Space>
-          <Button type="primary" icon={<SearchOutlined />} onClick={() => setSearchParams((p) => ({ ...p }))}>
-            查询
+    <Card title="操作日志" bordered={false} className={`${styles.pageCard} ${styles.section}`}>
+      <div className={styles.searchBarRow}>
+        <div className={styles.searchBar}>
+          <RangePicker
+            className={styles.searchDateRange}
+            placeholder={['开始日期', '结束日期']}
+            value={searchParams.timeRange}
+            onChange={(v) => setSearchParams((p) => ({ ...p, timeRange: v as OperLogSearchParams['timeRange'] }))}
+          />
+          <Select
+            className={styles.searchSelect}
+            placeholder="操作模块"
+            allowClear
+            options={MODULE_OPTIONS}
+            value={searchParams.module}
+            onChange={(v) => setSearchParams((p) => ({ ...p, module: v }))}
+          />
+          <Select
+            className={styles.searchSelect}
+            placeholder="操作类型"
+            allowClear
+            options={OPERATE_TYPE_OPTIONS}
+            value={searchParams.operateType}
+            onChange={(v) => setSearchParams((p) => ({ ...p, operateType: v }))}
+          />
+          <Space>
+            <Button type="primary" icon={<SearchOutlined />} onClick={() => setSearchParams((p) => ({ ...p }))}>
+              查询
+            </Button>
+            <Button icon={<ReloadOutlined />} onClick={handleReset}>
+              重置
+            </Button>
+          </Space>
+        </div>
+        <div className={styles.toolbar}>
+          <Button icon={<ExportOutlined />} loading={exportLoading} onClick={onExport}>
+            导出数据
           </Button>
-          <Button icon={<ReloadOutlined />} onClick={handleReset}>
-            重置
-          </Button>
-        </Space>
-      </div>
-      <div className={styles.toolbar}>
-        <Button icon={<ExportOutlined />} loading={exportLoading} onClick={onExport}>
-          导出数据
-        </Button>
+        </div>
       </div>
       <Table<OperLogItem>
         rowKey="id"
@@ -103,7 +104,7 @@ export function OperLogSection({
         dataSource={list}
         size="middle"
         scroll={{ x: 1100 }}
-        pagination={{ pageSize: 5, showSizeChanger: true, showTotal: (t) => `共 ${t} 条` }}
+        pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (t) => `共 ${t} 条` }}
       />
     </Card>
   );

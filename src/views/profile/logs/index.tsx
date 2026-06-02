@@ -1,5 +1,4 @@
 import React from 'react';
-import { Card } from 'antd';
 import { useProfileLogsPage } from './hooks';
 import { LoginLogSection, OperLogSection, OperLogDetailModal } from './components';
 import styles from '../shared/styles.module.css';
@@ -8,7 +7,7 @@ const ProfileLogsPage: React.FC = () => {
   const page = useProfileLogsPage();
 
   return (
-    <Card bordered={false} className={styles.pageCard}>
+    <div className={styles.pageRoot}>
       <LoginLogSection
         list={page.filteredLoginLogs}
         searchParams={page.loginSearch}
@@ -27,7 +26,7 @@ const ProfileLogsPage: React.FC = () => {
         record={page.operDetailRecord}
         onClose={() => page.setOperDetailOpen(false)}
       />
-    </Card>
+    </div>
   );
 };
 

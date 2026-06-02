@@ -1,4 +1,5 @@
-import { Card, Space, Tag, Tree, Typography } from 'antd';
+import { Card, Tag, Tree } from 'antd';
+import { CaretRightOutlined } from '@ant-design/icons';
 import { DASHBOARD_CARD_STYLE } from '@/views/dashboard/constants';
 import dashboardStyles from '@/views/dashboard/styles.module.css';
 import type { ProfilePermissionInfo } from '../../shared/types';
@@ -17,30 +18,33 @@ export function MyPermissionCard({ permissionInfo }: MyPermissionCardProps) {
       className={`${dashboardStyles.panelCard} ${styles.permissionPanel}`}
     >
       <div className={styles.permissionBody}>
-        <Typography.Text type="secondary" className={styles.permissionLabel}>
-          角色名称
-        </Typography.Text>
-        <div className={styles.permissionRoles}>
-          <Space wrap size={[6, 6]}>
+        <div className={styles.permissionRoleRow}>
+          <span className={styles.permissionLabel}>角色名称</span>
+          <div className={styles.permissionRoles}>
             {permissionInfo.roleNames.map((name) => (
-              <Tag key={name} color="processing">
+              <Tag key={name} color="processing" bordered={false}>
                 {name}
               </Tag>
             ))}
-          </Space>
+          </div>
         </div>
 
-        <Typography.Text type="secondary" className={styles.permissionLabel}>
-          菜单权限
-        </Typography.Text>
-        <div className={styles.menuTreeWrap}>
-          <Tree
-            treeData={permissionInfo.menuTree}
-            defaultExpandAll
-            selectable={false}
-            showLine
-            blockNode
-          />
+        <div className={styles.permissionDivider} />
+
+        <div className={styles.permissionField}>
+          <span className={styles.permissionLabel}>菜单权限</span>
+          <div className={styles.menuTreeWrap}>
+            <Tree
+              treeData={permissionInfo.menuTree}
+              defaultExpandAll
+              selectable={false}
+              showLine={false}
+              blockNode
+              switcherIcon={({ expanded }) => (
+                <CaretRightOutlined className={styles.menuTreeSwitcher} rotate={expanded ? 90 : 0} />
+              )}
+            />
+          </div>
         </div>
       </div>
     </Card>

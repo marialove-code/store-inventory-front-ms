@@ -13,23 +13,25 @@ const OnlineUserPage: React.FC = () => {
   }
 
   return (
-    <Card bordered={false} className={styles.pageCard}>
-      <OnlineToolbar
-        keyword={vm.searchParams.keyword}
-        onKeywordChange={(keyword) => vm.setSearchParams({ keyword })}
-        onSearch={vm.handleSearch}
-        onReset={vm.handleReset}
-      />
-      <div className={styles.tableWrap}>
-        <OnlineTable
-          onlineUsers={vm.onlineUsers}
-          loading={vm.loading}
-          pagination={vm.pagination}
-          canForceLogout={vm.canForceLogout}
-          onPageChange={vm.loadOnlineUsers}
-          onForceLogout={vm.handleForceLogout}
+    <div className={styles.pageRoot}>
+      <Card bordered={false} className={styles.pageCard}>
+        <OnlineToolbar
+          keyword={vm.searchParams.keyword}
+          onKeywordChange={(keyword) => vm.setSearchParams({ keyword })}
+          onSearch={vm.handleSearch}
+          onReset={vm.handleReset}
         />
-      </div>
+        <div className={styles.tableWrap}>
+          <OnlineTable
+            onlineUsers={vm.onlineUsers}
+            loading={vm.loading}
+            pagination={vm.pagination}
+            canForceLogout={vm.canForceLogout}
+            onPageChange={vm.loadOnlineUsers}
+            onForceLogout={vm.handleForceLogout}
+          />
+        </div>
+      </Card>
       {vm.canRedisList && (
         <RedisPanel
           redisInfo={vm.redisInfo}
@@ -45,7 +47,7 @@ const OnlineUserPage: React.FC = () => {
           onDeleteRedisKey={vm.deleteRedisKey}
         />
       )}
-    </Card>
+    </div>
   );
 };
 

@@ -49,15 +49,14 @@ export function ProfileBasicCard({ basicInfo, onEdit }: ProfileBasicCardProps) {
       className={styles.basicPanel}
     >
       <div className={styles.basicMain}>
+        <div className={styles.avatarBlock}>
+          <Avatar src={resolveProfileAvatar(basicInfo.avatar)} />
+        </div>
+
         <div className={`${styles.basicCol} ${styles.basicColLeft}`}>
-          <div className={styles.avatarBlock}>
-            <Avatar src={resolveProfileAvatar(basicInfo.avatar)} />
-          </div>
-          <div className={styles.basicUserMeta}>
-            <div className={styles.basicUsername}>{basicInfo.username}</div>
-            <InfoField label="邮箱" value={maskEmail(basicInfo.email)} />
-            <InfoField label="创建时间" value={basicInfo.createTime} />
-          </div>
+          <div className={styles.basicUsername}>{basicInfo.username}</div>
+          <InfoField label="邮箱" value={maskEmail(basicInfo.email)} />
+          <InfoField label="创建时间" value={basicInfo.createTime} />
         </div>
 
         <div className={`${styles.basicCol} ${styles.basicColMid}`}>
@@ -67,14 +66,12 @@ export function ProfileBasicCard({ basicInfo, onEdit }: ProfileBasicCardProps) {
         </div>
 
         <div className={`${styles.basicCol} ${styles.basicColRight}`}>
-          <div className={styles.basicColRightMain}>
-            <InfoField label="手机号" value={maskPhone(basicInfo.phone)} align="end" />
-            <InfoField
-              label="账号状态"
-              value={<Tag color={statusMeta.color}>{statusMeta.text}</Tag>}
-              align="end"
-            />
-          </div>
+          <InfoField label="手机号" value={maskPhone(basicInfo.phone)} align="end" />
+          <InfoField
+            label="账号状态"
+            value={<Tag color={statusMeta.color}>{statusMeta.text}</Tag>}
+            align="end"
+          />
           <Typography.Link className={styles.basicEditLink} onClick={onEdit}>
             <EditOutlined />
             修改信息

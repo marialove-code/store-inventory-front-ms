@@ -1,4 +1,4 @@
-import { Button, Card, Col, Input, Row, Space, Statistic, Table } from 'antd';
+import { Button, Card, Col, Input, Row, Statistic, Table } from 'antd';
 import { SearchOutlined, ReloadOutlined, DatabaseOutlined } from '@ant-design/icons';
 import type { RedisKeyVO, RedisMonitorVO } from '../types';
 import styles from '../styles.module.css';
@@ -57,15 +57,15 @@ export function RedisPanel({
 
   return (
     <Card
-      className={styles.redisPanel}
+      bordered={false}
+      className={styles.pageCard}
       title={
         <>
           <DatabaseOutlined /> Redis 快捷操作面板
         </>
       }
-      size="small"
     >
-      <Row gutter={16} style={{ marginBottom: 16 }}>
+      <Row className={styles.redisStatsRow}>
         <Col span={6}>
           <Statistic
             title="Redis 连接状态"
@@ -86,7 +86,7 @@ export function RedisPanel({
         </Col>
       </Row>
 
-      <Space className={styles.redisToolbar}>
+      <div className={styles.redisToolbar}>
         <Input
           className={styles.redisSearchInput}
           placeholder="搜索 Redis Key"
@@ -100,7 +100,7 @@ export function RedisPanel({
         <Button icon={<ReloadOutlined />} onClick={onRedisReset}>
           重置
         </Button>
-      </Space>
+      </div>
 
       <div className={styles.redisTableWrap}>
         <Table<RedisKeyVO>

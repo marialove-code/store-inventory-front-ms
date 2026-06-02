@@ -1,7 +1,6 @@
 import { Button, Card, DatePicker, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
-import { SAAS_CARD_STYLE } from '@/constants';
 import type { LoginLogItem, LoginLogSearchParams } from '../../shared/types';
 import { isAbnormalLogin } from '../../shared/utils';
 import styles from '../../shared/styles.module.css';
@@ -36,7 +35,7 @@ export function LoginLogSection({ list, searchParams, setSearchParams }: LoginLo
   const handleReset = () => setSearchParams({ timeRange: null });
 
   return (
-    <Card title="登录日志" variant="borderless" style={SAAS_CARD_STYLE} className={styles.section}>
+    <Card title="登录日志" bordered={false} className={`${styles.pageCard} ${styles.section}`}>
       <div className={styles.searchBar}>
         <RangePicker
           className={styles.searchDateRange}
@@ -60,7 +59,7 @@ export function LoginLogSection({ list, searchParams, setSearchParams }: LoginLo
         size="middle"
         scroll={{ x: 900 }}
         rowClassName={(record) => (isAbnormalLogin(record) ? styles.abnormalRow : '')}
-        pagination={{ pageSize: 5, showSizeChanger: true, showTotal: (t) => `共 ${t} 条` }}
+        pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (t) => `共 ${t} 条` }}
       />
     </Card>
   );
