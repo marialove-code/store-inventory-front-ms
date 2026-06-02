@@ -180,6 +180,15 @@
   line-height: 1.4;
 }
 
+.statValueEllipsis {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
 /* 多行指标：略压缩高度，保证一屏内 flex 分区不被挤扁 */
 .pageRootRedis .rowStats .statCard,
 .pageRootServer .rowStats .statCard {

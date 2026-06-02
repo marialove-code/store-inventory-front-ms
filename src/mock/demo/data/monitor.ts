@@ -1,40 +1,50 @@
-import type { ApiMonitorVo, RedisMonitorVo, ServerMonitorVo } from '@/api/types/monitor';
+import type { ApiMonitorVo, RedisMonitorVo, RedisTrendVo, ServerMonitorVo } from '@/api/types/monitor';
 
 /** 生成近 12 个时间点趋势 */
-function trend(base: number, unit: string, variance = 0.15): { time: string; value: number }[] {
+function trend(base: number, variance = 0.15): { time: string; value: number }[] {
   const points: { time: string; value: number }[] = [];
   for (let i = 11; i >= 0; i -= 1) {
     const h = new Date();
     h.setHours(h.getHours() - i, 0, 0, 0);
     const pad = (n: number) => String(n).padStart(2, '0');
     const time = `${pad(h.getHours())}:00`;
-    const jitter = 1 + (Math.sin(i) * variance);
+    const jitter = 1 + Math.sin(i) * variance;
     points.push({ time, value: Math.round(base * jitter * 100) / 100 });
   }
-  void unit;
   return points;
 }
 
 export const demoRedisMonitor: RedisMonitorVo = {
-  redisVersion: '7.2.4',
-  status: 'RUNNING',
-  uptime: '15 天 6 小时',
-  connectionCount: 48,
-  keyTotal: 12840,
-  expiredKeyCount: 326,
-  memoryUsage: 512.6,
-  hitRate: 96.8,
-  commandQps: 1240,
-  memoryUsageTrend: trend(480, 'MB'),
-  hitRateTrend: trend(95, '%', 0.02),
-  commandQpsTrend: trend(1180, 'QPS'),
-  bigKeyList: [
-    { key: 'cache:goods:category:tree', size: 2048576, ttl: 3600, type: 'string' },
-    { key: 'session:user:online:*', size: 1536000, ttl: 7200, type: 'hash' },
-    { key: 'inventory:warn:list', size: 892416, ttl: 600, type: 'list' },
-    { key: 'order:pending:queue', size: 655360, ttl: -1, type: 'zset' },
-    { key: 'sys:dict:all', size: 524288, ttl: 86400, type: 'string' },
-  ],
+  redisVersion: '8.0.5',
+  status: 'running',
+  uptime: '2天3小时15分钟',
+  role: 'master',
+  runMode: 'Standalone',
+  connectionCount: 12,
+  maxClients: 1000,
+  rejectedConnections: 0,
+  memoryUsage: 120.5,
+  maxMemory: 1024,
+  memoryUsageRate: 11.77,
+  memFragmentationRatio: 1.05,
+  databaseCount: 16,
+  keyTotal: 1532,
+  expiredKeyCount: 45,
+  expiredRate: 0.3,
+  hitRate: 97.5,
+  commandQps: 250,
+  slowLogCount: 3,
+  totalCommandsProcessed: 128450,
+  totalConnectionsReceived: 860,
+  aofEnabled: true,
+  rdbEnabled: true,
+  lastSaveTime: '2026-06-02T14:50:00',
+};
+
+export const demoRedisTrend: RedisTrendVo = {
+  memoryUsageTrend: trend(480),
+  hitRateTrend: trend(95, 0.02),
+  commandQpsTrend: trend(1180),
 };
 
 export const demoServerMonitor: ServerMonitorVo = {
@@ -48,9 +58,9 @@ export const demoServerMonitor: ServerMonitorVo = {
   cpuUsage: 32.6,
   loadAverage: 1.24,
   diskUsage: 58.2,
-  heapUsedTrend: trend(980, 'MB'),
-  nonHeapUsedTrend: trend(240, 'MB'),
-  gcCountTrend: trend(12, '次', 0.3),
+  heapUsedTrend: trend(980),
+  nonHeapUsedTrend: trend(240),
+  gcCountTrend: trend(12, 0.3),
 };
 
 const demoApiList: ApiMonitorVo['apiList'] = [
@@ -128,7 +138,7 @@ const demoApiList: ApiMonitorVo['apiList'] = [
   },
   {
     id: 'a9',
-    apiPath: '/api/monitor/redis',
+    apiPath: '/api/monitor/redis/info',
     requestCount: 45,
     successCount: 38,
     failCount: 7,

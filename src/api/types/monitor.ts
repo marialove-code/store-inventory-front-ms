@@ -4,7 +4,7 @@ export interface MetricTrendPoint {
   value: number;
 }
 
-/** Redis 监控 */
+/** Redis 大 Key */
 export interface BigKeyItem {
   key: string;
   size: number;
@@ -12,20 +12,45 @@ export interface BigKeyItem {
   type?: string;
 }
 
+/** Redis 基础监控（/monitor/redis/info） */
 export interface RedisMonitorVo {
   redisVersion: string;
   status: string;
   uptime: string;
+  role: string;
+  runMode?: string;
   connectionCount: number;
+  maxClients?: number;
+  rejectedConnections: number;
+  memoryUsage: number;
+  maxMemory: number;
+  memoryUsageRate: number;
+  memFragmentationRatio?: number;
+  databaseCount: number;
   keyTotal: number;
   expiredKeyCount: number;
-  memoryUsage: number;
+  expiredRate: number;
   hitRate: number;
   commandQps: number;
-  memoryUsageTrend?: MetricTrendPoint[];
-  hitRateTrend?: MetricTrendPoint[];
-  commandQpsTrend?: MetricTrendPoint[];
-  bigKeyList: BigKeyItem[];
+  slowLogCount?: number;
+  totalCommandsProcessed?: number;
+  totalConnectionsReceived?: number;
+  aofEnabled?: boolean;
+  rdbEnabled?: boolean;
+  lastSaveTime?: string;
+}
+
+/** Redis 趋势（/monitor/redis/trend） */
+export interface RedisTrendVo {
+  memoryUsageTrend: MetricTrendPoint[];
+  hitRateTrend: MetricTrendPoint[];
+  commandQpsTrend: MetricTrendPoint[];
+}
+
+/** 大 Key 分页查询参数 */
+export interface RedisBigKeyQuery {
+  page?: number;
+  size?: number;
 }
 
 /** 服务监控 */

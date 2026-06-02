@@ -33,7 +33,13 @@ const RedisMonitorPage: React.FC = () => {
           />
         </section>
         <section className={styles.rowFlexSecondary}>
-          <RedisDataTable data={page.data} />
+          <RedisDataTable
+            data={page.data}
+            bigKeyList={page.bigKeyList}
+            bigKeyLoading={page.bigKeyLoading}
+            bigKeyPagination={page.bigKeyPagination}
+            onBigKeyPageChange={page.handleBigKeyPageChange}
+          />
         </section>
       </Spin>
     </div>

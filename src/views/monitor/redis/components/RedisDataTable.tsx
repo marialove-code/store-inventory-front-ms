@@ -2,31 +2,71 @@
 import type { ColumnsType } from 'antd/es/table';
 import type { BigKeyItem, RedisMonitorVo } from '@/api';
 import { MONITOR_CARD_STYLE } from '../../shared/constants';
-import { formatBytes } from '../../shared/utils';
+import { formatBigKeyTtl } from '../utils';
 import { PAGE_CARD_GUTTER } from '@/views/shared/pageLayoutConstants';
 import styles from '../../shared/styles.module.css';
 
 interface RedisDataTableProps {
   data: RedisMonitorVo;
+  bigKeyList: BigKeyItem[];
+  bigKeyLoading: boolean;
+  bigKeyPagination: {
+    current: number;
+    pageSize: number;
+    total: number;
+  };
+  onBigKeyPageChange: (page: number, pageSize: number) => void;
 }
 
-export function RedisDataTable({ data }: RedisDataTableProps) {
+export function RedisDataTable({
+  data,
+  bigKeyList,
+  bigKeyLoading,
+  bigKeyPagination,
+  onBigKeyPageChange,
+}: RedisDataTableProps) {
   const summaryData = [
     { metric: 'keyTotal', label: 'Key 总数', value: data.keyTotal },
     { metric: 'expiredKeyCount', label: '过期 Key 数', value: data.expiredKeyCount },
+    { metric: 'rejectedConnections', label: '拒绝连接次数', value: data.rejectedConnections },
+    { metric: 'expiredRate', label: 'Key 过期速率', value: data.expiredRate },
   ];
 
   const summaryColumns: ColumnsType<(typeof summaryData)[0]> = [
     { title: '指标', dataIndex: 'label', key: 'label', width: 160, align: 'left' },
     { title: '字段', dataIndex: 'metric', key: 'metric', width: 160, align: 'left' },
-    { title: '数值', dataIndex: 'value', key: 'value', align: 'right' },
+    {
+      title: '数值',
+      dataIndex: 'value',
+      key: 'value',
+      align: 'right',
+      render: (value, record) => {
+        if (record.metric === 'rejectedConnections') return `${value} 次`;
+        if (record.metric === 'expiredRate') return `${Number(value).toFixed(2)} 个/分钟`;
+        return value;
+      },
+    },
   ];
 
   const bigKeyColumns: ColumnsType<BigKeyItem> = [
     { title: 'Key', dataIndex: 'key', key: 'key', ellipsis: true, align: 'left' },
     { title: '类型', dataIndex: 'type', key: 'type', width: 100, align: 'center', render: (v) => v || '-' },
-    { title: '大小', dataIndex: 'size', key: 'size', width: 120, align: 'right', render: (v: number) => formatBytes(v) },
-    { title: 'TTL(秒)', dataIndex: 'ttl', key: 'ttl', width: 100, align: 'right', render: (v) => (v != null ? v : '-') },
+    {
+      title: '规模',
+      dataIndex: 'size',
+      key: 'size',
+      width: 100,
+      align: 'right',
+      render: (v: number) => (Number.isFinite(v) ? v : '-'),
+    },
+    {
+      title: 'TTL(秒)',
+      dataIndex: 'ttl',
+      key: 'ttl',
+      width: 100,
+      align: 'right',
+      render: (v?: number) => formatBigKeyTtl(v),
+    },
   ];
 
   return (
@@ -51,7 +91,7 @@ export function RedisDataTable({ data }: RedisDataTableProps) {
       </Col>
       <Col xs={24} lg={12} className={styles.gridCol}>
         <Card
-          title="大 Key 列表 bigKeyList"
+          title="大 Key 列表"
           variant="borderless"
           style={MONITOR_CARD_STYLE}
           className={`${styles.panelCard} ${styles.listPanel}`}
@@ -60,8 +100,16 @@ export function RedisDataTable({ data }: RedisDataTableProps) {
             <Table<BigKeyItem>
               rowKey="key"
               columns={bigKeyColumns}
-              dataSource={data.bigKeyList}
-              pagination={{ pageSize: 5, showSizeChanger: false }}
+              dataSource={bigKeyList}
+              loading={bigKeyLoading}
+              pagination={{
+                current: bigKeyPagination.current,
+                pageSize: bigKeyPagination.pageSize,
+                total: bigKeyPagination.total,
+                showSizeChanger: false,
+                showTotal: (total) => `共 ${total} 条`,
+                onChange: onBigKeyPageChange,
+              }}
               size="small"
               locale={{ emptyText: '暂无大 Key' }}
             />
