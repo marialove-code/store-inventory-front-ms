@@ -27,7 +27,7 @@ export function ServerSystemInfo({ data }: ServerSystemInfoProps) {
           </div>
           <div className={styles.opsMetric}>
             <div className={styles.opsMetricValue}>
-              <Statistic value={data.cpuUsage} precision={1} suffix="%" />
+              <Statistic value={data.cpuUsage} precision={2} suffix="%" />
             </div>
             <Progress percent={Math.min(100, Math.max(0, data.cpuUsage))} strokeColor="#1E5EFF" showInfo={false} />
           </div>
@@ -53,7 +53,7 @@ export function ServerSystemInfo({ data }: ServerSystemInfoProps) {
           </div>
           <div className={styles.opsMetric}>
             <div className={styles.opsMetricValue}>
-              <Statistic value={data.diskUsage} precision={1} suffix="%" />
+              <Statistic value={data.diskUsage} precision={2} suffix="%" />
             </div>
             <Progress percent={Math.min(100, Math.max(0, data.diskUsage))} strokeColor="#52c41a" showInfo={false} />
           </div>

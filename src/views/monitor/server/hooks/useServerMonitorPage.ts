@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { message } from 'antd';
 import { monitorServerApi } from '@/api';
-import type { ServerMonitorVo } from '@/api';
+import type { Result, ServerMonitorVo } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { ADMIN_PRIMARY } from '@/constants';
 import { buildSingleTrendOption } from '../../shared/chartTheme';
-import { normalizeTrend } from '../../shared/utils';
+import { normalizeTrend, formatMb } from '../../shared/utils';
 import { normalizeServerMonitor } from '../utils';
 
 const emptyServer: ServerMonitorVo = {
@@ -25,6 +25,13 @@ const emptyServer: ServerMonitorVo = {
   diskUsage: 0,
 };
 
+function toPayload(raw: unknown): Record<string, unknown> {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    return raw as Record<string, unknown>;
+  }
+  return {};
+}
+
 export function useServerMonitorPage() {
   const canView = usePermission(PERMISSIONS.MONITOR_SERVER.VIEW);
   const [data, setData] = useState<ServerMonitorVo>(emptyServer);
@@ -33,9 +40,9 @@ export function useServerMonitorPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res: any = await monitorServerApi.getInfo();
+      const res = (await monitorServerApi.getInfo()) as Result<ServerMonitorVo>;
       if (res?.code === 200) {
-        setData(normalizeServerMonitor(res.data || {}));
+        setData(normalizeServerMonitor(toPayload(res.data)));
       } else {
         message.error(res?.message || '获取服务监控数据失败');
       }
@@ -56,9 +63,11 @@ export function useServerMonitorPage() {
         normalizeTrend(data.heapUsedTrend, data.heapUsed),
         '堆内存使用',
         ADMIN_PRIMARY,
-        'MB'
+        'MB',
+        (v) => formatMb(v),
+        2
       ),
-    [data]
+    [data.heapUsed, data.heapUsedTrend]
   );
 
   const nonHeapChartOption = useMemo(
@@ -67,9 +76,11 @@ export function useServerMonitorPage() {
         normalizeTrend(data.nonHeapUsedTrend, data.nonHeapUsed),
         '非堆内存使用',
         '#13c2c2',
-        'MB'
+        'MB',
+        (v) => formatMb(v),
+        2
       ),
-    [data]
+    [data.nonHeapUsed, data.nonHeapUsedTrend]
   );
 
   const gcChartOption = useMemo(
@@ -80,7 +91,7 @@ export function useServerMonitorPage() {
         '#fa8c16',
         '次'
       ),
-    [data]
+    [data.gcCount, data.gcCountTrend]
   );
 
   return {

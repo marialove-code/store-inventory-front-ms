@@ -1,6 +1,6 @@
 import type { InternalAxiosRequestConfig } from 'axios';
 import type { Result } from '@/api/types/global';
-import { demoApiMonitor, demoServerMonitor, filterApiMonitor } from './data/monitor';
+import { demoApiMonitor, filterApiMonitor } from './data/monitor';
 import { delay, ok } from './utils';
 
 type Params = Record<string, unknown>;
@@ -30,11 +30,7 @@ export async function resolveMockResponse(
 
   // 库存列表、入库、出库、预警、流水走真实后端（/inventory/stock/**、/inventory/stockin/**、/inventory/stockout/**、/inventory/warn/**、/inventory/flow/**）
 
-  // Redis 监控走真实后端（/monitor/redis）
-
-  if (method === 'get' && url === '/monitor/server') {
-    return ok({ ...demoServerMonitor });
-  }
+  // Redis / 服务监控走真实后端（/monitor/redis、/monitor/server）
 
   if (method === 'get' && url === '/monitor/api') {
     const filtered = filterApiMonitor(

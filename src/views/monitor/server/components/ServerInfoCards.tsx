@@ -201,7 +201,7 @@ export function ServerInfoCards({ data }: ServerInfoCardsProps) {
             <Statistic
               value={data.heapUsageRate}
               formatter={() =>
-                data.heapUsageRate != null ? formatPercent(data.heapUsageRate, 1) : '-'
+                data.heapUsageRate != null ? formatPercent(data.heapUsageRate) : '-'
               }
             />
           </MonitorStatCard>

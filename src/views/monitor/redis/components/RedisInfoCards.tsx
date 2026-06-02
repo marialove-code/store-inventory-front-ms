@@ -118,8 +118,8 @@ export function RedisInfoCards({ data }: RedisInfoCardsProps) {
           >
             <Statistic
               value={hasMaxMemory ? data.memoryUsageRate : '-'}
-              precision={hasMaxMemory ? 1 : undefined}
-              formatter={(v) => (hasMaxMemory ? formatPercent(Number(v), 1) : '-')}
+              precision={hasMaxMemory ? 2 : undefined}
+              formatter={(v) => (hasMaxMemory ? formatPercent(Number(v)) : '-')}
             />
           </MonitorStatCard>
         </Col>
@@ -162,8 +162,8 @@ export function RedisInfoCards({ data }: RedisInfoCardsProps) {
           <MonitorStatCard title="缓存命中率" icon={<RiseOutlined className={styles.statIcon} />}>
             <Statistic
               value={data.hitRate}
-              precision={1}
-              formatter={(v) => formatPercent(Number(v), 1)}
+              precision={2}
+              formatter={(v) => formatPercent(Number(v))}
             />
           </MonitorStatCard>
         </Col>

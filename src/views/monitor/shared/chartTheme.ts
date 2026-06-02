@@ -80,10 +80,13 @@ export function buildSingleTrendOption(
   seriesName: string,
   color: string,
   yAxisName: string,
-  valueFormatter?: (v: number) => string
+  valueFormatter?: (v: number) => string,
+  yAxisDigits?: number
 ): EChartsOption {
   const times = trend.map((p) => p.time);
   const values = trend.map((p) => p.value);
+  const formatAxisValue =
+    yAxisDigits != null ? (v: number) => Number(v).toFixed(yAxisDigits) : undefined;
 
   return {
     color: [color],
@@ -93,7 +96,7 @@ export function buildSingleTrendOption(
         const list = params as { axisValue: string; data: number }[];
         const p = list[0];
         if (!p) return '';
-        const val = valueFormatter ? valueFormatter(p.data) : String(p.data);
+        const val = valueFormatter ? valueFormatter(p.data) : formatAxisValue ? formatAxisValue(p.data) : String(p.data);
         return `<div style="font-weight:600;margin-bottom:4px">${p.axisValue}</div>${seriesName}：<span style="color:${color};font-weight:600">${val}</span>`;
       },
     },
@@ -111,7 +114,10 @@ export function buildSingleTrendOption(
       name: yAxisName,
       nameTextStyle: { color: '#9ca3af', fontSize: 11 },
       axisLine: { show: false },
-      axisLabel: axisStyle.axisLabel,
+      axisLabel: {
+        ...axisStyle.axisLabel,
+        formatter: formatAxisValue,
+      },
       splitLine: axisStyle.splitLine,
     },
     series: [buildAreaLineSeries(seriesName, values, color)],

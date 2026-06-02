@@ -17,14 +17,20 @@ export function formatBytes(bytes: number) {
   return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
 }
 
-export function formatPercent(value: number, digits = 1) {
+export function formatPercent(value: number, digits = 2) {
   if (!Number.isFinite(value)) return '-';
   return `${value.toFixed(digits)}%`;
 }
 
-export function formatMb(mb: number) {
+export function formatMb(mb: number, digits = 2) {
   if (!Number.isFinite(mb)) return '-';
-  return `${mb.toFixed(2)} MB`;
+  return `${mb.toFixed(digits)} MB`;
+}
+
+/** 监控数值保留小数位（默认 2 位，与后端 Double 一致） */
+export function formatDecimal(value: number, digits = 2) {
+  if (!Number.isFinite(value)) return '-';
+  return value.toFixed(digits);
 }
 
 export function formatMs(ms: number) {

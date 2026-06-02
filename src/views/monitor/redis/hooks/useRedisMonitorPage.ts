@@ -5,7 +5,7 @@ import type { BigKeyItem, RedisMonitorVo, RedisTrendVo } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS, ADMIN_PRIMARY } from '@/constants';
 import { buildSingleTrendOption } from '../../shared/chartTheme';
-import { normalizeTrend } from '../../shared/utils';
+import { normalizeTrend, formatMb, formatPercent } from '../../shared/utils';
 import { normalizeBigKeyPage, normalizeRedisMonitor, normalizeRedisTrend } from '../utils';
 
 const emptyRedis: RedisMonitorVo = {
@@ -116,7 +116,9 @@ export function useRedisMonitorPage() {
         normalizeTrend(trend.memoryUsageTrend, data.memoryUsage),
         '内存使用量',
         ADMIN_PRIMARY,
-        'MB'
+        'MB',
+        (v) => formatMb(v),
+        2
       ),
     [trend.memoryUsageTrend, data.memoryUsage]
   );
@@ -127,7 +129,9 @@ export function useRedisMonitorPage() {
         normalizeTrend(trend.hitRateTrend, data.hitRate),
         '缓存命中率',
         '#52c41a',
-        '%'
+        '%',
+        (v) => formatPercent(v),
+        2
       ),
     [trend.hitRateTrend, data.hitRate]
   );
