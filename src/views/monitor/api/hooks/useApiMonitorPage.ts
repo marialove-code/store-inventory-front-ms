@@ -9,17 +9,13 @@ import { buildSingleTrendOption } from '../../shared/chartTheme';
 import { buildTimeRange } from '../../shared/utils';
 import type { ApiMonitorSearchParams } from '../types';
 import { initialApiMonitorSearchParams } from '../types';
-import { getApiMonitorMockData, normalizeApiMonitor } from '../utils';
+import { normalizeApiMonitor } from '../utils';
 
-/** 列表不足 10 条时用虚拟数据，便于一屏布局与分页预览 */
-function resolveApiMonitorData(raw: Record<string, unknown>): ApiMonitorVo {
-  try {
-    const normalized = normalizeApiMonitor(raw);
-    const list = Array.isArray(normalized.apiList) ? normalized.apiList : [];
-    return list.length >= 10 ? normalized : getApiMonitorMockData();
-  } catch {
-    return getApiMonitorMockData();
+function toPayload(raw: unknown): Record<string, unknown> {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    return raw as Record<string, unknown>;
   }
+  return {};
 }
 
 const emptyApi: ApiMonitorVo = {
@@ -53,14 +49,14 @@ export function useApiMonitorPage() {
       try {
         const res: any = await monitorApiApi.getData(query);
         if (res?.code === 200) {
-          setData(resolveApiMonitorData((res.data as Record<string, unknown>) || {}));
+          setData(normalizeApiMonitor(toPayload(res.data)));
         } else {
           message.error(res?.message || '获取接口监控数据失败');
-          setData(getApiMonitorMockData());
+          setData(emptyApi);
         }
       } catch {
         message.error('加载接口监控数据失败');
-        setData(getApiMonitorMockData());
+        setData(emptyApi);
       } finally {
         setLoading(false);
       }
