@@ -22,3 +22,18 @@ export const API_STATUS_MAP: Record<string, { text: string; color: string }> = {
   SLOW: { text: '缓慢', color: 'warning' },
   ERROR: { text: '异常', color: 'error' },
 };
+
+/** 接口状态语义色：正常绿 / 缓慢橙 / 异常红（Tag 与文案统一） */
+export const API_STATUS_COLORS = {
+  NORMAL: '#52c41a',
+  SLOW: '#fa8c16',
+  ERROR: '#ff4d4f',
+} as const;
+
+/** 平均耗时分级色 */
+export const API_AVG_TIME_COLORS = {
+  fast: '#52c41a',
+  normal: '#1677ff',
+  slow: '#fa8c16',
+  critical: '#ff4d4f',
+} as const;

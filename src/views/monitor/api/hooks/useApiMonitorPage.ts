@@ -13,8 +13,13 @@ import { getApiMonitorMockData, normalizeApiMonitor } from '../utils';
 
 /** 列表不足 10 条时用虚拟数据，便于一屏布局与分页预览 */
 function resolveApiMonitorData(raw: Record<string, unknown>): ApiMonitorVo {
-  const normalized = normalizeApiMonitor(raw);
-  return normalized.apiList.length >= 10 ? normalized : getApiMonitorMockData();
+  try {
+    const normalized = normalizeApiMonitor(raw);
+    const list = Array.isArray(normalized.apiList) ? normalized.apiList : [];
+    return list.length >= 10 ? normalized : getApiMonitorMockData();
+  } catch {
+    return getApiMonitorMockData();
+  }
 }
 
 const emptyApi: ApiMonitorVo = {

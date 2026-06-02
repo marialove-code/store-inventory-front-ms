@@ -1,4 +1,43 @@
 import type { ApiMonitorSummary, ApiMonitorVo, ApiPerfItem, ApiRequestTrendPoint } from '@/api';
+import { API_AVG_TIME_COLORS, API_STATUS_MAP } from '../shared/constants';
+import { formatPercent } from '../shared/utils';
+
+export function getApiStatusMeta(status: string) {
+  const key = status?.toUpperCase();
+  return API_STATUS_MAP[key] || { text: status || '-', color: 'default' as const };
+}
+
+export function countErrorApis(list?: ApiPerfItem[]) {
+  if (!Array.isArray(list)) return 0;
+  return list.filter((item) => item.status?.toUpperCase() === 'ERROR').length;
+}
+
+export function findSlowestApi(list?: ApiPerfItem[]): ApiPerfItem | null {
+  if (!Array.isArray(list) || !list.length) return null;
+  return list.reduce((slowest, item) => (item.avgTime > slowest.avgTime ? item : slowest));
+}
+
+export function computeApiItemSuccessRate(item: ApiPerfItem): number {
+  if (!item.requestCount) return 0;
+  return Math.round((item.successCount / item.requestCount) * 10000) / 100;
+}
+
+export function formatApiItemSuccessRate(item: ApiPerfItem) {
+  return formatPercent(computeApiItemSuccessRate(item), 2);
+}
+
+export function getAvgTimeTextColor(ms: number): string | undefined {
+  if (!Number.isFinite(ms)) return undefined;
+  if (ms < 100) return API_AVG_TIME_COLORS.fast;
+  if (ms < 300) return API_AVG_TIME_COLORS.normal;
+  if (ms < 500) return API_AVG_TIME_COLORS.slow;
+  return API_AVG_TIME_COLORS.critical;
+}
+
+export function formatLastAccessTime(value?: string) {
+  if (!value) return '-';
+  return value.replace('T', ' ').slice(0, 19);
+}
 
 /** 接口监控虚拟数据（布局预览，分页每页 10 条） */
 export function getApiMonitorMockData(): ApiMonitorVo {
@@ -21,7 +60,10 @@ export function getApiMonitorMockData(): ApiMonitorVo {
     { id: '16', apiPath: '/api/role/permissions', requestCount: 390, successCount: 385, failCount: 5, avgTime: 42, status: 'NORMAL' },
     { id: '17', apiPath: '/api/audit/log', requestCount: 1100, successCount: 1090, failCount: 10, avgTime: 110, status: 'NORMAL' },
     { id: '18', apiPath: '/api/batch/import', requestCount: 95, successCount: 60, failCount: 35, avgTime: 2100, status: 'ERROR' },
-  ];
+  ].map((item, index) => ({
+    ...item,
+    lastAccessTime: `2026-06-02 ${String(9 + (index % 10)).padStart(2, '0')}:${String((index * 11) % 60).padStart(2, '0')}:00`,
+  }));
 
   const totalRequests = apiList.reduce((s, i) => s + i.requestCount, 0);
   const successRequests = apiList.reduce((s, i) => s + i.successCount, 0);
@@ -46,10 +88,16 @@ export function getApiMonitorMockData(): ApiMonitorVo {
   };
 }
 
+function toRecordArray(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
+}
+
 export function normalizeApiMonitor(data: Record<string, unknown>): ApiMonitorVo {
   const summaryRaw = (data.summary as Record<string, unknown>) || {};
-  const apiList = (data.apiList as Record<string, unknown>[] | undefined) || [];
-  const requestTrend = (data.requestTrend as Record<string, unknown>[] | undefined) || [];
+  const apiListRaw = data.apiList ?? data.list ?? data.records;
+  const requestTrendRaw = data.requestTrend ?? data.trend;
+  const apiList = toRecordArray(apiListRaw);
+  const requestTrend = toRecordArray(requestTrendRaw);
 
   const summary: ApiMonitorSummary = {
     totalRequests: Number(summaryRaw.totalRequests ?? data.totalRequests ?? 0),
@@ -69,6 +117,12 @@ export function normalizeApiMonitor(data: Record<string, unknown>): ApiMonitorVo
         failCount: Number(item.failCount ?? 0),
         avgTime: Number(item.avgTime ?? 0),
         status: String(item.status ?? 'NORMAL'),
+        lastAccessTime:
+          item.lastAccessTime != null
+            ? String(item.lastAccessTime)
+            : item.lastVisitTime != null
+              ? String(item.lastVisitTime)
+              : undefined,
       })
     ),
     requestTrend: requestTrend.map(

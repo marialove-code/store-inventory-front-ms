@@ -5,8 +5,8 @@ import {
   DatabaseOutlined,
   FieldTimeOutlined,
   FundOutlined,
-  KeyOutlined,
   LinkOutlined,
+  RiseOutlined,
   PieChartOutlined,
   SaveOutlined,
   SettingOutlined,
@@ -21,6 +21,10 @@ import {
   formatRedisRole,
   formatRunMode,
   formatRedisStatus,
+  getHealthTagColor,
+  getHealthValueColor,
+  getMemFragmentationHealth,
+  getMemFragmentationHealthLabel,
 } from '../utils';
 import { PAGE_CARD_GUTTER_STAT_ROW } from '@/views/shared/pageLayoutConstants';
 import styles from '../../shared/styles.module.css';
@@ -37,6 +41,9 @@ const STAT_COL_ROW2 = { xs: 24, sm: 12, lg: 4 } as const;
 export function RedisInfoCards({ data }: RedisInfoCardsProps) {
   const hasMaxMemory = data.maxMemory > 0;
   const memoryPercent = Math.min(100, Math.max(0, data.memoryUsageRate));
+  const fragmentationHealth = getMemFragmentationHealth(data.memFragmentationRatio);
+  const fragmentationLabel = getMemFragmentationHealthLabel(data.memFragmentationRatio);
+  const fragmentationDisplay = formatFragmentationRatio(data.memFragmentationRatio);
 
   return (
     <>
@@ -76,7 +83,7 @@ export function RedisInfoCards({ data }: RedisInfoCardsProps) {
         </Col>
       </Row>
 
-      <Row gutter={PAGE_CARD_GUTTER_STAT_ROW} className={styles.gridRow}>
+      <Row gutter={PAGE_CARD_GUTTER_STAT_ROW} className={`${styles.gridRow} ${styles.statRow2}`}>
         <Col {...STAT_COL_ROW2} className={styles.gridCol}>
           <MonitorStatCard title="最大内存 maxmemory" icon={<DatabaseOutlined className={styles.statIcon} />}>
             <Statistic
@@ -130,12 +137,34 @@ export function RedisInfoCards({ data }: RedisInfoCardsProps) {
         </Col>
         <Col {...STAT_COL_ROW2} className={styles.gridCol}>
           <MonitorStatCard title="内存碎片率" icon={<PieChartOutlined className={styles.statIcon} />}>
-            <Statistic value={formatFragmentationRatio(data.memFragmentationRatio)} />
+            <Statistic
+              value={fragmentationDisplay}
+              formatter={() => (
+                <div className={styles.statValueWithStatus}>
+                  <span
+                    style={
+                      fragmentationHealth
+                        ? { color: getHealthValueColor(fragmentationHealth) }
+                        : undefined
+                    }
+                  >
+                    {fragmentationDisplay}
+                  </span>
+                  {fragmentationLabel && (
+                    <Tag color={getHealthTagColor(fragmentationHealth)}>{fragmentationLabel}</Tag>
+                  )}
+                </div>
+              )}
+            />
           </MonitorStatCard>
         </Col>
         <Col {...STAT_COL_ROW2} className={styles.gridCol}>
-          <MonitorStatCard title="Key 总数" icon={<KeyOutlined className={styles.statIcon} />}>
-            <Statistic value={data.keyTotal} />
+          <MonitorStatCard title="缓存命中率" icon={<RiseOutlined className={styles.statIcon} />}>
+            <Statistic
+              value={data.hitRate}
+              precision={1}
+              formatter={(v) => formatPercent(Number(v), 1)}
+            />
           </MonitorStatCard>
         </Col>
         <Col {...STAT_COL_ROW2} className={styles.gridCol}>

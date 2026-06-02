@@ -42,7 +42,11 @@ const ApiMonitorPage: React.FC = () => {
       </header>
       <Spin spinning={page.loading} wrapperClassName={styles.pageSpin}>
         <section className={styles.rowStats}>
-          <ApiSummaryCards summary={page.data.summary} requestTrend={page.data.requestTrend} />
+          <ApiSummaryCards
+            summary={page.data.summary}
+            requestTrend={page.data.requestTrend}
+            apiList={page.data.apiList ?? []}
+          />
         </section>
         <section className={styles.rowFlexPrimary}>
           <Row gutter={PAGE_CARD_GUTTER} className={`${styles.gridRow} ${styles.gridRowFill}`}>
@@ -50,13 +54,13 @@ const ApiMonitorPage: React.FC = () => {
               <ApiTrendChart trendChartOption={page.trendChartOption} />
             </Col>
             <Col xs={24} lg={12} className={styles.gridCol}>
-              <ApiResponseDistribution list={page.data.apiList} />
+              <ApiResponseDistribution list={page.data.apiList ?? []} />
             </Col>
           </Row>
         </section>
         <section className={styles.rowFlexSecondary}>
           <ApiPerfTable
-            list={page.data.apiList}
+            list={page.data.apiList ?? []}
             loading={page.loading}
             onViewDetail={page.handleViewDetail}
             showDistribution={false}

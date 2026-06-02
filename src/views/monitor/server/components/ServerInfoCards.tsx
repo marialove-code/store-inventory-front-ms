@@ -8,18 +8,21 @@ import {
   CodeOutlined,
   CoffeeOutlined,
   DatabaseOutlined,
+  DesktopOutlined,
   FieldTimeOutlined,
-  GlobalOutlined,
   HddOutlined,
   HourglassOutlined,
+  PieChartOutlined,
   RiseOutlined,
+  SafetyCertificateOutlined,
   SyncOutlined,
+  ThunderboltOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
 import type { ServerMonitorVo } from '@/api';
 import { MonitorStatCard } from '../../shared/components';
-import { formatMb, statusTagColor } from '../../shared/utils';
-import { computeServerDerivedMetrics } from '../utils';
+import { formatMb, formatPercent, statusTagColor } from '../../shared/utils';
+import { computeServerDerivedMetrics, formatGcStatus } from '../utils';
 import { PAGE_CARD_GUTTER_STAT_ROW } from '@/views/shared/pageLayoutConstants';
 import styles from '../../shared/styles.module.css';
 
@@ -123,12 +126,47 @@ export function ServerInfoCards({ data }: ServerInfoCardsProps) {
         </Col>
         <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
           <MonitorStatCard
-            title="服务器 IP"
-            icon={<GlobalOutlined className={styles.statIcon} />}
+            title="主机名称"
+            icon={<DesktopOutlined className={styles.statIcon} />}
             inner
-            extra={`操作系统：${derived.osInfo}`}
+            extra={`系统版本：${derived.osVersion}`}
           >
-            <Statistic value={derived.serverIp} />
+            <Statistic value={derived.hostName} />
+          </MonitorStatCard>
+        </Col>
+      </Row>
+
+      <Row gutter={PAGE_CARD_GUTTER_STAT_ROW} className={styles.gridRow}>
+        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
+          <MonitorStatCard title="CPU 核心数" icon={<ThunderboltOutlined className={styles.statIcon} />}>
+            <Statistic value={derived.cpuCores} suffix="核" />
+          </MonitorStatCard>
+        </Col>
+        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
+          <MonitorStatCard title="最大堆内存" icon={<DatabaseOutlined className={styles.statIcon} />}>
+            <Statistic value={derived.maxHeapMemory} precision={2} suffix="MB" />
+          </MonitorStatCard>
+        </Col>
+        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
+          <MonitorStatCard title="Heap 使用率" icon={<PieChartOutlined className={styles.statIcon} />}>
+            <Statistic
+              value={derived.heapUsageRate}
+              precision={1}
+              formatter={(v) => formatPercent(Number(v), 1)}
+            />
+          </MonitorStatCard>
+        </Col>
+        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
+          <MonitorStatCard
+            title="GC 状态"
+            icon={<SafetyCertificateOutlined className={`${styles.statIcon} ${styles.statIconSuccess}`} />}
+          >
+            <Statistic
+              value={derived.gcStatus}
+              formatter={() => (
+                <Tag color={statusTagColor(derived.gcStatus)}>{formatGcStatus(derived.gcStatus)}</Tag>
+              )}
+            />
           </MonitorStatCard>
         </Col>
       </Row>

@@ -29,6 +29,7 @@ export interface RedisMonitorVo {
   databaseCount: number;
   keyTotal: number;
   expiredKeyCount: number;
+  evictedKeys?: number;
   expiredRate: number;
   hitRate: number;
   commandQps: number;
@@ -65,6 +66,21 @@ export interface ServerMonitorVo {
   cpuUsage: number;
   loadAverage: number;
   diskUsage: number;
+  hostName?: string;
+  osVersion?: string;
+  cpuCores?: number;
+  maxHeapMemory?: number;
+  heapUsageRate?: number;
+  gcStatus?: string;
+  threadCount?: number;
+  peakThreadCount?: number;
+  jvmStartTime?: string;
+  serviceUptime?: string;
+  youngGcCount?: number;
+  fullGcCount?: number;
+  gcTotalTimeMs?: number;
+  systemTotalMemoryMb?: number;
+  systemAvailableMemoryMb?: number;
   heapUsedTrend?: MetricTrendPoint[];
   nonHeapUsedTrend?: MetricTrendPoint[];
   gcCountTrend?: MetricTrendPoint[];
@@ -86,6 +102,7 @@ export interface ApiPerfItem {
   failCount: number;
   avgTime: number;
   status: string;
+  lastAccessTime?: string;
 }
 
 export interface ApiRequestTrendPoint {

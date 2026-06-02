@@ -3,8 +3,9 @@ import { Button, Card, Progress, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { EyeOutlined } from '@ant-design/icons';
 import type { ApiPerfItem } from '@/api';
-import { API_STATUS_MAP, MONITOR_CARD_STYLE } from '../../shared/constants';
+import { MONITOR_CARD_STYLE } from '../../shared/constants';
 import { formatMs } from '../../shared/utils';
+import { getApiStatusMeta, getAvgTimeTextColor } from '../utils';
 import styles from '../../shared/styles.module.css';
 
 type ApiQuickFilterKey = 'all' | 'normal' | 'slow' | 'error';
@@ -23,9 +24,10 @@ const TIME_BUCKETS = [
   { label: '500ms+', min: 500, max: Infinity },
 ];
 
-function buildDistribution(list: ApiPerfItem[]) {
+function buildDistribution(list?: ApiPerfItem[]) {
+  const safeList = Array.isArray(list) ? list : [];
   const counts = TIME_BUCKETS.map(() => 0);
-  list.forEach((item) => {
+  safeList.forEach((item) => {
     const idx = TIME_BUCKETS.findIndex((b) => item.avgTime >= b.min && item.avgTime < b.max);
     if (idx >= 0) counts[idx] += item.requestCount;
   });
@@ -73,17 +75,19 @@ interface ApiPerfTableProps {
 
 export function ApiPerfTable({ list, loading, onViewDetail, showDistribution = true }: ApiPerfTableProps) {
   const [quickFilter, setQuickFilter] = useState<ApiQuickFilterKey>('all');
-  const [pagination, setPagination] = useState({ current: 1, pageSize: 10 });
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 5 });
+
+  const safeList = Array.isArray(list) ? list : [];
 
   const filteredList = useMemo(() => {
-    if (quickFilter === 'all') return list;
+    if (quickFilter === 'all') return safeList;
     const status = quickFilter === 'normal' ? 'NORMAL' : quickFilter === 'slow' ? 'SLOW' : 'ERROR';
-    return list.filter((item) => item.status === status);
-  }, [list, quickFilter]);
+    return safeList.filter((item) => item.status === status);
+  }, [safeList, quickFilter]);
 
   useEffect(() => {
     setPagination((p) => ({ ...p, current: 1 }));
-  }, [quickFilter, list.length]);
+  }, [quickFilter, safeList.length]);
 
   const columns: ColumnsType<ApiPerfItem> = [
     {
@@ -101,7 +105,9 @@ export function ApiPerfTable({ list, loading, onViewDetail, showDistribution = t
       dataIndex: 'avgTime',
       key: 'avgTime',
       width: 100,
-      render: (v: number) => formatMs(v),
+      render: (v: number) => (
+        <span style={{ color: getAvgTimeTextColor(v) }}>{formatMs(v)}</span>
+      ),
     },
     {
       title: '状态',
@@ -109,7 +115,7 @@ export function ApiPerfTable({ list, loading, onViewDetail, showDistribution = t
       key: 'status',
       width: 80,
       render: (status: string) => {
-        const meta = API_STATUS_MAP[status] || { text: status || '-', color: 'default' };
+        const meta = getApiStatusMeta(status);
         return <Tag color={meta.color}>{meta.text}</Tag>;
       },
     },
@@ -151,17 +157,18 @@ export function ApiPerfTable({ list, loading, onViewDetail, showDistribution = t
 
         <div className={styles.tableWrap}>
           <Table<ApiPerfItem>
-            rowKey="id"
+            rowKey={(record) => record.id ?? record.apiPath}
             columns={columns}
             dataSource={filteredList}
             loading={loading}
             scroll={{ x: 1100 }}
             pagination={{
               ...pagination,
+              pageSize: 5,
               total: filteredList.length,
-              showSizeChanger: true,
+              showSizeChanger: false,
               showTotal: (t) => `共 ${t} 条`,
-              onChange: (current, pageSize) => setPagination({ current, pageSize }),
+              onChange: (current) => setPagination((p) => ({ ...p, current, pageSize: 5 })),
             }}
           />
         </div>

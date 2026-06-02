@@ -68,6 +68,62 @@ export function formatFragmentationRatio(value?: number) {
   return value.toFixed(2);
 }
 
+export type MetricHealthLevel = 'normal' | 'warning' | 'error';
+
+/** 内存碎片率健康等级 */
+export function getMemFragmentationHealth(ratio?: number): MetricHealthLevel | null {
+  if (ratio == null || !Number.isFinite(ratio)) return null;
+  if (ratio <= 1.5) return 'normal';
+  if (ratio <= 2) return 'warning';
+  return 'error';
+}
+
+const HEALTH_LABEL: Record<MetricHealthLevel, string> = {
+  normal: '正常',
+  warning: '警告',
+  error: '异常',
+};
+
+export function getMemFragmentationHealthLabel(ratio?: number) {
+  const level = getMemFragmentationHealth(ratio);
+  return level ? HEALTH_LABEL[level] : null;
+}
+
+/** 大 Key 规模风险等级（按字节） */
+export function getBigKeySizeHealth(size: number): MetricHealthLevel | null {
+  if (!Number.isFinite(size)) return null;
+  if (size < 1024) return 'normal';
+  if (size <= 10 * 1024) return 'warning';
+  return 'error';
+}
+
+const HEALTH_VALUE_COLOR: Record<MetricHealthLevel, string> = {
+  normal: '#52c41a',
+  warning: '#faad14',
+  error: '#ff4d4f',
+};
+
+const HEALTH_TAG_COLOR: Record<MetricHealthLevel, string> = {
+  normal: 'success',
+  warning: 'warning',
+  error: 'error',
+};
+
+export function getHealthValueColor(level: MetricHealthLevel | null) {
+  return level ? HEALTH_VALUE_COLOR[level] : undefined;
+}
+
+export function getHealthTagColor(level: MetricHealthLevel | null) {
+  return level ? HEALTH_TAG_COLOR[level] : 'default';
+}
+
+export function formatPersistenceSwitch(enabled?: boolean) {
+  if (enabled == null) return { text: '-', tagColor: 'default' as const };
+  return enabled
+    ? { text: '开启', tagColor: 'success' as const }
+    : { text: '关闭', tagColor: 'default' as const };
+}
+
 export function formatDatabaseRange(count: number) {
   if (!Number.isFinite(count) || count <= 0) return '-';
   if (count === 1) return 'db0';
@@ -111,6 +167,7 @@ export function normalizeRedisMonitor(data: Record<string, unknown>): RedisMonit
     databaseCount: toNumber(data.databaseCount),
     keyTotal: toNumber(data.keyTotal),
     expiredKeyCount: toNumber(data.expiredKeyCount),
+    evictedKeys: data.evictedKeys != null ? toNumber(data.evictedKeys) : undefined,
     expiredRate: toNumber(data.expiredRate),
     hitRate: toNumber(data.hitRate),
     commandQps: toNumber(data.commandQps),
