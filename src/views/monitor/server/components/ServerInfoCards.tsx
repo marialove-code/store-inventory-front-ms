@@ -1,5 +1,4 @@
-﻿import { useMemo } from 'react';
-import { Col, Row, Statistic, Tag } from 'antd';
+﻿import { Col, Row, Statistic, Tag } from 'antd';
 import {
   ApartmentOutlined,
   CalendarOutlined,
@@ -22,7 +21,7 @@ import {
 import type { ServerMonitorVo } from '@/api';
 import { MonitorStatCard } from '../../shared/components';
 import { formatMb, formatPercent, statusTagColor } from '../../shared/utils';
-import { computeServerDerivedMetrics, formatGcStatus } from '../utils';
+import { formatGcStatus, formatServerDisplayTime } from '../utils';
 import { PAGE_CARD_GUTTER_STAT_ROW } from '@/views/shared/pageLayoutConstants';
 import styles from '../../shared/styles.module.css';
 
@@ -31,7 +30,7 @@ interface ServerInfoCardsProps {
 }
 
 export function ServerInfoCards({ data }: ServerInfoCardsProps) {
-  const derived = useMemo(() => computeServerDerivedMetrics(data), [data]);
+  const gcStatus = data.gcStatus ?? '';
 
   return (
     <>
@@ -66,39 +65,60 @@ export function ServerInfoCards({ data }: ServerInfoCardsProps) {
 
       <Row gutter={PAGE_CARD_GUTTER_STAT_ROW} className={styles.gridRow}>
         <Col xs={24} sm={12} lg={4} className={styles.gridCol}>
-          <MonitorStatCard title="当前线程数" icon={<ApartmentOutlined className={styles.statIcon} />}>
-            <Statistic value={derived.threadCount} suffix="个" />
+          <MonitorStatCard title="当前线程数 threadCount" icon={<ApartmentOutlined className={styles.statIcon} />}>
+            <Statistic
+              value={data.threadCount}
+              formatter={() =>
+                data.threadCount != null ? `${data.threadCount} 个` : '-'
+              }
+            />
           </MonitorStatCard>
         </Col>
         <Col xs={24} sm={12} lg={4} className={styles.gridCol}>
-          <MonitorStatCard title="峰值线程数" icon={<RiseOutlined className={styles.statIcon} />}>
-            <Statistic value={derived.peakThreadCount} suffix="个" />
+          <MonitorStatCard title="峰值线程数 peakThreadCount" icon={<RiseOutlined className={styles.statIcon} />}>
+            <Statistic
+              value={data.peakThreadCount}
+              formatter={() =>
+                data.peakThreadCount != null ? `${data.peakThreadCount} 个` : '-'
+              }
+            />
           </MonitorStatCard>
         </Col>
         <Col xs={24} sm={12} lg={4} className={styles.gridCol}>
-          <MonitorStatCard title="JVM 启动时间" icon={<CalendarOutlined className={styles.statIcon} />}>
-            <Statistic value={derived.jvmStartTime} valueStyle={{ fontSize: 14 }} />
+          <MonitorStatCard title="JVM 启动时间 jvmStartTime" icon={<CalendarOutlined className={styles.statIcon} />}>
+            <Statistic
+              value={formatServerDisplayTime(data.jvmStartTime)}
+              valueStyle={{ fontSize: 14 }}
+            />
           </MonitorStatCard>
         </Col>
         <Col xs={24} sm={12} lg={4} className={styles.gridCol}>
-          <MonitorStatCard title="服务运行时长" icon={<FieldTimeOutlined className={styles.statIcon} />}>
-            <Statistic value={derived.serviceUptime} />
+          <MonitorStatCard title="服务运行时长 serviceUptime" icon={<FieldTimeOutlined className={styles.statIcon} />}>
+            <Statistic value={data.serviceUptime ?? '-'} />
           </MonitorStatCard>
         </Col>
         <Col xs={24} sm={12} lg={4} className={styles.gridCol}>
-          <MonitorStatCard title="Young GC 次数" icon={<SyncOutlined className={styles.statIcon} />}>
-            <Statistic value={derived.youngGcCount} suffix="次" />
+          <MonitorStatCard title="Young GC 次数 youngGcCount" icon={<SyncOutlined className={styles.statIcon} />}>
+            <Statistic
+              value={data.youngGcCount}
+              formatter={() =>
+                data.youngGcCount != null ? `${data.youngGcCount} 次` : '-'
+              }
+            />
           </MonitorStatCard>
         </Col>
         <Col xs={24} sm={12} lg={4} className={styles.gridCol}>
           <MonitorStatCard
-            title="Full GC 次数"
+            title="Full GC 次数 fullGcCount"
             icon={<WarningOutlined className={`${styles.statIcon} ${styles.statIconWarning}`} />}
           >
             <Statistic
-              value={derived.fullGcCount}
-              suffix="次"
-              valueStyle={{ color: '#fa8c16' }}
+              value={data.fullGcCount}
+              suffix={data.fullGcCount != null ? '次' : undefined}
+              formatter={() =>
+                data.fullGcCount != null ? String(data.fullGcCount) : '-'
+              }
+              valueStyle={data.fullGcCount != null ? { color: '#fa8c16' } : undefined}
             />
           </MonitorStatCard>
         </Col>
@@ -106,66 +126,100 @@ export function ServerInfoCards({ data }: ServerInfoCardsProps) {
 
       <Row gutter={PAGE_CARD_GUTTER_STAT_ROW} className={styles.gridRow}>
         <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
-          <MonitorStatCard title="GC 总耗时" icon={<HourglassOutlined className={styles.statIcon} />}>
-            <Statistic value={derived.gcTotalTimeMs} suffix="ms" />
-          </MonitorStatCard>
-        </Col>
-        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
-          <MonitorStatCard title="系统总内存" icon={<DatabaseOutlined className={styles.statIcon} />}>
-            <Statistic value={derived.systemTotalMemoryMb} precision={2} suffix="MB" />
-          </MonitorStatCard>
-        </Col>
-        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
-          <MonitorStatCard title="可用内存" icon={<HddOutlined className={styles.statIcon} />}>
+          <MonitorStatCard title="GC 总耗时 gcTotalTimeMs" icon={<HourglassOutlined className={styles.statIcon} />}>
             <Statistic
-              value={derived.systemAvailableMemoryMb}
-              precision={2}
-              formatter={(v) => formatMb(Number(v))}
+              value={data.gcTotalTimeMs}
+              formatter={() =>
+                data.gcTotalTimeMs != null ? `${data.gcTotalTimeMs} ms` : '-'
+              }
             />
           </MonitorStatCard>
         </Col>
         <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
           <MonitorStatCard
-            title="主机名称"
+            title="系统总内存 systemTotalMemoryMb"
+            icon={<DatabaseOutlined className={styles.statIcon} />}
+          >
+            <Statistic
+              value={data.systemTotalMemoryMb}
+              formatter={() =>
+                data.systemTotalMemoryMb != null
+                  ? formatMb(data.systemTotalMemoryMb)
+                  : '-'
+              }
+            />
+          </MonitorStatCard>
+        </Col>
+        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
+          <MonitorStatCard
+            title="可用内存 systemAvailableMemoryMb"
+            icon={<HddOutlined className={styles.statIcon} />}
+          >
+            <Statistic
+              value={data.systemAvailableMemoryMb}
+              formatter={() =>
+                data.systemAvailableMemoryMb != null
+                  ? formatMb(data.systemAvailableMemoryMb)
+                  : '-'
+              }
+            />
+          </MonitorStatCard>
+        </Col>
+        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
+          <MonitorStatCard
+            title="主机名称 hostName"
             icon={<DesktopOutlined className={styles.statIcon} />}
             inner
-            extra={`系统版本：${derived.osVersion}`}
+            extra={`系统版本：${data.osVersion ?? '-'}`}
           >
-            <Statistic value={derived.hostName} />
+            <Statistic value={data.hostName ?? '-'} />
           </MonitorStatCard>
         </Col>
       </Row>
 
       <Row gutter={PAGE_CARD_GUTTER_STAT_ROW} className={styles.gridRow}>
         <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
-          <MonitorStatCard title="CPU 核心数" icon={<ThunderboltOutlined className={styles.statIcon} />}>
-            <Statistic value={derived.cpuCores} suffix="核" />
-          </MonitorStatCard>
-        </Col>
-        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
-          <MonitorStatCard title="最大堆内存" icon={<DatabaseOutlined className={styles.statIcon} />}>
-            <Statistic value={derived.maxHeapMemory} precision={2} suffix="MB" />
-          </MonitorStatCard>
-        </Col>
-        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
-          <MonitorStatCard title="Heap 使用率" icon={<PieChartOutlined className={styles.statIcon} />}>
+          <MonitorStatCard title="CPU 核心数 cpuCores" icon={<ThunderboltOutlined className={styles.statIcon} />}>
             <Statistic
-              value={derived.heapUsageRate}
-              precision={1}
-              formatter={(v) => formatPercent(Number(v), 1)}
+              value={data.cpuCores}
+              formatter={() => (data.cpuCores != null ? `${data.cpuCores} 核` : '-')}
+            />
+          </MonitorStatCard>
+        </Col>
+        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
+          <MonitorStatCard title="最大堆内存 maxHeapMemory" icon={<DatabaseOutlined className={styles.statIcon} />}>
+            <Statistic
+              value={data.maxHeapMemory}
+              formatter={() =>
+                data.maxHeapMemory != null ? formatMb(data.maxHeapMemory) : '-'
+              }
+            />
+          </MonitorStatCard>
+        </Col>
+        <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
+          <MonitorStatCard title="Heap 使用率 heapUsageRate" icon={<PieChartOutlined className={styles.statIcon} />}>
+            <Statistic
+              value={data.heapUsageRate}
+              formatter={() =>
+                data.heapUsageRate != null ? formatPercent(data.heapUsageRate, 1) : '-'
+              }
             />
           </MonitorStatCard>
         </Col>
         <Col xs={24} sm={12} lg={6} className={styles.gridCol}>
           <MonitorStatCard
-            title="GC 状态"
+            title="GC 状态 gcStatus"
             icon={<SafetyCertificateOutlined className={`${styles.statIcon} ${styles.statIconSuccess}`} />}
           >
             <Statistic
-              value={derived.gcStatus}
-              formatter={() => (
-                <Tag color={statusTagColor(derived.gcStatus)}>{formatGcStatus(derived.gcStatus)}</Tag>
-              )}
+              value={gcStatus}
+              formatter={() =>
+                gcStatus ? (
+                  <Tag color={statusTagColor(gcStatus)}>{formatGcStatus(gcStatus)}</Tag>
+                ) : (
+                  '-'
+                )
+              }
             />
           </MonitorStatCard>
         </Col>

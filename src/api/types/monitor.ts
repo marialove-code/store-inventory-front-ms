@@ -1,4 +1,4 @@
-/** 指标趋势点 */
+/** 指标趋势点（对应后端 MonitorTrendVo） */
 export interface MetricTrendPoint {
   time: string;
   value: number;
@@ -54,36 +54,38 @@ export interface RedisBigKeyQuery {
   size?: number;
 }
 
-/** 服务监控 */
+/** 服务监控（GET /monitor/server，字段与后端 VO 一致） */
 export interface ServerMonitorVo {
   serviceName: string;
+  /** UP / DOWN / RUNNING */
   status: string;
   jvmVersion: string;
   jdkVersion: string;
   heapUsed: number;
   nonHeapUsed: number;
   gcCount: number;
-  cpuUsage: number;
-  loadAverage: number;
-  diskUsage: number;
-  hostName?: string;
-  osVersion?: string;
-  cpuCores?: number;
-  maxHeapMemory?: number;
-  heapUsageRate?: number;
-  gcStatus?: string;
+  heapUsedTrend: MetricTrendPoint[];
+  nonHeapUsedTrend: MetricTrendPoint[];
+  gcCountTrend: MetricTrendPoint[];
   threadCount?: number;
   peakThreadCount?: number;
   jvmStartTime?: string;
   serviceUptime?: string;
+  cpuCores?: number;
+  hostName?: string;
+  osVersion?: string;
+  systemTotalMemoryMb?: number;
+  systemAvailableMemoryMb?: number;
+  maxHeapMemory?: number;
+  heapUsageRate?: number;
+  cpuUsage: number;
+  loadAverage: number;
+  diskUsage: number;
+  /** NORMAL / WARN / ERROR */
+  gcStatus?: string;
   youngGcCount?: number;
   fullGcCount?: number;
   gcTotalTimeMs?: number;
-  systemTotalMemoryMb?: number;
-  systemAvailableMemoryMb?: number;
-  heapUsedTrend?: MetricTrendPoint[];
-  nonHeapUsedTrend?: MetricTrendPoint[];
-  gcCountTrend?: MetricTrendPoint[];
 }
 
 /** 接口监控 */
