@@ -1,3 +1,4 @@
+import { APP_COPYRIGHT_YEAR, APP_ICP_NO, APP_ICP_URL, APP_TITLE } from '@/constants';
 import layout from '@/assets/styles/auth/authPageLayout.module.css';
 import topBarStyles from '@/assets/styles/auth/authTopBar.module.css';
 import brand from '@/assets/styles/auth/authBranding.module.css';
@@ -47,7 +48,15 @@ export default function LoginPage() {
 
       <footer className={layout.pageFooter}>
         <p className={layout.pageFooterText}>
-          © 2024 智联数贸平台 版权所有 | 粤ICP备202400000000号-1 | 粤公网安备 440000020200000号
+          © {APP_COPYRIGHT_YEAR} {APP_TITLE} 版权所有 |{' '}
+          <a
+            href={APP_ICP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={layout.pageFooterLink}
+          >
+            {APP_ICP_NO}
+          </a>
         </p>
       </footer>
     </div>
