@@ -23,6 +23,9 @@ import OrderRefundPage from '@/views/order/refund';
 import RedisMonitorPage from '@/views/monitor/redis';
 import ServerMonitorPage from '@/views/monitor/server';
 import ApiMonitorPage from '@/views/monitor/api';
+import ShopProductPage from '@/views/shop/products';
+import ShopSalesPage from '@/views/shop/sales';
+import ShopRecordPage from '@/views/shop/records';
 import ProfileInfoPage from '@/views/profile/info';
 import ProfileLogsPage from '@/views/profile/logs';
 import AiSqlPage from '@/views/ai/sql';
@@ -153,6 +156,24 @@ export const adminRoutes: AdminRouteItem[] = [
     title: '接口监控',
     element: <ApiMonitorPage />,
     permissionCode: 'monitor:api:list',
+  },
+  {
+    path: 'shop/products',
+    title: '商品管理',
+    element: <ShopProductPage />,
+    permissionCode: 'shop:product:list',
+  },
+  {
+    path: 'shop/sales',
+    title: '销售开单',
+    element: <ShopSalesPage />,
+    permissionCode: 'shop:sale:list',
+  },
+  {
+    path: 'shop/records',
+    title: '销售记录',
+    element: <ShopRecordPage />,
+    permissionCode: 'shop:record:list',
   },
   { path: 'profile', title: '个人中心', element: <ModulePlaceholderPage title="个人中心" /> },
   { path: 'profile/info', title: '我的信息', element: <ProfileInfoPage /> },

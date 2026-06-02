@@ -124,4 +124,14 @@ export const PERMISSIONS = {
   MONITOR_API: {
     LIST: 'monitor:api:list',
   },
+  /** 门店销售（菜单级权限） */
+  SHOP_PRODUCT: {
+    LIST: 'shop:product:list',
+  },
+  SHOP_SALE: {
+    LIST: 'shop:sale:list',
+  },
+  SHOP_RECORD: {
+    LIST: 'shop:record:list',
+  },
 };

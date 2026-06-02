@@ -21,6 +21,7 @@ import {
   SendOutlined,
   SettingOutlined,
   ShoppingCartOutlined,
+  ShopOutlined,
   TagsOutlined,
   TeamOutlined,
   TrademarkOutlined,
@@ -38,6 +39,7 @@ const pathIconMap: Record<string, ReactNode> = {
   goods: <AppstoreOutlined />,
   stock: <InboxOutlined />,
   order: <ShoppingCartOutlined />,
+  shop: <ShopOutlined />,
   monitor: <MonitorOutlined />,
   ai: <RobotOutlined />,
   // 系统管理
@@ -67,6 +69,10 @@ const pathIconMap: Record<string, ReactNode> = {
   'monitor/redis': <CloudServerOutlined />,
   'monitor/server': <DashboardOutlined />,
   'monitor/api': <ApiOutlined />,
+  // 门店销售
+  'shop/products': <UnorderedListOutlined />,
+  'shop/sales': <ShoppingCartOutlined />,
+  'shop/records': <FileTextOutlined />,
   // AI 工具
   'ai/chat': <RobotOutlined />,
   'ai/sql': <RobotOutlined />,
@@ -84,6 +90,7 @@ const iconKeyMap: Record<string, ReactNode> = {
   parts: <AppstoreOutlined />,
   stock: <InboxOutlined />,
   order: <ShoppingCartOutlined />,
+  shop: <ShopOutlined />,
   monitor: <MonitorOutlined />,
   ai: <RobotOutlined />,
   user: <UserOutlined />,

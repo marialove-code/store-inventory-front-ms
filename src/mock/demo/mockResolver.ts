@@ -31,5 +31,7 @@ export async function resolveMockResponse(
 
   // Redis / 服务 / 接口监控走真实后端（/monitor/redis、/monitor/server、/monitor/api）
 
+  // 门店销售走真实后端（/shop/**）
+
   return null;
 }

@@ -1,0 +1,1 @@
+export { useRecordPage } from './useRecordPage';

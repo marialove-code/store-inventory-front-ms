@@ -1,0 +1,49 @@
+.pageCard {
+  min-height: 100%;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.searchInput {
+  width: 280px;
+}
+
+.salesCard {
+  max-width: 560px;
+}
+
+.summaryBox {
+  margin: 16px 0;
+  padding: 16px;
+  background: #fafafa;
+  border-radius: 8px;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.summaryRow:last-child {
+  margin-bottom: 0;
+}
+
+.summaryLabel {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.summaryValue {
+  font-weight: 600;
+}
+
+.summaryProfit {
+  color: #52c41a;
+}
