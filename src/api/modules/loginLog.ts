@@ -2,7 +2,7 @@ import { http, httpBlob } from '../request';
 import type { LoginLogListParams, LoginLogPageResult } from '../types/loginLog';
 
 /**
- * 系统登录日志 API（当前页面使用 mock，仅预留字段与路径）
+ * 系统登录日志 API
  */
 export const loginLogApi = {
   /** GET /system/login/log/list 登录日志列表 */
@@ -15,4 +15,12 @@ export const loginLogApi = {
 
   /** DELETE /system/login/log/clear 清空日志 */
   clear: () => http.delete<void>('/system/login/log/clear'),
+
+  /** GET /system/login/mylog/loglist 当前用户登录日志列表（无需权限） */
+  myList: (params?: LoginLogListParams) =>
+    http.get<LoginLogPageResult>('/system/login/mylog/loglist', { params }),
+
+  /** GET /system/login/mylog/logExport 导出当前用户登录日志（无需权限） */
+  myExport: (params?: LoginLogListParams) =>
+    httpBlob({ url: '/system/login/mylog/logExport', method: 'get', params }),
 };

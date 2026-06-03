@@ -1,8 +1,8 @@
 /** 操作日志列表查询参数（对接 GET /system/operate/log/list） */
 export interface OperLogListParams {
-  userName?: string;
-  module?: string;
-  operateType?: string;
+  username?: string;
+  title?: string;
+  operationType?: string;
   /** 1-成功 0-失败 */
   operateStatus?: number;
   beginTime?: string;
@@ -11,22 +11,23 @@ export interface OperLogListParams {
   pageSize?: number;
 }
 
-/** 操作日志列表项 */
+/** 操作日志列表项（对齐 SysOperationLog） */
 export interface OperLogListItem {
-  id: string;
-  userName: string;
-  nickName: string;
-  module: string;
-  operateType: string;
-  requestUrl: string;
+  id: string | number;
+  username: string;
+  title: string;
+  operationType: string;
   requestMethod: string;
+  requestUri: string;
+  ipAddress: string;
+  browser?: string;
+  operatingSystem?: string;
+  requestParams?: string;
   /** 1-成功 0-失败 */
   operateStatus: number;
-  costTime: number;
-  operateIp: string;
-  operateTime: string;
-  requestParams?: string;
-  responseMsg?: string;
+  errorMessage?: string;
+  createTime: string;
+  updateTime?: string;
 }
 
 /** 分页响应 */

@@ -12,6 +12,8 @@ interface LoginLogSearchBarProps {
   setSearchParams: React.Dispatch<React.SetStateAction<LoginLogSearchParams>>;
   onSearch: () => void;
   onReset: () => void;
+  /** 我的日志：隐藏用户账号、用户昵称 */
+  hideUserSearch?: boolean;
 }
 
 export function LoginLogSearchBar({
@@ -19,25 +21,30 @@ export function LoginLogSearchBar({
   setSearchParams,
   onSearch,
   onReset,
+  hideUserSearch = false,
 }: LoginLogSearchBarProps) {
   return (
     <div className={styles.searchBar}>
-      <Input
-        className={styles.searchInput}
-        placeholder="用户账号"
-        allowClear
-        value={searchParams.userName}
-        onChange={(e) => setSearchParams((p) => ({ ...p, userName: e.target.value }))}
-        onPressEnter={onSearch}
-      />
-      <Input
-        className={styles.searchInput}
-        placeholder="用户昵称"
-        allowClear
-        value={searchParams.nickName}
-        onChange={(e) => setSearchParams((p) => ({ ...p, nickName: e.target.value }))}
-        onPressEnter={onSearch}
-      />
+      {!hideUserSearch && (
+        <>
+          <Input
+            className={styles.searchInput}
+            placeholder="用户账号"
+            allowClear
+            value={searchParams.userName}
+            onChange={(e) => setSearchParams((p) => ({ ...p, userName: e.target.value }))}
+            onPressEnter={onSearch}
+          />
+          <Input
+            className={styles.searchInput}
+            placeholder="用户昵称"
+            allowClear
+            value={searchParams.nickName}
+            onChange={(e) => setSearchParams((p) => ({ ...p, nickName: e.target.value }))}
+            onPressEnter={onSearch}
+          />
+        </>
+      )}
       <Input
         className={styles.searchInput}
         placeholder="登录IP"

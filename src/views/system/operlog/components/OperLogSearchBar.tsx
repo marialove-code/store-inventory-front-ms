@@ -1,10 +1,6 @@
 import { Button, DatePicker, Input, Select } from 'antd';
 import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
-import {
-  OPER_LOG_MODULE_OPTIONS,
-  OPER_LOG_STATUS_OPTIONS,
-  OPER_LOG_TYPE_OPTIONS,
-} from '../constants';
+import { OPER_LOG_STATUS_OPTIONS } from '../constants';
 import type { OperLogSearchParams } from '../types';
 import styles from '../styles.module.css';
 
@@ -16,6 +12,8 @@ interface OperLogSearchBarProps {
   setSearchParams: React.Dispatch<React.SetStateAction<OperLogSearchParams>>;
   onSearch: () => void;
   onReset: () => void;
+  /** 我的日志：隐藏操作人账号 */
+  hideUserSearch?: boolean;
 }
 
 export function OperLogSearchBar({
@@ -23,43 +21,36 @@ export function OperLogSearchBar({
   setSearchParams,
   onSearch,
   onReset,
+  hideUserSearch = false,
 }: OperLogSearchBarProps) {
   return (
     <div className={styles.searchBar}>
+      {!hideUserSearch && (
+        <Input
+          className={styles.searchInput}
+          placeholder="操作人账号"
+          allowClear
+          value={searchParams.username}
+          onChange={(e) => setSearchParams((p) => ({ ...p, username: e.target.value }))}
+          onPressEnter={onSearch}
+        />
+      )}
       <Input
         className={styles.searchInput}
-        placeholder="用户账号"
-        allowClear
-        value={searchParams.userName}
-        onChange={(e) => setSearchParams((p) => ({ ...p, userName: e.target.value }))}
-        onPressEnter={onSearch}
-      />
-      <Select
-        className={styles.searchSelect}
         placeholder="操作模块"
         allowClear
-        value={searchParams.module}
-        onChange={(val) => setSearchParams((p) => ({ ...p, module: val }))}
-      >
-        {OPER_LOG_MODULE_OPTIONS.map((opt) => (
-          <Option key={opt.value} value={opt.value}>
-            {opt.label}
-          </Option>
-        ))}
-      </Select>
-      <Select
-        className={styles.searchSelect}
+        value={searchParams.title}
+        onChange={(e) => setSearchParams((p) => ({ ...p, title: e.target.value }))}
+        onPressEnter={onSearch}
+      />
+      <Input
+        className={styles.searchInput}
         placeholder="操作类型"
         allowClear
-        value={searchParams.operateType}
-        onChange={(val) => setSearchParams((p) => ({ ...p, operateType: val }))}
-      >
-        {OPER_LOG_TYPE_OPTIONS.map((opt) => (
-          <Option key={opt.value} value={opt.value}>
-            {opt.label}
-          </Option>
-        ))}
-      </Select>
+        value={searchParams.operationType}
+        onChange={(e) => setSearchParams((p) => ({ ...p, operationType: e.target.value }))}
+        onPressEnter={onSearch}
+      />
       <Select
         className={styles.searchSelect}
         placeholder="操作状态"
@@ -75,7 +66,7 @@ export function OperLogSearchBar({
       </Select>
       <RangePicker
         className={styles.searchDateRange}
-        placeholder={['操作开始', '操作结束']}
+        placeholder={['开始时间', '结束时间']}
         value={searchParams.timeRange}
         onChange={(v) =>
           setSearchParams((p) => ({

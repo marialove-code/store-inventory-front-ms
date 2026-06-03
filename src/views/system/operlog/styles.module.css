@@ -38,7 +38,32 @@
   background: rgba(255, 77, 79, 0.12) !important;
 }
 
-.costSlow {
-  color: #d48806;
-  font-weight: 500;
+.detailBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.detailSectionTitle {
+  margin: 16px 0 8px !important;
+}
+
+.detailSectionTitle:first-child {
+  margin-top: 0 !important;
+}
+
+.detailBlock {
+  margin-bottom: 0;
+}
+
+.preBlock {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 12px;
+}
+
+.errorText {
+  color: #cf1322;
+  white-space: pre-wrap;
+  word-break: break-all;
 }

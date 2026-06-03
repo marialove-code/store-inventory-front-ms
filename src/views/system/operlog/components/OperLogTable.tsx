@@ -1,7 +1,7 @@
 import { Button, Table, Tag } from 'antd';
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table';
 import type { SystemOperLogItem } from '../types';
-import { formatCostTime, isSensitiveOperLog } from '../utils';
+import { isSensitiveOperLog } from '../utils';
 import styles from '../styles.module.css';
 
 interface OperLogTableProps {
@@ -34,14 +34,13 @@ export function OperLogTable({
       align: 'center',
       render: (_v, _r, index) => (pagination.current - 1) * pagination.pageSize + index + 1,
     },
-    { title: '用户账号', dataIndex: 'userName', key: 'userName', width: 100, ellipsis: true },
-    { title: '用户昵称', dataIndex: 'nickName', key: 'nickName', width: 100, ellipsis: true },
-    { title: '操作模块', dataIndex: 'module', key: 'module', width: 100 },
-    { title: '操作类型', dataIndex: 'operateType', key: 'operateType', width: 80 },
+    { title: '操作人账号', dataIndex: 'username', key: 'username', width: 110, ellipsis: true },
+    { title: '操作模块', dataIndex: 'title', key: 'title', width: 120, ellipsis: true },
+    { title: '操作类型', dataIndex: 'operationType', key: 'operationType', width: 100 },
     {
-      title: '请求接口 URL',
-      dataIndex: 'requestUrl',
-      key: 'requestUrl',
+      title: '请求接口',
+      dataIndex: 'requestUri',
+      key: 'requestUri',
       width: 200,
       ellipsis: true,
     },
@@ -50,10 +49,12 @@ export function OperLogTable({
       dataIndex: 'requestMethod',
       key: 'requestMethod',
       width: 88,
-      render: (method: SystemOperLogItem['requestMethod']) => (
-        <Tag color={methodColor[method] ?? 'default'}>{method}</Tag>
+      render: (method: string) => (
+        <Tag color={methodColor[method?.toUpperCase()] ?? 'default'}>{method}</Tag>
       ),
     },
+    { title: '浏览器', dataIndex: 'browser', key: 'browser', width: 100, ellipsis: true, render: (v) => v || '—' },
+    { title: '操作系统', dataIndex: 'operatingSystem', key: 'operatingSystem', width: 100, ellipsis: true, render: (v) => v || '—' },
     {
       title: '操作状态',
       dataIndex: 'operateStatus',
@@ -65,17 +66,7 @@ export function OperLogTable({
         </Tag>
       ),
     },
-    {
-      title: '耗时',
-      dataIndex: 'costTime',
-      key: 'costTime',
-      width: 88,
-      render: (ms: number) => (
-        <span className={ms >= 1000 ? styles.costSlow : undefined}>{formatCostTime(ms)}</span>
-      ),
-    },
-    { title: '操作 IP', dataIndex: 'operateIp', key: 'operateIp', width: 130 },
-    { title: '操作时间', dataIndex: 'operateTime', key: 'operateTime', width: 170 },
+    { title: '操作时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
     {
       title: '操作',
       key: 'action',
@@ -96,7 +87,7 @@ export function OperLogTable({
       dataSource={list}
       loading={loading}
       size="middle"
-      scroll={{ x: 1500 }}
+      scroll={{ x: 1400 }}
       rowClassName={(record) => (isSensitiveOperLog(record) ? styles.sensitiveRow : '')}
       pagination={{
         current: pagination.current,

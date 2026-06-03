@@ -33,5 +33,7 @@ export async function resolveMockResponse(
 
   // 门店销售走真实后端（/shop/**）
 
+  // 登录日志 / 操作日志走真实后端（/system/login/log/**、/system/operate/log/**、/system/login/mylog/**）
+
   return null;
 }

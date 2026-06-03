@@ -31,13 +31,8 @@ export function LoginLogTable({
     { title: '用户昵称', dataIndex: 'nickName', key: 'nickName', width: 110, ellipsis: true },
     { title: '登录IP', dataIndex: 'loginIp', key: 'loginIp', width: 130 },
     { title: '登录地点', dataIndex: 'loginAddress', key: 'loginAddress', width: 130, ellipsis: true },
-    {
-      title: '浏览器/设备信息',
-      dataIndex: 'deviceInfo',
-      key: 'deviceInfo',
-      width: 200,
-      ellipsis: true,
-    },
+    { title: '浏览器', dataIndex: 'browser', key: 'browser', width: 120, ellipsis: true },
+    { title: '操作系统', dataIndex: 'operatingSystem', key: 'operatingSystem', width: 120, ellipsis: true },
     {
       title: '登录状态',
       dataIndex: 'loginStatus',
@@ -48,15 +43,6 @@ export function LoginLogTable({
           {status === 'SUCCESS' ? '成功' : '失败'}
         </Tag>
       ),
-    },
-    {
-      title: '失败原因',
-      dataIndex: 'failReason',
-      key: 'failReason',
-      width: 120,
-      ellipsis: true,
-      render: (text: string | undefined) =>
-        text ? <span className={styles.failReason}>{text}</span> : '—',
     },
     { title: '登录时间', dataIndex: 'loginTime', key: 'loginTime', width: 170 },
     {
@@ -79,7 +65,7 @@ export function LoginLogTable({
       dataSource={list}
       loading={loading}
       size="middle"
-      scroll={{ x: 1200 }}
+      scroll={{ x: 1180 }}
       rowClassName={(record) => (isAbnormalLogin(record) ? styles.abnormalRow : '')}
       pagination={{
         current: pagination.current,

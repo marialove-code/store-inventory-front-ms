@@ -1,24 +1,26 @@
 import type { Dayjs } from 'dayjs';
 
-/** 登录状态 */
+/** 登录状态（前端展示用，后端 loginStatus：0失败 1成功） */
 export type LoginStatusValue = 'SUCCESS' | 'FAIL';
 
 /** 时间范围快捷选项 */
 export type LoginTimePreset = '7d' | '30d' | 'custom';
 
-/** 系统登录日志实体 */
+/** 系统登录日志（对齐后端 SysLoginLog） */
 export interface SystemLoginLogItem {
   id: string;
+  userId?: string;
   userName: string;
   nickName: string;
   loginIp: string;
   loginAddress: string;
-  deviceInfo: string;
+  browser: string;
+  operatingSystem: string;
   loginStatus: LoginStatusValue;
   failReason?: string;
+  userAgent?: string;
   loginTime: string;
-  /** 异常登录（异地、暴力尝试等） */
-  abnormal?: boolean;
+  createdTime?: string;
 }
 
 /** 查询条件 */

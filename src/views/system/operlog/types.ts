@@ -1,40 +1,38 @@
 import type { Dayjs } from 'dayjs';
 
+/** 操作状态（前端展示，后端 operateStatus：0失败 1成功） */
 export type OperateStatusValue = 'SUCCESS' | 'FAIL';
 
-export type OperateModuleValue = '商品管理' | '库存管理' | '订单管理' | '系统管理';
-
-export type OperateTypeValue = '新增' | '修改' | '删除' | '查询' | '导出';
-
-/** 系统操作日志 */
+/** 系统操作日志（对齐 SysOperationLog） */
 export interface SystemOperLogItem {
   id: string;
-  userName: string;
-  nickName: string;
-  module: OperateModuleValue;
-  operateType: OperateTypeValue;
-  requestUrl: string;
-  requestMethod: 'GET' | 'POST' | 'PUT' | 'DELETE';
-  operateStatus: OperateStatusValue;
-  costTime: number;
-  operateIp: string;
-  operateTime: string;
+  username: string;
+  title: string;
+  operationType: string;
+  requestMethod: string;
+  requestUri: string;
+  ipAddress: string;
+  browser?: string;
+  operatingSystem?: string;
   requestParams?: string;
-  responseMsg?: string;
+  operateStatus: OperateStatusValue;
+  errorMessage?: string;
+  createTime: string;
+  updateTime?: string;
 }
 
 export interface OperLogSearchParams {
-  userName: string;
-  module?: OperateModuleValue;
-  operateType?: OperateTypeValue;
+  username: string;
+  title: string;
+  operationType: string;
   operateStatus?: OperateStatusValue;
   timeRange: [Dayjs, Dayjs] | null;
 }
 
 export const initialOperLogSearchParams = (): OperLogSearchParams => ({
-  userName: '',
-  module: undefined,
-  operateType: undefined,
+  username: '',
+  title: '',
+  operationType: '',
   operateStatus: undefined,
   timeRange: null,
 });

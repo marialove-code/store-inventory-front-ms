@@ -4,6 +4,8 @@ import styles from '../styles.module.css';
 
 interface LoginLogToolbarProps {
   exportLoading: boolean;
+  canExport: boolean;
+  canClear: boolean;
   onExport: () => void;
   onClear: () => void;
   onRefresh: () => void;
@@ -11,18 +13,24 @@ interface LoginLogToolbarProps {
 
 export function LoginLogToolbar({
   exportLoading,
+  canExport,
+  canClear,
   onExport,
   onClear,
   onRefresh,
 }: LoginLogToolbarProps) {
   return (
     <div className={styles.toolbar}>
-      <Button type="primary" icon={<ExportOutlined />} loading={exportLoading} onClick={onExport}>
-        导出 Excel
-      </Button>
-      <Button danger icon={<DeleteOutlined />} onClick={onClear}>
-        清空日志
-      </Button>
+      {canExport && (
+        <Button type="primary" icon={<ExportOutlined />} loading={exportLoading} onClick={onExport}>
+          导出 Excel
+        </Button>
+      )}
+      {canClear && (
+        <Button danger icon={<DeleteOutlined />} onClick={onClear}>
+          清空日志
+        </Button>
+      )}
       <Button icon={<ReloadOutlined />} onClick={onRefresh}>
         刷新
       </Button>

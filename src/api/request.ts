@@ -76,11 +76,22 @@ axiosInstance.interceptors.request.use(
 );
 
 axiosInstance.interceptors.response.use(
-  // 拦截器直接返回后端 JSON body（Result），非 AxiosResponse
-  (response) => response.data as unknown as typeof response,
+  (response) => {
+    // 文件流下载需保留完整 AxiosResponse（含 headers）
+    if (response.config.responseType === 'blob') {
+      return response;
+    }
+    return response.data as unknown as typeof response;
+  },
   async (error: AxiosError<{ code?: number; message?: string }>) => {
     const config = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
     const httpStatus = error.response?.status;
+
+    // blob 请求的错误体为 Blob，不走 JSON 业务码解析
+    if (config?.responseType === 'blob') {
+      return Promise.reject(error);
+    }
+
     const code = error.response?.data?.code;
     const errMsg = error.response?.data?.message || error.message || '请求失败';
 
@@ -176,25 +187,21 @@ export const http = {
   },
 };
 
-/** 文件流下载（Excel 等） */
-export async function httpBlob(config: {
+/** 文件流下载（Excel 等，与 http 共用 axiosInstance） */
+export function httpBlob(config: {
   url: string;
   method?: 'get' | 'post';
   data?: unknown;
   params?: Record<string, unknown>;
   timeout?: number;
 }) {
-  const token = TokenService.getToken();
-  return axios({
-    baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
-    timeout: config.timeout ?? 120000,
-    withCredentials: true,
-    responseType: 'blob',
+  return axiosInstance.request({
     method: config.method ?? 'get',
     url: config.url,
     data: config.data,
     params: config.params,
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    responseType: 'blob',
+    timeout: config.timeout ?? 120000,
   });
 }
 

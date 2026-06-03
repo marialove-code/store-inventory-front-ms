@@ -4,16 +4,19 @@ import styles from '../styles.module.css';
 
 interface OperLogToolbarProps {
   exportLoading: boolean;
+  canExport: boolean;
   onExport: () => void;
   onRefresh: () => void;
 }
 
-export function OperLogToolbar({ exportLoading, onExport, onRefresh }: OperLogToolbarProps) {
+export function OperLogToolbar({ exportLoading, canExport, onExport, onRefresh }: OperLogToolbarProps) {
   return (
     <div className={styles.toolbar}>
-      <Button type="primary" icon={<ExportOutlined />} loading={exportLoading} onClick={onExport}>
-        导出 Excel
-      </Button>
+      {canExport && (
+        <Button type="primary" icon={<ExportOutlined />} loading={exportLoading} onClick={onExport}>
+          导出 Excel
+        </Button>
+      )}
       <Button icon={<ReloadOutlined />} onClick={onRefresh}>
         刷新
       </Button>

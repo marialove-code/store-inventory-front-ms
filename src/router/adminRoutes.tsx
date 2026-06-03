@@ -66,8 +66,18 @@ export const adminRoutes: AdminRouteItem[] = [
     permissionCode: 'system:menu:list',
   },
   { path: 'system/online', title: '在线用户', element: <OnlineUserPage /> },
-  { path: 'system/loginlog', title: '登录日志', element: <LoginLogPage /> },
-  { path: 'system/operlog', title: '操作日志', element: <OperLogPage /> },
+  {
+    path: 'system/loginlog',
+    title: '登录日志',
+    element: <LoginLogPage />,
+    permissionCode: 'system:loginlog:list',
+  },
+  {
+    path: 'system/operlog',
+    title: '操作日志',
+    element: <OperLogPage />,
+    permissionCode: 'system:operlog:list',
+  },
   {
     path: 'goods/product/list',
     title: '商品列表',

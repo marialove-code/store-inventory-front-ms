@@ -1,5 +1,6 @@
 import React from 'react';
 import { Card } from 'antd';
+import { NoPermissionPage } from '@/components/common';
 import {
   OperLogDetailModal,
   OperLogSearchBar,
@@ -9,9 +10,13 @@ import {
 import { useOperLogPage } from './hooks';
 import styles from './styles.module.css';
 
-/** 系统管理 - 操作日志（全局审计，mock 数据） */
+/** 系统管理 - 操作日志 */
 const OperLogPage: React.FC = () => {
   const page = useOperLogPage();
+
+  if (!page.canList) {
+    return <NoPermissionPage />;
+  }
 
   return (
     <Card bordered={false} className={styles.pageCard}>
@@ -24,12 +29,13 @@ const OperLogPage: React.FC = () => {
 
       <OperLogToolbar
         exportLoading={page.exportLoading}
+        canExport={page.canExport}
         onExport={page.handleExport}
         onRefresh={page.handleRefresh}
       />
 
       <OperLogTable
-        list={page.pageList}
+        list={page.list}
         loading={page.loading}
         pagination={page.pagination}
         onTableChange={page.handleTableChange}

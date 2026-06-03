@@ -1,84 +1,58 @@
-import dayjs from 'dayjs';
-import { SENSITIVE_OPERATE_TYPES } from './constants';
-import type { OperLogSearchParams, SystemOperLogItem } from './types';
+import type { OperLogSearchParams, OperateStatusValue, SystemOperLogItem } from './types';
+import { SENSITIVE_OPERATION_TYPES } from './constants';
 
-export function filterOperLogs(
-  list: SystemOperLogItem[],
-  params: OperLogSearchParams
-): SystemOperLogItem[] {
-  let result = [...list];
-
-  if (params.userName.trim()) {
-    const kw = params.userName.trim().toLowerCase();
-    result = result.filter((r) => r.userName.toLowerCase().includes(kw));
-  }
-  if (params.module) {
-    result = result.filter((r) => r.module === params.module);
-  }
-  if (params.operateType) {
-    result = result.filter((r) => r.operateType === params.operateType);
-  }
-  if (params.operateStatus) {
-    result = result.filter((r) => r.operateStatus === params.operateStatus);
-  }
-  if (params.timeRange?.[0] && params.timeRange?.[1]) {
-    const start = params.timeRange[0].startOf('day').valueOf();
-    const end = params.timeRange[1].endOf('day').valueOf();
-    result = result.filter((r) => {
-      const t = dayjs(r.operateTime).valueOf();
-      return !Number.isNaN(t) && t >= start && t <= end;
-    });
-  }
-
-  return result.sort((a, b) => dayjs(b.operateTime).valueOf() - dayjs(a.operateTime).valueOf());
+function toOperateStatus(value: unknown): OperateStatusValue {
+  if (value === 0 || value === '0' || value === 'FAIL') return 'FAIL';
+  return 'SUCCESS';
 }
 
-/** 敏感操作：修改、删除类 */
+function formatDateTime(value: unknown): string {
+  if (value == null || value === '') return '';
+  if (typeof value === 'string') return value.replace('T', ' ').slice(0, 19);
+  return String(value);
+}
+
+/** 归一化后端 SysOperationLog 字段 */
+export function normalizeOperLogItem(raw: Record<string, unknown>): SystemOperLogItem {
+  return {
+    id: String(raw.id ?? ''),
+    username: String(raw.username ?? raw.userName ?? ''),
+    title: String(raw.title ?? raw.module ?? ''),
+    operationType: String(raw.operationType ?? raw.operateType ?? ''),
+    requestMethod: String(raw.requestMethod ?? ''),
+    requestUri: String(raw.requestUri ?? raw.requestUrl ?? ''),
+    ipAddress: String(raw.ipAddress ?? raw.operateIp ?? raw.loginIp ?? ''),
+    browser: raw.browser != null ? String(raw.browser) : undefined,
+    operatingSystem:
+      raw.operatingSystem != null
+        ? String(raw.operatingSystem)
+        : raw.operating_system != null
+          ? String(raw.operating_system)
+          : raw.os != null
+            ? String(raw.os)
+            : undefined,
+    requestParams:
+      raw.requestParams != null
+        ? String(raw.requestParams)
+        : undefined,
+    operateStatus: toOperateStatus(raw.operateStatus),
+    errorMessage:
+      raw.errorMessage != null
+        ? String(raw.errorMessage)
+        : raw.responseMsg != null
+          ? String(raw.responseMsg)
+          : undefined,
+    createTime: formatDateTime(raw.createTime ?? raw.operateTime),
+    updateTime: formatDateTime(raw.updateTime) || undefined,
+  };
+}
+
+/** 敏感操作：删除、修改类 */
 export function isSensitiveOperLog(record: SystemOperLogItem): boolean {
-  return SENSITIVE_OPERATE_TYPES.includes(record.operateType);
+  return SENSITIVE_OPERATION_TYPES.includes(record.operationType);
 }
 
-export function exportOperLogsCsv(list: SystemOperLogItem[]) {
-  const header = [
-    '用户账号',
-    '用户昵称',
-    '操作模块',
-    '操作类型',
-    '请求接口',
-    '请求方法',
-    '操作状态',
-    '耗时(ms)',
-    '操作IP',
-    '操作时间',
-  ];
-  const rows = list.map((r) =>
-    [
-      r.userName,
-      r.nickName,
-      r.module,
-      r.operateType,
-      r.requestUrl,
-      r.requestMethod,
-      r.operateStatus === 'SUCCESS' ? '成功' : '失败',
-      r.costTime,
-      r.operateIp,
-      r.operateTime,
-    ]
-      .map((c) => `"${String(c).replace(/"/g, '""')}"`)
-      .join(',')
-  );
-  const bom = '\uFEFF';
-  const csv = bom + [header.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `操作日志_${Date.now()}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-/** 转为后端 list 接口查询参数（预留） */
+/** 转为后端 list 接口查询参数 */
 export function toOperLogListParams(
   params: OperLogSearchParams,
   pageNum: number,
@@ -86,9 +60,9 @@ export function toOperLogListParams(
 ) {
   const range = params.timeRange;
   return {
-    userName: params.userName.trim() || undefined,
-    module: params.module,
-    operateType: params.operateType,
+    username: params.username.trim() || undefined,
+    title: params.title.trim() || undefined,
+    operationType: params.operationType.trim() || undefined,
     operateStatus:
       params.operateStatus === 'SUCCESS' ? 1 : params.operateStatus === 'FAIL' ? 0 : undefined,
     beginTime: range?.[0]?.format('YYYY-MM-DD HH:mm:ss'),
@@ -98,9 +72,16 @@ export function toOperLogListParams(
   };
 }
 
-export function formatCostTime(ms: number): string {
-  if (ms >= 1000) {
-    return `${(ms / 1000).toFixed(2)}s`;
-  }
-  return `${ms} ms`;
+/** 转为后端 export 接口查询参数（不含分页） */
+export function toOperLogExportParams(params: OperLogSearchParams) {
+  const range = params.timeRange;
+  return {
+    username: params.username.trim() || undefined,
+    title: params.title.trim() || undefined,
+    operationType: params.operationType.trim() || undefined,
+    operateStatus:
+      params.operateStatus === 'SUCCESS' ? 1 : params.operateStatus === 'FAIL' ? 0 : undefined,
+    beginTime: range?.[0]?.format('YYYY-MM-DD HH:mm:ss'),
+    endTime: range?.[1]?.format('YYYY-MM-DD HH:mm:ss'),
+  };
 }

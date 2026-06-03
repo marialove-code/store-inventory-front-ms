@@ -44,5 +44,27 @@
 
 .failReason {
   color: #cf1322;
+}
+
+.detailBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.detailSectionTitle {
+  margin: 16px 0 8px !important;
+}
+
+.detailSectionTitle:first-child {
+  margin-top: 0 !important;
+}
+
+.detailBlock {
+  margin-bottom: 0;
+}
+
+.userAgent {
+  word-break: break-all;
   font-size: 12px;
+  color: rgba(0, 0, 0, 0.65);
 }

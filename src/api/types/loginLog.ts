@@ -11,20 +11,22 @@ export interface LoginLogListParams {
   pageSize?: number;
 }
 
-/** 登录日志列表项 */
+/** 登录日志列表项（对齐后端 SysLoginLog） */
 export interface LoginLogListItem {
-  id: string;
+  id: string | number;
+  userId?: string | number;
   userName: string;
   nickName: string;
   loginIp: string;
   loginAddress: string;
-  deviceInfo: string;
+  browser: string;
+  operatingSystem: string;
   /** 1-成功 0-失败 */
   loginStatus: number;
   failReason?: string;
+  userAgent?: string;
   loginTime: string;
-  /** 是否异常登录（异地、频繁失败等） */
-  abnormal?: boolean;
+  createdTime?: string;
 }
 
 /** 分页响应 */

@@ -40,6 +40,17 @@ export const PERMISSIONS = {
     REDIS_LIST: 'system:online:redis:list',    // Redis面板查看
     REDIS_DELETE: 'system:online:redis:delete'  // 删除Redis Key
   },
+  /** 登录日志 */
+  LOGIN_LOG: {
+    LIST: 'system:loginlog:list',
+    EXPORT: 'system:loginlog:export',
+    CLEAR: 'system:loginlog:clear',
+  },
+  /** 操作日志 */
+  OPER_LOG: {
+    LIST: 'system:operlog:list',
+    EXPORT: 'system:operlog:export',
+  },
 
   /** 商品管理 */
   GOODS_CATEGORY: {
