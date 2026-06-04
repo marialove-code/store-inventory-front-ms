@@ -31,9 +31,9 @@ export async function resolveMockResponse(
 
   // Redis / 服务 / 接口监控走真实后端（/monitor/redis、/monitor/server、/monitor/api）
 
-  // 门店销售走真实后端（/shop/**）
+  // 门店销售（记账员）走前端本地 mock 数据（Zustand），不走后端
 
-  // 登录日志 / 操作日志走真实后端（/system/login/log/**、/system/operate/log/**、/system/login/mylog/**）
+  // 登录日志 / 操作日志走真实后端
 
   // 首页工作台走真实后端（/dashboard/index）
 

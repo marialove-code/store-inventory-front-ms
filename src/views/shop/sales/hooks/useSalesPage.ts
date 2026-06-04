@@ -1,90 +1,89 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Form, message } from 'antd';
-import { shopProductApi, shopSaleApi } from '@/api';
-import type { ShopProductOption } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
+import { useKeeperShopStore } from '../../shared/store';
+import {
+  calcMonthRevenue,
+  calcTodayStats,
+  filterRecordsByProductName,
+} from '../../shared/utils';
+import type { KeeperSaleRecord } from '../../shared/types';
 
 export function useSalesPage() {
   const canList = usePermission(PERMISSIONS.SHOP_SALE.LIST);
+  const products = useKeeperShopStore((s) => s.products);
+  const records = useKeeperShopStore((s) => s.records);
+  const createSale = useKeeperShopStore((s) => s.createSale);
+
   const [form] = Form.useForm();
-  const [options, setOptions] = useState<ShopProductOption[]>([]);
-  const [loadingOptions, setLoadingOptions] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<ShopProductOption | null>(null);
+  const [keyword, setKeyword] = useState('');
+  const [appliedKeyword, setAppliedKeyword] = useState('');
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10 });
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailRecord, setDetailRecord] = useState<KeeperSaleRecord | null>(null);
+  const [billingOpen, setBillingOpen] = useState(false);
 
   const productId = Form.useWatch('productId', form);
   const quantity = Form.useWatch('quantity', form) ?? 1;
 
-  const loadOptions = async () => {
-    setLoadingOptions(true);
-    try {
-      const res = await shopProductApi.getOptions();
-      if (res?.code === 200) {
-        setOptions(Array.isArray(res.data) ? res.data : []);
-      } else {
-        message.error(res?.message || '获取商品列表失败');
-      }
-    } catch {
-      message.error('加载商品列表失败');
-    } finally {
-      setLoadingOptions(false);
-    }
-  };
+  const todayStats = useMemo(() => calcTodayStats(records), [records]);
+  const monthRevenue = useMemo(() => calcMonthRevenue(records), [records]);
 
-  useEffect(() => {
-    if (canList) loadOptions();
-  }, [canList]);
+  const sortedRecords = useMemo(
+    () =>
+      [...records].sort(
+        (a, b) => new Date(b.saleTime).getTime() - new Date(a.saleTime).getTime()
+      ),
+    [records]
+  );
 
-  useEffect(() => {
-    if (!productId) {
-      setSelectedProduct(null);
-      form.setFieldValue('salePrice', undefined);
-      return;
-    }
-    const product = options.find((item) => item.id === productId) ?? null;
-    setSelectedProduct(product);
-    if (product) {
-      form.setFieldValue('salePrice', product.salePrice);
-    }
-  }, [productId, options, form]);
+  const filteredRecords = useMemo(
+    () => filterRecordsByProductName(sortedRecords, appliedKeyword),
+    [sortedRecords, appliedKeyword]
+  );
+
+  const pageRecords = useMemo(() => {
+    const start = (pagination.current - 1) * pagination.pageSize;
+    return filteredRecords.slice(start, start + pagination.pageSize);
+  }, [filteredRecords, pagination]);
+
+  const selectedProduct = useMemo(
+    () => products.find((p) => p.id === productId) ?? null,
+    [products, productId]
+  );
 
   const totalAmount = useMemo(() => {
     if (!selectedProduct) return 0;
     return Number((selectedProduct.salePrice * quantity).toFixed(2));
   }, [selectedProduct, quantity]);
 
-  const profit = useMemo(() => {
-    if (!selectedProduct) return 0;
-    const cost = selectedProduct.costPrice ?? 0;
-    return Number(((selectedProduct.salePrice - cost) * quantity).toFixed(2));
-  }, [selectedProduct, quantity]);
+  useEffect(() => {
+    if (!productId) {
+      form.setFieldValue('salePrice', undefined);
+      return;
+    }
+    const product = products.find((p) => p.id === productId);
+    if (product) {
+      form.setFieldValue('salePrice', product.salePrice);
+    }
+  }, [productId, products, form]);
 
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-      const product = options.find((item) => item.id === values.productId);
-      if (!product) {
-        message.error('请选择有效商品');
-        return;
-      }
-      if (values.quantity > product.stock) {
-        message.error(`库存不足，当前库存 ${product.stock}`);
-        return;
-      }
       setSubmitting(true);
-      const res = await shopSaleApi.create({
+      const result = createSale({
         productId: values.productId,
         quantity: values.quantity,
       });
-      if (res?.code === 200) {
+      if (result.ok) {
         message.success('开单成功');
         form.resetFields();
-        form.setFieldsValue({ quantity: 1 });
-        setSelectedProduct(null);
-        loadOptions();
+        setBillingOpen(false);
       } else {
-        message.error(res?.message || '开单失败');
+        message.error(result.message);
       }
     } catch (err: unknown) {
       if (err && typeof err === 'object' && 'errorFields' in err) return;
@@ -94,22 +93,59 @@ export function useSalesPage() {
     }
   };
 
-  const handleReset = () => {
+  const handleHistorySearch = () => {
+    setAppliedKeyword(keyword);
+    setPagination((p) => ({ ...p, current: 1 }));
+  };
+
+  const handleHistoryReset = () => {
+    setKeyword('');
+    setAppliedKeyword('');
+    setPagination((p) => ({ ...p, current: 1 }));
+  };
+
+  const handlePageChange = (current: number, pageSize: number) => {
+    setPagination({ current, pageSize });
+  };
+
+  const handleViewDetail = (record: KeeperSaleRecord) => {
+    setDetailRecord(record);
+    setDetailOpen(true);
+  };
+
+  const handleOpenBilling = () => {
     form.resetFields();
     form.setFieldsValue({ quantity: 1 });
-    setSelectedProduct(null);
+    setBillingOpen(true);
+  };
+
+  const handleCloseBilling = () => {
+    setBillingOpen(false);
+    form.resetFields();
   };
 
   return {
     canList,
     form,
-    options,
-    loadingOptions,
+    products,
     submitting,
-    selectedProduct,
     totalAmount,
-    profit,
+    todayRevenue: todayStats.revenue,
+    monthRevenue,
+    keyword,
+    setKeyword,
+    historyRecords: pageRecords,
+    historyPagination: { ...pagination, total: filteredRecords.length },
+    detailOpen,
+    setDetailOpen,
+    detailRecord,
+    billingOpen,
+    handleOpenBilling,
+    handleCloseBilling,
     handleSubmit,
-    handleReset,
+    handleHistorySearch,
+    handleHistoryReset,
+    handlePageChange,
+    handleViewDetail,
   };
 }

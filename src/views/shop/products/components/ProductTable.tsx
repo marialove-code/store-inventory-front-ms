@@ -1,84 +1,77 @@
 import { Button, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { EditOutlined } from '@ant-design/icons';
-import type { ShopProduct } from '@/api';
+import type { KeeperProduct } from '../../shared/types';
+import { formatMoney } from '../../shared/utils';
 
 interface ProductTableProps {
-  products: ShopProduct[];
-  loading: boolean;
+  products: KeeperProduct[];
   pagination: { current: number; pageSize: number; total: number };
   onPageChange: (page: number, pageSize: number) => void;
-  onEditPrice: (record: ShopProduct) => void;
+  onEdit: (record: KeeperProduct) => void;
 }
 
-function formatMoney(value?: number) {
-  if (value == null || !Number.isFinite(value)) return '-';
-  return `¥${value.toFixed(2)}`;
-}
-
-export function ProductTable({
-  products,
-  loading,
-  pagination,
-  onPageChange,
-  onEditPrice,
-}: ProductTableProps) {
-  const columns: ColumnsType<ShopProduct> = [
+export function ProductTable({ products, pagination, onPageChange, onEdit }: ProductTableProps) {
+  const columns: ColumnsType<KeeperProduct> = [
     {
-      title: '#',
+      title: '序号',
       key: 'index',
-      width: 60,
+      width: 80,
+      ellipsis: true,
       render: (_, __, index) => (pagination.current - 1) * pagination.pageSize + index + 1,
     },
-    { title: '商品名称', dataIndex: 'productName', key: 'productName', ellipsis: true },
     {
-      title: '进价',
+      title: '商品名称',
+      dataIndex: 'productName',
+      key: 'productName',
+      width: 200,
+      ellipsis: true,
+    },
+    {
+      title: '进货单价',
       dataIndex: 'costPrice',
       key: 'costPrice',
-      width: 100,
+      width: 130,
+      ellipsis: true,
       render: (v) => formatMoney(v),
     },
     {
-      title: '售价',
+      title: '售卖单价',
       dataIndex: 'salePrice',
       key: 'salePrice',
-      width: 100,
+      width: 130,
+      ellipsis: true,
       render: (v) => formatMoney(v),
     },
     {
-      title: '实时库存',
+      title: '当前库存',
       dataIndex: 'stock',
       key: 'stock',
-      width: 100,
-      render: (v) => (Number.isFinite(v) ? v : '-'),
-    },
-    {
-      title: '货源',
-      dataIndex: 'source',
-      key: 'source',
+      width: 110,
       ellipsis: true,
-      render: (v) => v || '-',
+      render: (v) => <span className="shop-elder-emphasis">{v}</span>,
     },
     {
       title: '操作',
       key: 'action',
-      width: 120,
+      width: 130,
       fixed: 'right',
       render: (_, record) => (
-        <Button type="link" size="small" icon={<EditOutlined />} onClick={() => onEditPrice(record)}>
-          改售价
+        <Button type="link" size="large" icon={<EditOutlined />} onClick={() => onEdit(record)}>
+          修改
         </Button>
       ),
     },
   ];
 
   return (
-    <Table<ShopProduct>
-      rowKey="id"
-      loading={loading}
-      columns={columns}
-      dataSource={products}
-      scroll={{ x: 900 }}
+    <div className="shop-elder-table">
+      <Table<KeeperProduct>
+        rowKey="id"
+        columns={columns}
+        dataSource={products}
+        tableLayout="fixed"
+        scroll={{ x: 960 }}
       pagination={{
         current: pagination.current,
         pageSize: pagination.pageSize,
@@ -87,6 +80,7 @@ export function ProductTable({
         showTotal: (total) => `共 ${total} 条`,
         onChange: onPageChange,
       }}
-    />
+      />
+    </div>
   );
 }

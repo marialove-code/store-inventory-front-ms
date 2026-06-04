@@ -1,0 +1,337 @@
+.pageCard {
+  min-height: 100%;
+}
+
+.pageStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.toolbar :global(.ant-input-affix-wrapper),
+.toolbar :global(.ant-btn) {
+  flex-shrink: 0;
+}
+
+.searchInput {
+  width: 280px;
+}
+
+/* ========== 记账员适老化样式 ========== */
+.sectionCard {
+  border-radius: 12px;
+  width: 100%;
+}
+
+.fullWidthCard {
+  width: 100%;
+}
+
+.fullWidthCard :global(.ant-card-body) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px 20px 20px;
+}
+
+/* 一屏四卡：等高撑满、图表区弹性伸缩 */
+.panelFillCard {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panelFillCard :global(.ant-card-body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 12px !important;
+  overflow: hidden;
+}
+
+.panelFillBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chartFlexGrow {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.cardBodyRowFill {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+  overflow: hidden;
+}
+
+.cardBodyMainCompact {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cardChartCompact {
+  flex: 0 0 38%;
+  min-width: 100px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.oneScreen .sectionTitle {
+  margin-bottom: 8px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.oneScreen .statGrid {
+  gap: 8px 12px;
+  flex-shrink: 0;
+}
+
+.oneScreen .statItemLabel {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.oneScreen .bigNumber {
+  font-size: clamp(20px, 2vw, 30px);
+}
+
+.oneScreen .revenueHeader {
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.oneScreen .quickBtn {
+  height: 56px !important;
+  font-size: 22px !important;
+}
+
+.oneScreen .quickBtn :global(.anticon) {
+  font-size: 24px !important;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.88);
+  margin-bottom: 16px;
+}
+
+.bigNumber {
+  font-size: clamp(32px, 3.2vw, 42px) !important;
+  font-weight: 700 !important;
+  color: #1677ff;
+  line-height: 1.2;
+}
+
+.bigNumberUnit {
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.45);
+  margin-left: 4px;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.statItemLabel {
+  font-size: 22px !important;
+  font-weight: 400 !important;
+  color: rgba(0, 0, 0, 0.65);
+  margin-bottom: 8px;
+}
+
+.quickActionsRow {
+  width: 100%;
+  margin: 0 !important;
+}
+
+/* 字号需配合 shop-elder-quick-btn + shopElderGlobal.css 压过 .saas-app .ant-btn */
+.quickBtn {
+  width: 100%;
+  height: 68px !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+  letter-spacing: normal !important;
+}
+
+.quickBtn :global(.anticon) {
+  font-size: 28px !important;
+}
+
+.revenueHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.warnEmpty {
+  text-align: center;
+  padding: 24px 0;
+  font-size: 16px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.revenueBar {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  background: #f0f5ff;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.salesFormBox {
+  max-width: 560px;
+  margin-bottom: 24px;
+}
+
+.totalAmountBox {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: #1677ff;
+  margin: 12px 0 20px;
+}
+
+/* 卡片内文字区 + 图表并排（窄屏自动上下堆叠） */
+.cardBodyRow {
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+}
+
+.cardBodyMain {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.cardChartFluid {
+  flex: 1 1 240px;
+  min-width: 0;
+  width: 100%;
+  min-height: 168px;
+}
+
+.chartBoxFluid {
+  width: 100%;
+  min-height: 220px;
+  height: clamp(200px, 28vh, 320px);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.chartBoxFluid :global(> div),
+.chartBoxFluid :global(canvas) {
+  max-width: 100% !important;
+}
+
+/* 热销柱图 + 库存环图（对齐工作台 panelCard，一屏内等高） */
+.chartPanelCard {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chartPanelCard :global(.ant-card-head) {
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
+.chartPanelCard :global(.ant-card-head-title) {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chartPanelCard :global(.ant-card-body) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 4px 12px 10px !important;
+  overflow: hidden;
+}
+
+.chartPanelCard :global(.ant-card-body) > div {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.chartPanelCard :global(.ant-card-body) > div > div {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+@media (max-width: 768px) {
+  .statGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .bigNumber {
+    font-size: 28px;
+  }
+
+  .cardBodyRow {
+    flex-direction: column;
+  }
+
+  .cardBodyRowFill {
+    flex-direction: column;
+  }
+
+  .cardChartFluid,
+  .cardChartCompact {
+    flex: 1 1 auto;
+    min-height: 140px;
+  }
+
+  .chartBoxFluid {
+    min-height: 140px;
+    height: auto;
+  }
+
+  .chartPanelCard {
+    min-height: 260px;
+  }
+}

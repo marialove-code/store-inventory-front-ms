@@ -1,1 +1,2 @@
-export { useRecordPage } from './useRecordPage';
+export { useHomePage } from './useHomePage';
+export { useShopChartOptions } from './useShopChartOptions';

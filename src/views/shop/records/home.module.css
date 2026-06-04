@@ -1,0 +1,381 @@
+/* 记账员首页 - 适老化大字号（常规字重，不加粗） */
+.elderHome {
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.panelCard {
+  width: 100%;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.panelFill {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panelFill :global(.ant-card-body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panelFillMetric :global(.ant-card-body) {
+  justify-content: stretch;
+}
+
+.warnBodyWrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panelCard :global(.ant-card-head) {
+  min-height: 56px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  overflow: visible;
+}
+
+.panelCard :global(.ant-card-head-wrapper) {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  width: 100%;
+}
+
+/* 卡片标题（字号由 shopElderGlobal.css 覆盖全局 typography） */
+.elderHome .panelCard :global(.ant-card-head-title) {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 24px !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  white-space: normal;
+  overflow: visible;
+  padding-inline-end: 8px;
+}
+
+.elderHome .panelCard :global(.ant-card-extra) {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.elderHome .panelCard :global(.ant-card-extra),
+.elderHome .panelHeaderExtra {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+/* 年份筛选 */
+.elderHome .yearSelect :global(.ant-select-selector) {
+  font-size: 22px !important;
+  min-height: 48px !important;
+  padding-inline: 12px !important;
+  font-weight: 400 !important;
+}
+
+.elderHome .yearSelect :global(.ant-select-selection-item) {
+  font-size: 22px !important;
+  line-height: 46px !important;
+  font-weight: 400 !important;
+  padding-inline-end: 24px !important;
+}
+
+.panelCard :global(.ant-card-body) {
+  padding: 16px 20px 20px;
+}
+
+.panelHeaderExtra {
+  font-size: 22px;
+  color: rgba(0, 0, 0, 0.45);
+  font-weight: 400;
+}
+
+.metricRow {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+
+.metricRowFill {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  align-content: stretch;
+}
+
+.metricRow4 {
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+}
+
+.metricRow3 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+}
+
+/* 彩色小指标：双居中 */
+.metricTile {
+  border-radius: 10px;
+  padding: 14px 12px;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.metricIconWrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.metricLabel {
+  width: 100%;
+  font-size: 22px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.65);
+  line-height: 1.4;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.metricValue {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  text-align: center;
+  font-size: clamp(36px, 3.8vw, 52px);
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.88);
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.metricUnit {
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.5);
+  margin-left: 4px;
+}
+
+.tileBlue {
+  background: #e6f4ff;
+}
+
+.tileBlue .metricIconWrap {
+  background: #1677ff;
+}
+
+.tileGreen {
+  background: #f6ffed;
+}
+
+.tileGreen .metricIconWrap {
+  background: #52c41a;
+}
+
+.tilePurple {
+  background: #f9f0ff;
+}
+
+.tilePurple .metricIconWrap {
+  background: #722ed1;
+}
+
+.tileOrange {
+  background: #fff7e6;
+}
+
+.tileOrange .metricIconWrap {
+  background: #fa8c16;
+}
+
+.chartCardBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chartWrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.chartWrap :global(> div) {
+  height: 100% !important;
+}
+
+.warnList {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.warnItem {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: 10px;
+  background: #fafafa;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.warnThumb {
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: 8px;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 400;
+  color: #8c8c8c;
+}
+
+.warnMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.warnName {
+  font-size: 24px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.88);
+  margin-bottom: 8px;
+}
+
+.warnMeta {
+  font-size: 21px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.45);
+  line-height: 1.55;
+}
+
+.warnRight {
+  flex-shrink: 0;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.warnStock {
+  font-size: 24px;
+  font-weight: 400;
+  color: #f5222d;
+}
+
+.warnWarnLine {
+  font-size: 21px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.elderHome .warnItem :global(.ant-tag) {
+  font-size: 20px;
+  font-weight: 400;
+  padding: 4px 12px;
+}
+
+.warnFooterLink {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+.warnEmpty {
+  text-align: center;
+  padding: 32px 0;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.elderHome :global(.ant-empty-description) {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+/* 后续「近期销售流水」表格 */
+.elderHome .elderTable :global(.ant-table),
+.elderHome .elderTable :global(.ant-table-cell) {
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.elderHome .elderTable :global(.ant-table-thead > tr > th) {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.elderHome .elderTable :global(.ant-table-tbody > tr > td) {
+  font-size: 21px;
+  font-weight: 400;
+  padding: 14px 12px;
+}
+
+@media (max-width: 1200px) {
+  .metricRow4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .metricValue {
+    font-size: clamp(32px, 4.8vw, 44px);
+  }
+}
+
+@media (max-width: 768px) {
+  .metricRow4,
+  .metricRow3 {
+    grid-template-columns: 1fr;
+  }
+
+  .panelCard :global(.ant-card-body) {
+    padding: 14px 16px 16px;
+  }
+
+  .elderHome .panelCard :global(.ant-card-head-title) {
+    font-size: 22px !important;
+  }
+
+  .panelCard :global(.ant-card-head) {
+    min-height: auto;
+    padding: 10px 16px;
+  }
+}

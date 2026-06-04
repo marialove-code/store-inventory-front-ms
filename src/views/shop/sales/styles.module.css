@@ -1,0 +1,110 @@
+/* 销售开单：一屏铺满，仅表格区纵向滚动 */
+.pageRoot {
+  composes: pageRootFullscreen from '../../shared/pageLayout.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.revenueSection {
+  flex: 0 0 auto;
+}
+
+.revenueBar {
+  margin-bottom: 0 !important;
+  padding: 14px 20px !important;
+}
+
+.tableSection {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.historyCard {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.historyCard :global(.ant-card-head) {
+  flex-shrink: 0;
+}
+
+.historyCard :global(.ant-card-body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 14px 20px 16px !important;
+}
+
+.toolbar {
+  flex-shrink: 0;
+  margin-bottom: 12px !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.toolbar :global(.ant-input-affix-wrapper),
+.toolbar :global(.ant-btn) {
+  flex-shrink: 0;
+}
+
+.tableWrap {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tableWrap :global(.ant-table-wrapper) {
+  height: 100%;
+  min-height: 0;
+}
+
+.tableWrap :global(.ant-table-content),
+.tableWrap :global(.ant-table-body) {
+  max-height: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+}
+
+/* 压过全局 tableScroll.css 的 100vh 计算 */
+:global(.saas-app) :global(.shop-sales-fill) :global(.shop-sales-table-wrap) :global(.ant-table-wrapper .ant-table-content),
+:global(.saas-app) :global(.shop-sales-fill) :global(.shop-sales-table-wrap) :global(.ant-table-wrapper .ant-table-body) {
+  max-height: 100% !important;
+  overflow-x: auto !important;
+}
+
+.tableWrap :global(.ant-pagination) {
+  flex-shrink: 0;
+  margin-top: 12px !important;
+}
+
+@media (max-height: 820px), (max-width: 768px) {
+  .pageRoot {
+    height: auto;
+    min-height: calc(100vh - 60px - 48px);
+    overflow: visible;
+  }
+
+  .tableSection {
+    flex: none;
+    min-height: 420px;
+  }
+
+  .tableWrap :global(.ant-table-content),
+  .tableWrap :global(.ant-table-body) {
+    max-height: calc(100vh - var(--saas-admin-header-h) - 320px) !important;
+  }
+}

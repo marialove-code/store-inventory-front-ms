@@ -1,0 +1,219 @@
+/**
+ * 记账员模块适老化：覆盖 .saas-app 全局 typography
+ * 页面根节点加 class="shop-elder-home"；弹窗加 rootClassName="shop-elder-modal-root"
+ */
+.saas-app .shop-elder-home {
+  font-size: 19px;
+  font-weight: 400;
+}
+
+/* —— 卡片标题 —— */
+.saas-app .shop-elder-home .ant-card-head-title {
+  font-size: 24px !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  letter-spacing: normal !important;
+  white-space: normal !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: visible !important;
+}
+
+.saas-app .shop-elder-home .ant-card-head {
+  min-height: 56px !important;
+  padding: 12px 20px !important;
+  overflow: visible !important;
+}
+
+.saas-app .shop-elder-home .ant-card-head-wrapper {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  width: 100%;
+}
+
+.saas-app .shop-elder-home .ant-card-extra {
+  flex: 0 0 auto !important;
+  margin-inline-start: auto !important;
+  max-width: 100%;
+  overflow: visible !important;
+}
+
+/* —— 顶部大按钮（销售记录首页） —— */
+.saas-app .shop-elder-home .ant-btn.shop-elder-quick-btn {
+  width: 100%;
+  height: 68px !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+  letter-spacing: normal !important;
+}
+
+.saas-app .shop-elder-home .ant-btn.shop-elder-quick-btn .anticon {
+  font-size: 28px !important;
+}
+
+/* —— 工具栏按钮 / 输入 —— */
+.saas-app .shop-elder-home .ant-btn:not(.shop-elder-quick-btn):not(.ant-btn-icon-only) {
+  font-size: 21px !important;
+  height: 48px !important;
+  padding-inline: 20px !important;
+  letter-spacing: normal !important;
+}
+
+.saas-app .shop-elder-home .ant-btn-link {
+  font-size: 21px !important;
+  height: auto !important;
+  padding-inline: 8px !important;
+}
+
+.saas-app .shop-elder-home .ant-input,
+.saas-app .shop-elder-home .ant-input-affix-wrapper,
+.saas-app .shop-elder-home .ant-input-affix-wrapper input,
+.saas-app .shop-elder-home .ant-select-selector,
+.saas-app .shop-elder-home .ant-select-selection-item,
+.saas-app .shop-elder-home .ant-select-selection-placeholder,
+.saas-app .shop-elder-home .ant-input-number-input {
+  font-size: 21px !important;
+  font-weight: 400 !important;
+}
+
+.saas-app .shop-elder-home .ant-input-lg,
+.saas-app .shop-elder-home .ant-input-affix-wrapper-lg,
+.saas-app .shop-elder-home .ant-select-lg .ant-select-selector,
+.saas-app .shop-elder-home .ant-input-number-lg {
+  min-height: 48px !important;
+}
+
+.saas-app .shop-elder-home .ant-select-lg .ant-select-selection-item,
+.saas-app .shop-elder-home .ant-select-lg .ant-select-selection-placeholder {
+  line-height: 46px !important;
+}
+
+.saas-app .shop-elder-home .ant-form-item-label > label {
+  font-size: 21px !important;
+  font-weight: 400 !important;
+}
+
+/* —— 表格 / 分页 —— */
+.saas-app .shop-elder-home .ant-table-thead > tr > th {
+  font-size: 22px !important;
+  font-weight: 400 !important;
+}
+
+.saas-app .shop-elder-home .ant-table-tbody > tr > td {
+  font-size: 21px !important;
+  font-weight: 400 !important;
+  padding: 14px 12px !important;
+}
+
+/* 表头 / 单元格单行，避免换行；固定列置于滚动层之上 */
+.saas-app .shop-elder-home .shop-elder-table .ant-table-thead > tr > th,
+.saas-app .shop-elder-home .shop-elder-table .ant-table-tbody > tr > td {
+  white-space: nowrap !important;
+}
+
+.saas-app .shop-elder-home .shop-elder-table .ant-table-thead > tr > th.ant-table-cell-fix-right,
+.saas-app .shop-elder-home .shop-elder-table .ant-table-tbody > tr > td.ant-table-cell-fix-right {
+  z-index: 4 !important;
+  background: var(--saas-table-header-bg) !important;
+}
+
+.saas-app .shop-elder-home .shop-elder-table .ant-table-tbody > tr > td.ant-table-cell-fix-right {
+  background: #fff !important;
+}
+
+.saas-app .shop-elder-home .shop-elder-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right {
+  background: var(--saas-table-cell-hover-bg, #fafafa) !important;
+}
+
+.saas-app .shop-elder-home .ant-pagination,
+.saas-app .shop-elder-home .ant-pagination-item a,
+.saas-app .shop-elder-home .ant-pagination-total-text {
+  font-size: 21px !important;
+  font-weight: 400 !important;
+}
+
+.saas-app .shop-elder-home .ant-empty-description {
+  font-size: 21px !important;
+}
+
+.saas-app .shop-elder-home .shop-elder-emphasis {
+  font-size: 21px !important;
+  font-weight: 700 !important;
+}
+
+/* —— 年份筛选（销售记录） —— */
+.saas-app .shop-elder-home .shop-elder-year-select.ant-select .ant-select-selector {
+  font-size: 22px !important;
+  min-height: 48px !important;
+  padding-inline: 12px !important;
+}
+
+.saas-app .shop-elder-home .shop-elder-year-select.ant-select .ant-select-selection-item {
+  font-size: 22px !important;
+  line-height: 46px !important;
+  padding-inline-end: 24px !important;
+}
+
+/* —— 弹窗（挂到 body，需 rootClassName） —— */
+.ant-modal-root.shop-elder-modal-root .ant-modal-title {
+  font-size: 24px !important;
+  font-weight: 500 !important;
+}
+
+.ant-modal-root.shop-elder-modal-root .ant-modal-body {
+  font-size: 21px !important;
+}
+
+.ant-modal-root.shop-elder-modal-root .ant-form-item-label > label {
+  font-size: 21px !important;
+}
+
+.ant-modal-root.shop-elder-modal-root .ant-input,
+.ant-modal-root.shop-elder-modal-root .ant-input-affix-wrapper,
+.ant-modal-root.shop-elder-modal-root .ant-input-affix-wrapper input,
+.ant-modal-root.shop-elder-modal-root .ant-select-selector,
+.ant-modal-root.shop-elder-modal-root .ant-select-selection-item,
+.ant-modal-root.shop-elder-modal-root .ant-select-selection-placeholder,
+.ant-modal-root.shop-elder-modal-root .ant-input-number-input {
+  font-size: 21px !important;
+}
+
+.ant-modal-root.shop-elder-modal-root .ant-btn {
+  font-size: 21px !important;
+  height: 48px !important;
+  letter-spacing: normal !important;
+}
+
+.ant-modal-root.shop-elder-modal-root .ant-descriptions-item-label,
+.ant-modal-root.shop-elder-modal-root .ant-descriptions-item-content {
+  font-size: 21px !important;
+}
+
+.ant-modal-root.shop-elder-modal-root .shop-elder-detail-amount {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: #1677ff !important;
+}
+
+.ant-modal-root.shop-elder-modal-root .shop-elder-form-hint {
+  font-size: 21px !important;
+  color: rgba(0, 0, 0, 0.65) !important;
+}
+
+@media (max-width: 768px) {
+  .saas-app .shop-elder-home .ant-card-head-title {
+    font-size: 22px !important;
+  }
+
+  .saas-app .shop-elder-home .ant-card-head {
+    min-height: auto !important;
+    padding: 10px 16px !important;
+  }
+
+  .saas-app .shop-elder-home .ant-btn.shop-elder-quick-btn {
+    height: 60px !important;
+    font-size: 22px !important;
+  }
+}

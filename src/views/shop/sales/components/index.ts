@@ -1,1 +1,6 @@
-export { SalesForm } from './SalesForm';
+export {
+  RevenueBar,
+  SalesBillingModal,
+  HistoryTable,
+  SaleDetailModal,
+} from './SalesForm';
