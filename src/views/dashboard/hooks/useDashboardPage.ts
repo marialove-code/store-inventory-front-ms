@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { message } from 'antd';
 import type { EChartsOption } from 'echarts';
+import { dashboardApi } from '@/api';
+import type { DashboardPeriod } from '@/api/types/dashboard';
 import useThemeStore from '@/store/useThemeStore';
 import { getDashboardChartTheme } from '@/views/shared/chartTheme';
 import {
@@ -7,29 +10,62 @@ import {
   CHART_BLUE_PALETTE,
   type SalesTrendPeriod,
 } from '../constants';
+import { mockAiInsight } from '../mockData';
 import {
-  mockAiInsight,
-  mockCategoryStock,
-  mockHotProductsTop5,
-  mockSalesTrend30d,
-  mockSalesTrend7d,
-  mockSalesTrend90d,
-  mockOpsOverview,
-  mockStatCards,
-  mockTodoItems,
-} from '../mockData';
+  buildTodoList,
+  monitorToOpsOverview,
+  normalizeDashboardIndex,
+  statsToStatCards,
+} from '../normalize';
+import type {
+  CategoryStockItem,
+  DashboardStatItem,
+  DashboardTodoItem,
+  HotProductItem,
+  OpsOverviewItem,
+  SalesTrendPoint,
+} from '../types';
 
-const trendDataMap: Record<SalesTrendPeriod, typeof mockSalesTrend7d> = {
-  '7d': mockSalesTrend7d,
-  '30d': mockSalesTrend30d,
-  '90d': mockSalesTrend90d,
-};
+function apiMessage(res: { message?: string; msg?: string } | null | undefined) {
+  return res?.message ?? res?.msg;
+}
 
 export function useDashboardPage() {
   const [salesPeriod, setSalesPeriod] = useState<SalesTrendPeriod>('7d');
+  const [loading, setLoading] = useState(false);
+  const [statCards, setStatCards] = useState<DashboardStatItem[]>([]);
+  const [salesTrendData, setSalesTrendData] = useState<SalesTrendPoint[]>([]);
+  const [categoryStock, setCategoryStock] = useState<CategoryStockItem[]>([]);
+  const [hotProducts, setHotProducts] = useState<HotProductItem[]>([]);
+  const [opsOverview, setOpsOverview] = useState<OpsOverviewItem[]>([]);
+  const [todoList, setTodoList] = useState<DashboardTodoItem[]>(() => buildTodoList());
   const themeMode = useThemeStore((s) => s.mode);
 
-  const salesTrendData = trendDataMap[salesPeriod];
+  const loadDashboard = useCallback(async (period: DashboardPeriod) => {
+    setLoading(true);
+    try {
+      const res = await dashboardApi.getIndex({ period });
+      if (res?.code === 200 && res.data) {
+        const data = normalizeDashboardIndex(res.data);
+        setStatCards(statsToStatCards(data.stats));
+        setSalesTrendData(data.salesTrend);
+        setHotProducts(data.hotTop5);
+        setCategoryStock(data.categoryRatio);
+        setOpsOverview(monitorToOpsOverview(data.monitor));
+        setTodoList(buildTodoList(data.stats.warnStockCount));
+      } else {
+        message.error(apiMessage(res) || '获取工作台数据失败');
+      }
+    } catch {
+      message.error('加载工作台数据失败');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard(salesPeriod);
+  }, [salesPeriod, loadDashboard]);
 
   const salesTrendOption: EChartsOption = useMemo(() => {
     const chart = getDashboardChartTheme(themeMode);
@@ -107,6 +143,7 @@ export function useDashboardPage() {
 
   const categoryPieOption: EChartsOption = useMemo(() => {
     const chart = getDashboardChartTheme(themeMode);
+    const total = categoryStock.reduce((s, c) => s + c.value, 0);
     return {
       color: CHART_BLUE_PALETTE,
       tooltip: {
@@ -122,9 +159,8 @@ export function useDashboardPage() {
         itemGap: 10,
         textStyle: { color: chart.muted, fontSize: 12 },
         formatter: (name: string) => {
-          const item = mockCategoryStock.find((c) => c.categoryName === name);
-          if (!item) return name;
-          const total = mockCategoryStock.reduce((s, c) => s + c.value, 0);
+          const item = categoryStock.find((c) => c.categoryName === name);
+          if (!item || total <= 0) return name;
           const pct = ((item.value / total) * 100).toFixed(1);
           return `${name}  ${pct}%`;
         },
@@ -140,14 +176,14 @@ export function useDashboardPage() {
           emphasis: {
             label: { show: true, fontSize: 12, fontWeight: 600, color: chart.text },
           },
-          data: mockCategoryStock.map((item) => ({
+          data: categoryStock.map((item) => ({
             name: item.categoryName,
             value: item.value,
           })),
         },
       ],
     };
-  }, [themeMode]);
+  }, [themeMode, categoryStock]);
 
   const hotBarOption: EChartsOption = useMemo(() => {
     const chart = getDashboardChartTheme(themeMode);
@@ -156,7 +192,7 @@ export function useDashboardPage() {
       axisLabel: { color: chart.axisLabel, fontSize: 11 },
       splitLine: { lineStyle: { color: chart.splitLine, type: 'dashed' as const } },
     };
-    const sorted = [...mockHotProductsTop5].sort((a, b) => b.salesQty - a.salesQty);
+    const sorted = [...hotProducts].sort((a, b) => b.salesQty - a.salesQty);
     return {
       color: [CHART_BLUE],
       tooltip: {
@@ -221,13 +257,14 @@ export function useDashboardPage() {
         },
       ],
     };
-  }, [themeMode]);
+  }, [themeMode, hotProducts]);
 
   return {
-    statCards: mockStatCards,
+    loading,
+    statCards,
     aiInsight: mockAiInsight,
-    todoList: mockTodoItems,
-    opsOverview: mockOpsOverview,
+    todoList,
+    opsOverview,
     salesTrendOption,
     salesPeriod,
     setSalesPeriod,

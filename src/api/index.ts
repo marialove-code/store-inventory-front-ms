@@ -16,6 +16,7 @@ export { stockListApi, stockReceiptApi, stockOutboundApi, stockWarnApi, stockFlo
 export { orderListApi, orderDeliveryApi, orderRefundApi } from './modules/order';
 export { monitorRedisApi, monitorServerApi, monitorApiApi } from './modules/monitor';
 export { shopProductApi, shopSaleApi, shopRecordApi } from './modules/shop';
+export { dashboardApi } from './modules/dashboard';
 
 export * from './types/global';
 export * from './types/auth';
@@ -30,3 +31,4 @@ export * from './types/monitor';
 export * from './types/shop';
 export * from './types/loginLog';
 export * from './types/operLog';
+export * from './types/dashboard';

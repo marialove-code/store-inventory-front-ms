@@ -1,7 +1,7 @@
 import { Card, Tag, Typography } from 'antd';
 import {
-  InboxOutlined,
   RightOutlined,
+  RollbackOutlined,
   SendOutlined,
   WalletOutlined,
   WarningOutlined,
@@ -17,7 +17,7 @@ const todoIconMap: Record<string, React.ReactNode> = {
   delivery: <SendOutlined />,
   pay: <WalletOutlined />,
   warn: <WarningOutlined />,
-  receipt: <InboxOutlined />,
+  refund: <RollbackOutlined />,
 };
 
 interface DashboardTodoPanelProps {

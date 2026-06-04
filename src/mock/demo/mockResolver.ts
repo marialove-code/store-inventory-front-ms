@@ -35,5 +35,7 @@ export async function resolveMockResponse(
 
   // 登录日志 / 操作日志走真实后端（/system/login/log/**、/system/operate/log/**、/system/login/mylog/**）
 
+  // 首页工作台走真实后端（/dashboard/index）
+
   return null;
 }

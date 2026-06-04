@@ -144,6 +144,15 @@ export const mockTodoItems: DashboardTodoItem[] = [
     icon: 'pay',
   },
   {
+    id: 'refund',
+    title: '待退款审核',
+    count: 12,
+    statusLabel: '待审核',
+    statusColor: 'warning',
+    path: '/order/refund',
+    icon: 'refund',
+  },
+  {
     id: 'warn',
     title: '库存预警',
     count: 37,
@@ -151,14 +160,5 @@ export const mockTodoItems: DashboardTodoItem[] = [
     statusColor: 'error',
     path: '/stock/warn',
     icon: 'warn',
-  },
-  {
-    id: 'receipt',
-    title: '待入库商品',
-    count: 12,
-    statusLabel: '待入库',
-    statusColor: 'warning',
-    path: '/stock/in',
-    icon: 'receipt',
   },
 ];

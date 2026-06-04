@@ -1,3 +1,4 @@
+import { Spin } from 'antd';
 import {
   DashboardStatCards,
   DashboardBusinessRow,
@@ -12,6 +13,7 @@ export default function DashboardPage() {
   const page = useDashboardPage();
 
   return (
+    <Spin spinning={page.loading} wrapperClassName={styles.pageSpin}>
     <div className={styles.pageRoot}>
       <section className={styles.rowStats}>
         <DashboardStatCards items={page.statCards} aiInsight={page.aiInsight} />
@@ -31,5 +33,6 @@ export default function DashboardPage() {
         <DashboardOpsRow items={page.opsOverview} />
       </section>
     </div>
+    </Spin>
   );
 }
