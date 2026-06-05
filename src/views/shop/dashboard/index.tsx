@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Col, Row } from 'antd';
+import { Col, Row, Spin } from 'antd';
 
 import { NoPermissionPage } from '@/components/common';
 
@@ -30,28 +30,22 @@ import '../shared/shopElderGlobal.css';
 
 
 
-/** 记账员首页（门店销售 - 销售记录入口） */
+/** 记账员首页（门店销售 - 门店看板） */
 
-const ShopRecordPage: React.FC = () => {
+const ShopDashboardPage: React.FC = () => {
 
   const canList = usePermission(PERMISSIONS.SHOP_RECORD.LIST);
 
-  const page = useHomePage();
+  const page = useHomePage(canList);
 
   const charts = useShopChartOptions(page.hotTop5);
 
-
-
   if (!canList) {
-
     return <NoPermissionPage />;
-
   }
 
-
-
   return (
-
+    <Spin spinning={page.loading}>
     <div className={`shop-elder-home ${pageStyles.pageRoot} ${homeStyles.elderHome}`}>
 
       <div className={pageStyles.rowQuick}>
@@ -121,12 +115,11 @@ const ShopRecordPage: React.FC = () => {
       </section>
 
     </div>
-
+    </Spin>
   );
-
 };
 
 
 
-export default ShopRecordPage;
+export default ShopDashboardPage;
 

@@ -12,6 +12,8 @@ export interface ProfileBasicInfo {
   accountStatus: string;
   createTime: string;
   lastLoginTime: string;
+  sex: string;
+  age: string;
 }
 
 /** 账号安全 */

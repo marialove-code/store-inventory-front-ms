@@ -1,44 +1,69 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Form, message } from 'antd';
+import { shopProductApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
-import { useKeeperShopStore } from '../../shared/store';
-import { filterProductsByKeyword } from '../../shared/utils';
+import { normalizeShopProduct, parseShopPageData } from '../../shared/normalize';
 import type { KeeperProduct } from '../../shared/types';
 
 export function useProductPage() {
   const canList = usePermission(PERMISSIONS.SHOP_PRODUCT.LIST);
-  const products = useKeeperShopStore((s) => s.products);
-  const addProduct = useKeeperShopStore((s) => s.addProduct);
-  const restockProduct = useKeeperShopStore((s) => s.restockProduct);
 
+  const [products, setProducts] = useState<KeeperProduct[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [saveLoading, setSaveLoading] = useState(false);
   const [keyword, setKeyword] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
-  const [pagination, setPagination] = useState({ current: 1, pageSize: 10 });
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMode, setModalMode] = useState<'add' | 'edit'>('add');
   const [editingProduct, setEditingProduct] = useState<KeeperProduct | null>(null);
   const [form] = Form.useForm();
 
-  const filtered = useMemo(
-    () => filterProductsByKeyword(products, appliedKeyword),
-    [products, appliedKeyword]
+  const loadList = useCallback(
+    async (pageNum = pagination.current, pageSize = pagination.pageSize, kw = appliedKeyword) => {
+      setLoading(true);
+      try {
+        const res: any = await shopProductApi.getList({
+          pageNum,
+          pageSize,
+          keyword: kw.trim() || undefined,
+        });
+        if (res?.code === 200) {
+          const page = parseShopPageData(res.data);
+          setProducts(page.records.map(normalizeShopProduct));
+          setPagination({
+            current: page.current,
+            pageSize: page.pageSize,
+            total: page.total,
+          });
+        } else {
+          message.error(res?.message || '获取商品列表失败');
+        }
+      } catch {
+        message.error('加载商品列表失败');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [appliedKeyword, pagination.current, pagination.pageSize]
   );
 
-  const pageList = useMemo(() => {
-    const start = (pagination.current - 1) * pagination.pageSize;
-    return filtered.slice(start, start + pagination.pageSize);
-  }, [filtered, pagination]);
+  useEffect(() => {
+    if (canList) {
+      void loadList(1, pagination.pageSize, appliedKeyword);
+    }
+  }, [canList]);
 
   const handleSearch = () => {
     setAppliedKeyword(keyword);
-    setPagination((p) => ({ ...p, current: 1 }));
+    void loadList(1, pagination.pageSize, keyword);
   };
 
   const handleReset = () => {
     setKeyword('');
     setAppliedKeyword('');
-    setPagination((p) => ({ ...p, current: 1 }));
+    void loadList(1, pagination.pageSize, '');
   };
 
   const handleAdd = () => {
@@ -62,40 +87,55 @@ export function useProductPage() {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
+      setSaveLoading(true);
       if (modalMode === 'edit' && editingProduct) {
-        restockProduct(editingProduct.id, {
-          receiptQty: values.receiptQty ?? 0,
-          costPrice: values.costPrice,
+        const res: any = await shopProductApi.update(editingProduct.id, {
           salePrice: values.salePrice,
+          costPrice: values.costPrice,
+          receiptQty: values.receiptQty ?? 0,
         });
-        message.success('补货/调价成功');
+        if (res?.code === 200) {
+          message.success('补货/调价成功');
+          setModalVisible(false);
+          void loadList(pagination.current, pagination.pageSize, appliedKeyword);
+        } else {
+          message.error(res?.message || '保存失败');
+        }
       } else {
-        addProduct({
+        const res: any = await shopProductApi.create({
           productName: values.productName,
           costPrice: values.costPrice ?? 0,
           salePrice: values.salePrice,
           stock: values.stock,
         });
-        message.success('新增商品成功');
+        if (res?.code === 200) {
+          message.success('新增商品成功');
+          setModalVisible(false);
+          void loadList(1, pagination.pageSize, appliedKeyword);
+        } else {
+          message.error(res?.message || '新增失败');
+        }
       }
-      setModalVisible(false);
     } catch (err: unknown) {
       if (err && typeof err === 'object' && 'errorFields' in err) return;
       message.error(modalMode === 'edit' ? '保存失败' : '新增失败');
+    } finally {
+      setSaveLoading(false);
     }
   };
 
   const handlePageChange = (current: number, pageSize: number) => {
-    setPagination({ current, pageSize });
+    void loadList(current, pageSize, appliedKeyword);
   };
 
   return {
     canList,
+    loading,
+    saveLoading,
     keyword,
     setKeyword,
-    products: pageList,
-    total: filtered.length,
-    pagination: { ...pagination, total: filtered.length },
+    products,
+    pagination,
     modalVisible,
     setModalVisible,
     modalMode,

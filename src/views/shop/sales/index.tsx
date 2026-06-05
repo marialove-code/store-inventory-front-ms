@@ -30,21 +30,23 @@ const ShopSalesPage: React.FC = () => {
       </div>
       <div className={pageStyles.tableSection}>
         <HistoryTable
-        keyword={vm.keyword}
-        onKeywordChange={vm.setKeyword}
-        onSearch={vm.handleHistorySearch}
-        onReset={vm.handleHistoryReset}
-        onOpenBilling={vm.handleOpenBilling}
-        records={vm.historyRecords}
-        pagination={vm.historyPagination}
-        onPageChange={vm.handlePageChange}
-        onViewDetail={vm.handleViewDetail}
+          keyword={vm.keyword}
+          loading={vm.loading}
+          onKeywordChange={vm.setKeyword}
+          onSearch={vm.handleHistorySearch}
+          onReset={vm.handleHistoryReset}
+          onOpenBilling={vm.handleOpenBilling}
+          records={vm.historyRecords}
+          pagination={vm.historyPagination}
+          onPageChange={vm.handlePageChange}
+          onViewDetail={vm.handleViewDetail}
         />
       </div>
       <SalesBillingModal
         open={vm.billingOpen}
         form={vm.form}
         products={vm.products}
+        productsLoading={vm.productsLoading}
         submitting={vm.submitting}
         totalAmount={vm.totalAmount}
         onSubmit={vm.handleSubmit}

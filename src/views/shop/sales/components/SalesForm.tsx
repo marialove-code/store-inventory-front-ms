@@ -37,6 +37,7 @@ interface SalesBillingModalProps {
   open: boolean;
   form: FormInstance;
   products: KeeperProduct[];
+  productsLoading?: boolean;
   submitting: boolean;
   totalAmount: number;
   onSubmit: () => void;
@@ -47,6 +48,7 @@ export function SalesBillingModal({
   open,
   form,
   products,
+  productsLoading,
   submitting,
   totalAmount,
   onSubmit,
@@ -75,6 +77,7 @@ export function SalesBillingModal({
           <Select
             size="large"
             placeholder="请选择商品"
+            loading={productsLoading}
             showSearch
             optionFilterProp="label"
             options={products.map((item) => ({
@@ -93,8 +96,21 @@ export function SalesBillingModal({
         >
           <InputNumber size="large" min={1} precision={0} style={{ width: '100%' }} />
         </Form.Item>
-        <Form.Item name="salePrice" label="销售单价（自动回填）">
-          <InputNumber size="large" disabled prefix="¥" precision={2} style={{ width: '100%' }} />
+        <Form.Item
+          name="salePrice"
+          label="销售单价（自动带入售价，可修改）"
+          rules={[
+            { required: true, message: '请输入销售单价' },
+            { type: 'number', min: 0, message: '单价不能为负数' },
+          ]}
+        >
+          <InputNumber
+            size="large"
+            min={0}
+            precision={2}
+            prefix="¥"
+            style={{ width: '100%' }}
+          />
         </Form.Item>
         <div className={elderStyles.totalAmountBox}>实收总金额：{formatMoney(totalAmount)}</div>
       </Form>
@@ -104,6 +120,7 @@ export function SalesBillingModal({
 
 interface HistoryTableProps {
   keyword: string;
+  loading?: boolean;
   onKeywordChange: (v: string) => void;
   onSearch: () => void;
   onReset: () => void;
@@ -116,6 +133,7 @@ interface HistoryTableProps {
 
 export function HistoryTable({
   keyword,
+  loading,
   onKeywordChange,
   onSearch,
   onReset,
@@ -206,6 +224,7 @@ export function HistoryTable({
       <div className={`shop-elder-table ${pageStyles.tableWrap} shop-sales-table-wrap`}>
         <Table<KeeperSaleRecord>
           rowKey="id"
+          loading={loading}
           columns={columns}
           dataSource={records}
           tableLayout="fixed"

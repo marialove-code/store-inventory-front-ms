@@ -25,7 +25,7 @@ import ServerMonitorPage from '@/views/monitor/server';
 import ApiMonitorPage from '@/views/monitor/api';
 import ShopProductPage from '@/views/shop/products';
 import ShopSalesPage from '@/views/shop/sales';
-import ShopRecordPage from '@/views/shop/records';
+import ShopDashboardPage from '@/views/shop/dashboard';
 import ProfileInfoPage from '@/views/profile/info';
 import ProfileLogsPage from '@/views/profile/logs';
 import AiSqlPage from '@/views/ai/sql';
@@ -180,10 +180,15 @@ export const adminRoutes: AdminRouteItem[] = [
     permissionCode: 'shop:sale:list',
   },
   {
-    path: 'shop/records',
-    title: '销售记录',
-    element: <ShopRecordPage />,
+    path: 'shop/dashboard',
+    title: '门店看板',
+    element: <ShopDashboardPage />,
     permissionCode: 'shop:record:list',
+  },
+  {
+    path: 'shop/records',
+    title: '门店看板',
+    element: <Navigate to="/shop/dashboard" replace />,
   },
   { path: 'profile', title: '个人中心', element: <ModulePlaceholderPage title="个人中心" /> },
   { path: 'profile/info', title: '我的信息', element: <ProfileInfoPage /> },

@@ -7,6 +7,7 @@ interface ProductFormModalProps {
   mode: 'add' | 'edit';
   editingProduct: KeeperProduct | null;
   form: FormInstance;
+  confirmLoading?: boolean;
   onOk: () => void;
   onCancel: () => void;
 }
@@ -16,6 +17,7 @@ export function ProductFormModal({
   mode,
   editingProduct,
   form,
+  confirmLoading,
   onOk,
   onCancel,
 }: ProductFormModalProps) {
@@ -32,6 +34,7 @@ export function ProductFormModal({
       width={520}
       okText="保存"
       cancelText="取消"
+      confirmLoading={confirmLoading}
       destroyOnClose
     >
       {isEdit && editingProduct && (

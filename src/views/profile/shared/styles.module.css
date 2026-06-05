@@ -37,6 +37,11 @@
   box-sizing: border-box;
 }
 
+.pageRootInfo .profileStatCard .profileStatIcon {
+  font-size: 22px;
+  line-height: 1;
+}
+
 /* 底部双列：左列（账号安全 + 最近登录）| 右列（我的权限） */
 .pageRootInfo .rowFlexSplit {
   flex: 1.4 1 0;
@@ -324,6 +329,10 @@
 }
 
 /* ========== 基础信息（对齐首页大卡片：圆角/阴影/字号/三列对齐） ========== */
+.basicPanel:global(.ant-card) {
+  background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%) !important;
+}
+
 .basicPanel {
   width: 100%;
   height: auto !important;
@@ -339,6 +348,7 @@
   padding: 0 24px;
   border-bottom: 1px solid var(--saas-divider);
   flex-shrink: 0;
+  background: transparent;
 }
 
 .basicPanel :global(.ant-card-head-title) {
@@ -352,9 +362,10 @@
   display: block !important;
   min-height: calc(var(--basic-avatar-size) + 32px);
   box-sizing: border-box;
+  background: transparent;
 }
 
-/* 头像 + 左-中-右三列：flex 等分，行高统一，整体垂直居中 */
+/* 头像 + 三列网格：同行字段横向对齐，行间距 12px */
 .basicMain {
   display: flex;
   align-items: center;
@@ -363,12 +374,29 @@
   box-sizing: border-box;
 }
 
+.basicGrid {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, auto);
+  column-gap: var(--basic-col-gap);
+  row-gap: 12px;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--basic-avatar-size);
+  box-sizing: border-box;
+}
+
+.basicGridPlaceholder {
+  min-height: var(--basic-row-height);
+}
+
 .basicCol {
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
   min-height: var(--basic-avatar-size);
   box-sizing: border-box;
@@ -399,21 +427,25 @@
   min-height: var(--basic-avatar-size);
 }
 
-.avatarBlock :global(.ant-avatar) {
+.avatarBlock :global(.ant-avatar),
+.basicAvatar:global(.ant-avatar) {
   width: var(--basic-avatar-size);
   height: var(--basic-avatar-size);
   line-height: var(--basic-avatar-size);
   font-size: 84px;
   border: 2px solid rgba(30, 94, 255, 0.12);
-  background: var(--saas-accent-soft);
+  background: #f0f4fa !important;
+  color: #b4c2d8;
 }
 
-.basicUsername {
-  display: flex;
-  align-items: center;
-  min-height: var(--basic-row-height);
-  font-size: 20px;
-  font-weight: 600;
+.avatarBlock :global(.ant-avatar .anticon),
+.basicAvatar:global(.ant-avatar .anticon) {
+  color: #b4c2d8;
+}
+
+.basicUsernameText {
+  font-size: 18px;
+  font-weight: 700;
   color: var(--saas-text);
   line-height: 1.35;
   letter-spacing: -0.02em;
@@ -423,7 +455,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   min-height: var(--basic-row-height);
   width: 100%;
   max-width: 100%;
@@ -446,10 +478,41 @@
 }
 
 .basicLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
   font-weight: 500;
   color: var(--saas-text-muted);
   line-height: 1.4;
+}
+
+.basicLabelIcon {
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.basicFieldAlign_center .basicLabel {
+  justify-content: center;
+}
+
+.basicFieldAlign_end .basicLabel {
+  justify-content: flex-end;
+}
+
+.basicSexMale {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1677ff;
+  line-height: 1.5;
+}
+
+.basicSexFemale {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ff69b4;
+  line-height: 1.5;
 }
 
 .basicValue {
@@ -467,6 +530,22 @@
 
 .basicFieldAlign_end .basicValue :global(.ant-tag) {
   margin-inline-end: 0;
+}
+
+.basicGrid .basicFieldAlign_center {
+  justify-self: center;
+}
+
+.basicGrid .basicFieldAlign_end {
+  justify-self: end;
+}
+
+.basicGrid .basicEditLink {
+  justify-self: end;
+}
+
+.basicGrid .basicGridPlaceholder {
+  display: block;
 }
 
 
@@ -908,9 +987,16 @@
     min-height: 0;
   }
 
-  .basicCol {
+  .basicCol,
+  .basicGrid {
     width: 100%;
     min-height: 0;
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+
+  .basicGridPlaceholder {
+    display: none;
   }
 
   .avatarBlock {
@@ -932,8 +1018,10 @@
   }
 
   .basicColRight .profileOutlineBtnPrimary,
-  .basicColRight .basicEditLink {
+  .basicColRight .basicEditLink,
+  .basicGrid .basicEditLink {
     align-self: flex-start;
     justify-content: flex-start;
+    justify-self: start;
   }
 }

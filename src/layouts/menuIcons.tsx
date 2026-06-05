@@ -72,6 +72,7 @@ const pathIconMap: Record<string, ReactNode> = {
   // 门店销售
   'shop/products': <UnorderedListOutlined />,
   'shop/sales': <ShoppingCartOutlined />,
+  'shop/dashboard': <FileTextOutlined />,
   'shop/records': <FileTextOutlined />,
   // AI 工具
   'ai/chat': <RobotOutlined />,

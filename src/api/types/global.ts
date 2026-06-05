@@ -5,12 +5,13 @@ export interface Result<T = unknown> {
   data: T;
 }
 
-/** 分页列表响应 */
+/** 分页列表响应（后端 current/size/total/pages 可能为字符串） */
 export interface PageResult<T> {
   records: T[];
-  total: number;
-  current: number;
-  size: number;
+  total: number | string;
+  current: number | string;
+  size: number | string;
+  pages?: number | string;
 }
 
 /** @deprecated 请使用 Result */

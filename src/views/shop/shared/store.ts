@@ -192,6 +192,8 @@ export interface RestockProductPayload {
 export interface CreateSalePayload {
   productId: string;
   quantity: number;
+  /** 本次开单销售单价，未传则使用商品台账售价 */
+  salePrice?: number;
 }
 
 interface KeeperShopState {
@@ -249,12 +251,20 @@ export const useKeeperShopStore = create<KeeperShopState>((set, get) => ({
       return { ok: false, message: `库存不足，当前库存 ${product.stock} 件` };
     }
 
-    const totalAmount = Number((product.salePrice * payload.quantity).toFixed(2));
+    const unitPrice =
+      payload.salePrice != null && payload.salePrice >= 0
+        ? Number(payload.salePrice)
+        : product.salePrice;
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+      return { ok: false, message: '销售单价无效' };
+    }
+
+    const totalAmount = Number((unitPrice * payload.quantity).toFixed(2));
     const record: KeeperSaleRecord = {
       id: nextRecordId(),
       productId: product.id,
       productName: product.productName,
-      salePrice: product.salePrice,
+      salePrice: unitPrice,
       quantity: payload.quantity,
       totalAmount,
       saleTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),

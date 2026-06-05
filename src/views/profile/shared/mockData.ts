@@ -17,6 +17,8 @@ export const mockBasicInfo: ProfileBasicInfo = {
   accountStatus: 'NORMAL',
   createTime: '2024-06-15 10:30:00',
   lastLoginTime: '2026-05-25 09:12:35',
+  sex: '男',
+  age: '30',
 };
 
 export const mockSecurityInfo: ProfileSecurityInfo = {

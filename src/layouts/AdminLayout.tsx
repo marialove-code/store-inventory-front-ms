@@ -6,9 +6,7 @@ import {
   Avatar,
   Button,
   Badge,
-  theme as antdTheme,
   message,
-  Dropdown,
   Modal,
   Form,
   Input,
@@ -24,7 +22,7 @@ import {
   MenuUnfoldOutlined,
   BellOutlined,
   LogoutOutlined,
-  EditOutlined,
+  ReloadOutlined,
   UploadOutlined,
   MoonOutlined,
   SunOutlined,
@@ -38,7 +36,7 @@ import ImgCrop from 'antd-img-crop';
 import { APP_TITLE } from '@/constants';
 import styles from './AdminLayout.module.css';
 import { authApi, menuApi, userApi } from '@/api';
-import { LoginUserContext, ProfileModalContext } from '@/contexts';
+import { LoginUserContext, ProfileModalContext, type ProfileFormInitialValues } from '@/contexts';
 import { HeaderBrand } from '@/components/brand';
 import useThemeStore from '@/store/useThemeStore';
 import { resolveMenuIcon } from './menuIcons';
@@ -101,7 +99,6 @@ const convertBackendMenuToAnt = (menus: BackendMenu[]): MenuProps['items'] => {
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { token } = antdTheme.useToken();
   const { mode: themeMode, toggleMode: toggleTheme } = useThemeStore();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -202,9 +199,18 @@ export default function AdminLayout() {
     }
   }, [profileForm]);
 
-  const openProfile = useCallback(async () => {
+  const openProfile = useCallback(async (initial?: ProfileFormInitialValues) => {
     if (!loginUser?.id) return;
     setProfileModalVisible(true);
+    profileForm.resetFields();
+    profileForm.setFieldsValue({ password: undefined, confirmPassword: undefined });
+
+    if (initial) {
+      profileForm.setFieldsValue(initial);
+      setAvatarUrl(initial.avatar || '');
+      return;
+    }
+
     setLoading(true);
     try {
       const res: any = await userApi.getById(loginUser.id);
@@ -225,17 +231,13 @@ export default function AdminLayout() {
       if (!submitData.password) delete submitData.password;
       await userApi.update(loginUser.id, submitData);
       await loadCurrentUser();
+      window.dispatchEvent(new Event('profile:basic-updated'));
       message.success('保存成功');
       setProfileModalVisible(false);
     } catch (err) {
       message.error('保存失败');
     }
   }, [loginUser?.id, profileForm, loadCurrentUser]);
-
-  const userMenuItems: MenuProps['items'] = useMemo(() => [
-    { key: 'profile', icon: <EditOutlined />, label: '个人信息', onClick: openProfile },
-    { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', onClick: handleLogout },
-  ], [openProfile, handleLogout]);
 
   const onMenuClick: MenuProps['onClick'] = useCallback((e: MenuInfo) => {
     const target = resolveMenuPath(String(e.key));
@@ -264,26 +266,47 @@ export default function AdminLayout() {
             <HeaderBrand />
           </div>
           <div className={styles.headerRight}>
-            <span className={styles.userName}>{displayName}</span>
-            <Button
-              type="text"
-              className={styles.themeToggle}
-              icon={themeMode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
-              onClick={toggleTheme}
-              title={themeMode === 'dark' ? '切换为浅色模式' : '切换为深色模式'}
-              aria-label={themeMode === 'dark' ? '切换为浅色模式' : '切换为深色模式'}
-            />
-            <Dropdown menu={{ items: userMenuItems }} trigger={['hover']}>
+            <div className={styles.headerRightLeft}>
               <Avatar
-                style={{ backgroundColor: token.colorPrimary, cursor: 'pointer' }}
+                size={32}
+                className={styles.headerAvatar}
                 icon={<UserOutlined />}
-                // ====================== 修复 2：去掉 /api + baseUrl ======================
                 src={loginUser?.avatar ? `${loginUser.avatar}?t=${Date.now()}` : undefined}
               />
-            </Dropdown>
-            <Badge count={0}>
-              <Button type="text" icon={<BellOutlined style={{ fontSize: 18 }} />} />
-            </Badge>
+              <span className={styles.userName}>{displayName}</span>
+            </div>
+            <div className={styles.headerRightActions}>
+              <Button
+                type="text"
+                className={`${styles.headerIconBtn} ${styles.headerRefreshBtn}`}
+                icon={<ReloadOutlined />}
+                title="刷新"
+                aria-label="刷新"
+              />
+              <Button
+                type="text"
+                className={`${styles.headerIconBtn} ${styles.headerThemeBtn}`}
+                icon={themeMode === 'dark' ? <MoonOutlined /> : <SunOutlined />}
+                onClick={toggleTheme}
+                title={themeMode === 'dark' ? '切换为浅色模式' : '切换为深色模式'}
+                aria-label={themeMode === 'dark' ? '切换为浅色模式' : '切换为深色模式'}
+              />
+              <Badge count={0}>
+                <Button
+                  type="text"
+                  className={`${styles.headerIconBtn} ${styles.headerBellBtn}`}
+                  icon={<BellOutlined />}
+                />
+              </Badge>
+              <Button
+                type="text"
+                className={styles.logoutBtn}
+                icon={<LogoutOutlined />}
+                onClick={handleLogout}
+              >
+                退出
+              </Button>
+            </div>
           </div>
         </Header>
 

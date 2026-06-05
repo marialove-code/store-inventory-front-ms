@@ -36,25 +36,40 @@ export function ProfileStatCards({ stats, permissionInfo, securityInfo }: Profil
       key: 'roles',
       title: '角色数',
       value: permissionInfo.roleNames.length,
-      icon: <TeamOutlined className={dashboardStyles.statIcon} />,
+      icon: <TeamOutlined className={`${dashboardStyles.statIcon} ${styles.profileStatIcon}`} />,
     },
     {
       key: 'permissions',
       title: '菜单权限',
       value: stats.permissionTotal,
-      icon: <SafetyCertificateOutlined className={dashboardStyles.statIcon} style={{ color: '#722ed1' }} />,
+      icon: (
+        <SafetyCertificateOutlined
+          className={`${dashboardStyles.statIcon} ${styles.profileStatIcon}`}
+          style={{ color: '#722ed1' }}
+        />
+      ),
     },
     {
       key: 'favorites',
       title: '收藏菜单',
       value: favoriteMenuCount,
-      icon: <StarOutlined className={dashboardStyles.statIcon} style={{ color: '#fa8c16' }} />,
+      icon: (
+        <StarOutlined
+          className={`${dashboardStyles.statIcon} ${styles.profileStatIcon}`}
+          style={{ color: '#fa8c16' }}
+        />
+      ),
     },
     {
       key: 'devices',
       title: '在线设备',
       value: securityInfo.onlineDeviceCount,
-      icon: <MobileOutlined className={dashboardStyles.statIcon} style={{ color: '#52c41a' }} />,
+      icon: (
+        <MobileOutlined
+          className={`${dashboardStyles.statIcon} ${styles.profileStatIcon}`}
+          style={{ color: '#52c41a' }}
+        />
+      ),
     },
   ];
 

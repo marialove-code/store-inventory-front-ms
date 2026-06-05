@@ -1,6 +1,7 @@
 import React from 'react';
-import { Col, Row } from 'antd';
+import { Col, Row, Spin } from 'antd';
 import { useOpenProfileModal } from '@/contexts';
+import { basicInfoToProfileFormValues } from '../shared/utils';
 import { useProfileInfoPage } from './hooks';
 import {
   ProfileBasicCard,
@@ -18,9 +19,13 @@ const ProfileInfoPage: React.FC = () => {
   const openProfileModal = useOpenProfileModal();
 
   return (
+    <Spin spinning={page.loading}>
     <div className={`${styles.pageRoot} ${styles.pageRootInfo}`}>
       <section className={`${styles.rowBasic} ${styles.rowFull}`}>
-        <ProfileBasicCard basicInfo={page.basicInfo} onEdit={openProfileModal} />
+        <ProfileBasicCard
+          basicInfo={page.basicInfo}
+          onEdit={() => openProfileModal(basicInfoToProfileFormValues(page.basicInfo))}
+        />
       </section>
 
       <section className={dashboardStyles.rowStats}>
@@ -48,6 +53,7 @@ const ProfileInfoPage: React.FC = () => {
         </Row>
       </section>
     </div>
+    </Spin>
   );
 };
 

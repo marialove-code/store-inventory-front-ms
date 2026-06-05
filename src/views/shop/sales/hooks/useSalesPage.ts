@@ -1,63 +1,114 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Form, message } from 'antd';
+import { shopProductApi, shopRecordApi, shopSaleApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
-import { useKeeperShopStore } from '../../shared/store';
 import {
-  calcMonthRevenue,
-  calcTodayStats,
-  filterRecordsByProductName,
-} from '../../shared/utils';
-import type { KeeperSaleRecord } from '../../shared/types';
+  normalizeShopProduct,
+  normalizeShopSaleRecord,
+  parseShopPageData,
+  parseShopProductList,
+} from '../../shared/normalize';
+import { calcMonthRevenue, calcTodayStats } from '../../shared/utils';
+import type { KeeperProduct, KeeperSaleRecord } from '../../shared/types';
 
 export function useSalesPage() {
   const canList = usePermission(PERMISSIONS.SHOP_SALE.LIST);
-  const products = useKeeperShopStore((s) => s.products);
-  const records = useKeeperShopStore((s) => s.records);
-  const createSale = useKeeperShopStore((s) => s.createSale);
 
   const [form] = Form.useForm();
+  const [products, setProducts] = useState<KeeperProduct[]>([]);
+  const [historyRecords, setHistoryRecords] = useState<KeeperSaleRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [productsLoading, setProductsLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [todayRevenue, setTodayRevenue] = useState(0);
+  const [monthRevenue, setMonthRevenue] = useState(0);
   const [keyword, setKeyword] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
-  const [pagination, setPagination] = useState({ current: 1, pageSize: 10 });
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailRecord, setDetailRecord] = useState<KeeperSaleRecord | null>(null);
   const [billingOpen, setBillingOpen] = useState(false);
 
   const productId = Form.useWatch('productId', form);
   const quantity = Form.useWatch('quantity', form) ?? 1;
-
-  const todayStats = useMemo(() => calcTodayStats(records), [records]);
-  const monthRevenue = useMemo(() => calcMonthRevenue(records), [records]);
-
-  const sortedRecords = useMemo(
-    () =>
-      [...records].sort(
-        (a, b) => new Date(b.saleTime).getTime() - new Date(a.saleTime).getTime()
-      ),
-    [records]
-  );
-
-  const filteredRecords = useMemo(
-    () => filterRecordsByProductName(sortedRecords, appliedKeyword),
-    [sortedRecords, appliedKeyword]
-  );
-
-  const pageRecords = useMemo(() => {
-    const start = (pagination.current - 1) * pagination.pageSize;
-    return filteredRecords.slice(start, start + pagination.pageSize);
-  }, [filteredRecords, pagination]);
-
-  const selectedProduct = useMemo(
-    () => products.find((p) => p.id === productId) ?? null,
-    [products, productId]
-  );
+  const salePrice = Form.useWatch('salePrice', form);
 
   const totalAmount = useMemo(() => {
-    if (!selectedProduct) return 0;
-    return Number((selectedProduct.salePrice * quantity).toFixed(2));
-  }, [selectedProduct, quantity]);
+    const price = Number(salePrice);
+    const qty = Number(quantity);
+    if (!Number.isFinite(price) || !Number.isFinite(qty) || price < 0 || qty < 1) return 0;
+    return Number((price * qty).toFixed(2));
+  }, [salePrice, quantity]);
+
+  const loadProductOptions = useCallback(async () => {
+    setProductsLoading(true);
+    try {
+      const res: any = await shopProductApi.getOptions();
+      if (res?.code === 200) {
+        setProducts(parseShopProductList(res.data).map(normalizeShopProduct));
+      }
+    } catch {
+      message.error('加载商品选项失败');
+    } finally {
+      setProductsLoading(false);
+    }
+  }, []);
+
+  const loadRevenueStats = useCallback(async () => {
+    try {
+      const [todayRes, allRes]: any[] = await Promise.all([
+        shopRecordApi.getList({ timeFilter: 'today', pageNum: 1, pageSize: 1000 }),
+        shopRecordApi.getList({ timeFilter: 'all', pageNum: 1, pageSize: 2000 }),
+      ]);
+      if (todayRes?.code === 200) {
+        const todayRecords = parseShopPageData(todayRes.data).records.map(normalizeShopSaleRecord);
+        setTodayRevenue(calcTodayStats(todayRecords).revenue);
+      }
+      if (allRes?.code === 200) {
+        const allRecords = parseShopPageData(allRes.data).records.map(normalizeShopSaleRecord);
+        setMonthRevenue(calcMonthRevenue(allRecords));
+      }
+    } catch {
+      /* 营收统计失败不阻断主流程 */
+    }
+  }, []);
+
+  const loadHistory = useCallback(
+    async (pageNum = pagination.current, pageSize = pagination.pageSize, kw = appliedKeyword) => {
+      setLoading(true);
+      try {
+        const res: any = await shopRecordApi.getList({
+          pageNum,
+          pageSize,
+          timeFilter: 'all',
+          keyword: kw.trim() || undefined,
+        });
+        if (res?.code === 200) {
+          const page = parseShopPageData(res.data);
+          setHistoryRecords(page.records.map(normalizeShopSaleRecord));
+          setPagination({
+            current: page.current,
+            pageSize: page.pageSize,
+            total: page.total,
+          });
+        } else {
+          message.error(res?.message || '获取销售流水失败');
+        }
+      } catch {
+        message.error('加载销售流水失败');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [appliedKeyword, pagination.current, pagination.pageSize]
+  );
+
+  useEffect(() => {
+    if (!canList) return;
+    void loadRevenueStats();
+    void loadHistory(1, pagination.pageSize, appliedKeyword);
+  }, [canList]);
 
   useEffect(() => {
     if (!productId) {
@@ -74,16 +125,20 @@ export function useSalesPage() {
     try {
       const values = await form.validateFields();
       setSubmitting(true);
-      const result = createSale({
+      const res: any = await shopSaleApi.create({
         productId: values.productId,
         quantity: values.quantity,
+        salePrice: values.salePrice,
       });
-      if (result.ok) {
+      if (res?.code === 200) {
         message.success('开单成功');
         form.resetFields();
         setBillingOpen(false);
+        void loadProductOptions();
+        void loadRevenueStats();
+        void loadHistory(1, pagination.pageSize, appliedKeyword);
       } else {
-        message.error(result.message);
+        message.error(res?.message || '开单失败');
       }
     } catch (err: unknown) {
       if (err && typeof err === 'object' && 'errorFields' in err) return;
@@ -95,17 +150,17 @@ export function useSalesPage() {
 
   const handleHistorySearch = () => {
     setAppliedKeyword(keyword);
-    setPagination((p) => ({ ...p, current: 1 }));
+    void loadHistory(1, pagination.pageSize, keyword);
   };
 
   const handleHistoryReset = () => {
     setKeyword('');
     setAppliedKeyword('');
-    setPagination((p) => ({ ...p, current: 1 }));
+    void loadHistory(1, pagination.pageSize, '');
   };
 
   const handlePageChange = (current: number, pageSize: number) => {
-    setPagination({ current, pageSize });
+    void loadHistory(current, pageSize, appliedKeyword);
   };
 
   const handleViewDetail = (record: KeeperSaleRecord) => {
@@ -117,6 +172,7 @@ export function useSalesPage() {
     form.resetFields();
     form.setFieldsValue({ quantity: 1 });
     setBillingOpen(true);
+    void loadProductOptions();
   };
 
   const handleCloseBilling = () => {
@@ -128,14 +184,16 @@ export function useSalesPage() {
     canList,
     form,
     products,
+    productsLoading,
     submitting,
+    loading,
     totalAmount,
-    todayRevenue: todayStats.revenue,
+    todayRevenue,
     monthRevenue,
     keyword,
     setKeyword,
-    historyRecords: pageRecords,
-    historyPagination: { ...pagination, total: filteredRecords.length },
+    historyRecords,
+    historyPagination: pagination,
     detailOpen,
     setDetailOpen,
     detailRecord,

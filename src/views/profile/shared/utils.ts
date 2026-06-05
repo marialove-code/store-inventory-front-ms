@@ -1,14 +1,12 @@
 import type { DataNode } from 'antd/es/tree';
 import type { Dayjs } from 'dayjs';
-import type { LoginLogItem, OperLogItem } from './types';
+import type { ProfileFormInitialValues } from '@/contexts';
+import type { LoginLogItem, OperLogItem, ProfileBasicInfo } from './types';
 
-/** 无头像时的默认网络占位图（阳光可爱风格） */
-export const DEFAULT_PROFILE_AVATAR =
-  'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=384&h=384&fit=crop&crop=faces&auto=format';
-
-/** 解析展示用头像：优先用户头像，否则使用默认网络图 */
-export function resolveProfileAvatar(avatar?: string | null) {
-  return avatar?.trim() || DEFAULT_PROFILE_AVATAR;
+/** 基础信息卡片头像地址：无有效地址时返回 undefined，由组件展示浅灰默认头像 */
+export function getProfileAvatarSrc(avatar?: string | null): string | undefined {
+  const src = avatar?.trim();
+  return src || undefined;
 }
 
 /** 统计菜单树叶子节点数量（用于展示，不新增数据字段） */
@@ -24,6 +22,44 @@ export function countMenuTreeLeaves(nodes: DataNode[]): number {
 export function maskPhone(phone: string) {
   if (!phone || phone.length < 7) return phone || '-';
   return `${phone.slice(0, 3)}****${phone.slice(-4)}`;
+}
+
+/** 性别展示（与弹窗表单：0未知 1男 2女） */
+export function formatSexLabel(sex: unknown): string {
+  if (sex === 1 || sex === '1' || sex === '男') return '男';
+  if (sex === 2 || sex === '2' || sex === '女') return '女';
+  if (sex === 0 || sex === '0' || sex === '未知') return '未知';
+  return sex != null && sex !== '' ? String(sex) : '-';
+}
+
+export function formatAgeLabel(age: unknown): string {
+  if (age == null || age === '') return '-';
+  return String(age);
+}
+
+/** 性别展示文案 → 弹窗 Select 数值（0未知 1男 2女） */
+export function parseSexToFormValue(sex: unknown): number {
+  const raw = String(sex ?? '').trim();
+  const upper = raw.toUpperCase();
+  if (raw === '男' || raw === '1' || upper === 'M') return 1;
+  if (raw === '女' || raw === '2' || upper === 'F') return 2;
+  return 0;
+}
+
+/** 基础信息卡片 → 个人信息弹窗表单初始值 */
+export function basicInfoToProfileFormValues(basicInfo: ProfileBasicInfo): ProfileFormInitialValues {
+  const ageRaw = basicInfo.age;
+  const ageNum =
+    ageRaw != null && ageRaw !== '' && ageRaw !== '-' ? Number(ageRaw) : undefined;
+
+  return {
+    avatar: basicInfo.avatar || '',
+    nickName: basicInfo.username && basicInfo.username !== '-' ? basicInfo.username : '',
+    sex: parseSexToFormValue(basicInfo.sex),
+    age: ageNum != null && Number.isFinite(ageNum) ? ageNum : undefined,
+    phone: basicInfo.phone || '',
+    email: basicInfo.email || '',
+  };
 }
 
 export function maskEmail(email: string) {

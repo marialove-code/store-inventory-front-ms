@@ -25,6 +25,7 @@ const ShopProductPage: React.FC = () => {
       />
       <ProductTable
         products={vm.products}
+        loading={vm.loading}
         pagination={vm.pagination}
         onPageChange={vm.handlePageChange}
         onEdit={vm.handleEdit}
@@ -34,6 +35,7 @@ const ShopProductPage: React.FC = () => {
         mode={vm.modalMode}
         editingProduct={vm.editingProduct}
         form={vm.form}
+        confirmLoading={vm.saveLoading}
         onOk={vm.handleSave}
         onCancel={() => vm.setModalVisible(false)}
       />

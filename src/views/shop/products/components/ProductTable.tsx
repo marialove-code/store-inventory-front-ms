@@ -6,12 +6,13 @@ import { formatMoney } from '../../shared/utils';
 
 interface ProductTableProps {
   products: KeeperProduct[];
+  loading?: boolean;
   pagination: { current: number; pageSize: number; total: number };
   onPageChange: (page: number, pageSize: number) => void;
   onEdit: (record: KeeperProduct) => void;
 }
 
-export function ProductTable({ products, pagination, onPageChange, onEdit }: ProductTableProps) {
+export function ProductTable({ products, loading, pagination, onPageChange, onEdit }: ProductTableProps) {
   const columns: ColumnsType<KeeperProduct> = [
     {
       title: '序号',
@@ -68,6 +69,7 @@ export function ProductTable({ products, pagination, onPageChange, onEdit }: Pro
     <div className="shop-elder-table">
       <Table<KeeperProduct>
         rowKey="id"
+        loading={loading}
         columns={columns}
         dataSource={products}
         tableLayout="fixed"
