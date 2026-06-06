@@ -114,6 +114,7 @@ export const PERMISSIONS = {
     ADD: 'order:info:add',
     PAY: 'order:info:pay',
     CANCEL: 'order:info:cancel',
+    RECEIVE: 'order:info:receive',
   },
   ORDER_DELIVERY: {
     LIST: 'order:delivery:list',

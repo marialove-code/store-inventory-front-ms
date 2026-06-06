@@ -1,6 +1,12 @@
 import { Button, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { EyeOutlined, PayCircleOutlined, RollbackOutlined, StopOutlined } from '@ant-design/icons';
+import {
+  CheckCircleOutlined,
+  EyeOutlined,
+  PayCircleOutlined,
+  RollbackOutlined,
+  StopOutlined,
+} from '@ant-design/icons';
 import type { OrderItem } from '../types';
 import { formatAmount, getOrderStatusDisplay } from '../../shared/utils';
 import { formatMoney } from '@/views/goods/product/utils';
@@ -11,13 +17,16 @@ interface OrderTableProps {
   pagination: { current: number; pageSize: number; total: number };
   canPay: boolean;
   canCancel: boolean;
+  canReceive: boolean;
   canRefund: boolean;
   canPayRecord: (record: OrderItem) => boolean;
   canCancelRecord: (record: OrderItem) => boolean;
+  canReceiveRecord: (record: OrderItem) => boolean;
   canRefundRecord: (record: OrderItem) => boolean;
   onPageChange: (page: number, pageSize: number) => void;
   onConfirmPay: (record: OrderItem) => void;
   onCancel: (record: OrderItem) => void;
+  onConfirmReceive: (record: OrderItem) => void;
   onApplyRefund: (record: OrderItem) => void;
   onViewDetail: (record: OrderItem) => void;
 }
@@ -28,13 +37,16 @@ export function OrderTable({
   pagination,
   canPay,
   canCancel,
+  canReceive,
   canRefund,
   canPayRecord,
   canCancelRecord,
+  canReceiveRecord,
   canRefundRecord,
   onPageChange,
   onConfirmPay,
   onCancel,
+  onConfirmReceive,
   onApplyRefund,
   onViewDetail,
 }: OrderTableProps) {
@@ -49,7 +61,7 @@ export function OrderTable({
     { title: '下单用户', dataIndex: 'userName', key: 'userName', width: 110 },
     { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', ellipsis: true },
     {
-      title: '进货价（成本价）',
+      title: '进货价',
       dataIndex: 'costPrice',
       key: 'costPrice',
       width: 120,
@@ -84,7 +96,7 @@ export function OrderTable({
     {
       title: '操作',
       key: 'action',
-      width: 300,
+      width: 380,
       fixed: 'right',
       render: (_, record) => (
         <Space size="small" wrap>
@@ -96,6 +108,16 @@ export function OrderTable({
           {canCancel && canCancelRecord(record) && (
             <Button type="link" size="small" danger icon={<StopOutlined />} onClick={() => onCancel(record)}>
               取消订单
+            </Button>
+          )}
+          {canReceive && canReceiveRecord(record) && (
+            <Button
+              type="link"
+              size="small"
+              icon={<CheckCircleOutlined />}
+              onClick={() => onConfirmReceive(record)}
+            >
+              确认收货
             </Button>
           )}
           {canRefund && canRefundRecord(record) && (

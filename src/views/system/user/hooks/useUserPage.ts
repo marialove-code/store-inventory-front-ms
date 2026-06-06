@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Form, message, Modal } from 'antd';
-import { userApi, roleApi } from '@/api';
+import { notifyApiError, roleApi, userApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import type { User, Role } from '../types';
@@ -46,20 +46,16 @@ export function useUserPage() {
         pageSize,
       });
 
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setUsers(pageData.records || []);
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取数据失败');
-      }
-    } catch (err: any) {
+      const pageData = res.data;
+      setUsers(pageData.records || []);
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
       console.error('Fetch Error:', err);
-      message.error('加载用户列表失败，请检查网络或登录状态');
+      notifyApiError(err, '加载用户列表失败，请检查网络或登录状态');
     } finally {
       setLoading(false);
     }
@@ -94,8 +90,8 @@ export function useUserPage() {
           await userApi.remove(id);
           message.success('删除成功');
           loadUsers(pagination.current, pagination.pageSize);
-        } catch (err: any) {
-          message.error('删除失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '删除失败');
         }
       },
     });
@@ -114,8 +110,8 @@ export function useUserPage() {
           message.success('批量删除成功');
           setSelectedRowKeys([]);
           loadUsers(1, pagination.pageSize);
-        } catch (err: any) {
-          message.error('批量删除失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '批量删除失败');
         }
       },
     });
@@ -151,22 +147,18 @@ export function useUserPage() {
     try {
       const values = await editForm.validateFields();
       setSaveLoading(true);
-      const res: any = await userApi.update(editingUser.id, {
+      await userApi.update(editingUser.id, {
         nickName: values.nickName,
         age: values.age,
         sex: values.sex,
         phone: values.phone,
       });
-      if (res?.code === 200) {
-        message.success('保存成功');
-        setEditModalVisible(false);
-        loadUsers(pagination.current, pagination.pageSize);
-      } else {
-        message.error(res?.message || '保存失败');
-      }
+      message.success('保存成功');
+      setEditModalVisible(false);
+      loadUsers(pagination.current, pagination.pageSize);
     } catch (err: unknown) {
       if (err && typeof err === 'object' && 'errorFields' in err) return;
-      message.error('保存失败');
+      notifyApiError(err, '保存失败');
     } finally {
       setSaveLoading(false);
     }
@@ -180,8 +172,8 @@ export function useUserPage() {
         try {
           await userApi.resetPassword(id);
           message.success('密码重置成功');
-        } catch (err: any) {
-          message.error('重置失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '重置失败');
         }
       },
     });
@@ -192,8 +184,8 @@ export function useUserPage() {
       await userApi.updateStatus(id, status);
       message.success('状态更新成功');
       setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, status } : u)));
-    } catch (err: any) {
-      message.error('状态修改失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '状态修改失败');
     }
   };
 
@@ -213,8 +205,8 @@ export function useUserPage() {
       if (idsRes.code === 200) {
         setCheckedRoleIds(idsRes.data);
       }
-    } catch (err) {
-      message.error('加载角色数据失败，请稍后重试');
+    } catch (err: unknown) {
+      notifyApiError(err, '加载角色数据失败，请稍后重试');
     } finally {
       setRoleLoading(false);
     }
@@ -225,8 +217,8 @@ export function useUserPage() {
       await userApi.assignRoles(currentUserId, checkedRoleIds.map(String));
       message.success('角色分配成功');
       setRoleModalVisible(false);
-    } catch (err) {
-      message.error('角色分配失败，请稍后重试');
+    } catch (err: unknown) {
+      notifyApiError(err, '角色分配失败，请稍后重试');
     }
   };
 

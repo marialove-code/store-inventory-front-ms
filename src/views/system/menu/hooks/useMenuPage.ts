@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Form, message, Modal } from 'antd';
-import { menuApi } from '@/api';
+import { menuApi, notifyApiError } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import type { Menu, MenuTreeNode } from '../types';
@@ -42,23 +42,15 @@ export function useMenuPage() {
     try {
       const res: any = await menuApi.getList({ keyword: searchParams.keyword });
 
-      if (res?.code === 200) {
-        const list: Menu[] = res.data || [];
-        setMenus(list);
-        const cleanedData = cleanTreeData(list);
-        setTreeData(cleanedData);
-        const firstLevelIds = cleanedData.map((item) => item.id);
-        setExpandedRowKeys(firstLevelIds);
-      } else {
-        message.error(res?.message || '获取菜单失败');
-      }
-    } catch (err: any) {
+      const list: Menu[] = res.data || [];
+      setMenus(list);
+      const cleanedData = cleanTreeData(list);
+      setTreeData(cleanedData);
+      const firstLevelIds = cleanedData.map((item) => item.id);
+      setExpandedRowKeys(firstLevelIds);
+    } catch (err: unknown) {
       console.error('Fetch Error:', err);
-      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-        message.error('无权限访问');
-      } else {
-        message.error('加载菜单失败');
-      }
+      notifyApiError(err, '加载菜单失败');
     } finally {
       setLoading(false);
     }
@@ -117,12 +109,8 @@ export function useMenuPage() {
           await menuApi.remove(id);
           message.success('删除成功');
           loadMenus();
-        } catch (err: any) {
-          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-            message.error('无权限访问');
-          } else {
-            message.error('删除失败');
-          }
+        } catch (err: unknown) {
+          notifyApiError(err, '删除失败');
         }
       },
     });
@@ -142,8 +130,8 @@ export function useMenuPage() {
         });
 
       setTreeData((prev) => updateNode(prev));
-    } catch (err) {
-      message.error('状态修改失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '状态修改失败');
     } finally {
       setStatusLoadingId('');
     }
@@ -166,8 +154,9 @@ export function useMenuPage() {
       }
       setModalVisible(false);
       loadMenus();
-    } catch (err) {
-      message.error(currentMenu ? '更新失败' : '新增失败');
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, currentMenu ? '更新失败' : '新增失败');
     }
   };
 

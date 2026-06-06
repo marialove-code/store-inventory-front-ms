@@ -42,6 +42,17 @@
   flex-wrap: wrap;
 }
 
+.pendingBtnWrap {
+  display: inline-block;
+}
+
+.pendingTag {
+  margin-left: 6px;
+  vertical-align: middle;
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .lowStock {
   color: #cf1322;
   font-weight: 500;

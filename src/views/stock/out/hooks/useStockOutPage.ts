@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Form, message } from 'antd';
-import { goodsProductApi, stockOutboundApi } from '@/api';
+import { getApiSuccessMessage, goodsProductApi, notifyApiError, stockOutboundApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { buildTimeRange } from '../../shared/utils';
@@ -24,7 +24,6 @@ export function useStockOutPage() {
   const [goodsOptions, setGoodsOptions] = useState<GoodsOption[]>([]);
 
   const [detailOpen, setDetailOpen] = useState(false);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [detailData, setDetailData] = useState<Record<string, unknown> | null>(null);
 
   const loadGoodsOptions = async () => {
@@ -61,19 +60,15 @@ export function useStockOutPage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeOutbound(row)));
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取出库单列表失败');
-      }
-    } catch {
-      message.error('加载出库单列表失败');
+      const pageData = res.data;
+      setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeOutbound(row)));
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载出库单列表失败');
     } finally {
       setLoading(false);
     }
@@ -105,45 +100,26 @@ export function useStockOutPage() {
       const values = await form.validateFields();
       const opt = goodsOptions.find((g) => g.value === values.goodsId);
       setSaveLoading(true);
-      const res: any = await stockOutboundApi.create({
+      const res = await stockOutboundApi.create({
         goodsId: values.goodsId,
         goodsName: opt?.goodsName || values.goodsName,
         outboundQty: values.outboundQty,
         remark: values.remark,
       });
-      if (res?.code === 200) {
-        message.success('出库成功');
-        setModalVisible(false);
-        loadList(1, pagination.pageSize);
-      } else {
-        message.error(res?.message || '出库失败');
-      }
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message;
-      if (msg) message.error(msg);
+      message.success(getApiSuccessMessage(res, '出库成功'));
+      setModalVisible(false);
+      loadList(1, pagination.pageSize);
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, '出库失败');
     } finally {
       setSaveLoading(false);
     }
   };
 
-  const handleViewDetail = async (record: StockOutboundItem) => {
+  const handleViewDetail = (record: StockOutboundItem) => {
+    setDetailData(record as unknown as Record<string, unknown>);
     setDetailOpen(true);
-    setDetailData(null);
-    setDetailLoading(true);
-    try {
-      const res: any = await stockOutboundApi.getDetail(record.id);
-      if (res?.code === 200) {
-        setDetailData(res.data);
-      } else {
-        message.error(res?.message || '获取详情失败');
-        setDetailOpen(false);
-      }
-    } catch {
-      message.error('获取详情失败');
-      setDetailOpen(false);
-    } finally {
-      setDetailLoading(false);
-    }
   };
 
   return {
@@ -162,7 +138,6 @@ export function useStockOutPage() {
     goodsOptions,
     detailOpen,
     setDetailOpen,
-    detailLoading,
     detailData,
     handleSearch,
     handleReset,

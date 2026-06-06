@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Form, Modal, message } from 'antd';
-import { goodsProductApi, orderListApi, orderRefundApi } from '@/api';
+import { goodsProductApi, notifyApiError, orderListApi, orderRefundApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
-import { buildTimeRange, canOrderCancel, canOrderPay, canOrderRefund } from '../../shared/utils';
+import { buildTimeRange, canOrderCancel, canOrderPay, canOrderReceive, canOrderRefund } from '../../shared/utils';
 import type { GoodsOption, OrderItem, OrderSearchParams } from '../types';
 import { initialOrderSearchParams } from '../types';
 import { normalizeProduct } from '@/views/goods/product/utils';
@@ -14,6 +14,7 @@ export function useOrderListPage() {
   const canAdd = usePermission(PERMISSIONS.ORDER_LIST.ADD);
   const canPay = usePermission(PERMISSIONS.ORDER_LIST.PAY);
   const canCancel = usePermission(PERMISSIONS.ORDER_LIST.CANCEL);
+  const canReceive = usePermission(PERMISSIONS.ORDER_LIST.RECEIVE);
   const canRefund = usePermission(PERMISSIONS.ORDER_REFUND.APPLY);
   const [list, setList] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -73,19 +74,15 @@ export function useOrderListPage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeOrder(row)));
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取订单列表失败');
-      }
-    } catch {
-      message.error('加载订单列表失败');
+      const pageData = res.data;
+      setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeOrder(row)));
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载订单列表失败');
     } finally {
       setLoading(false);
     }
@@ -139,7 +136,7 @@ export function useOrderListPage() {
       setSaveLoading(true);
       const salePrice = Number(values.salePrice ?? opt?.salePrice ?? 0);
       const buyQty = Number(values.buyQty) || 1;
-      const res: any = await orderListApi.create({
+      await orderListApi.create({
         userName: values.userName,
         goodsId: values.goodsId,
         goodsName: opt?.goodsName || '',
@@ -149,15 +146,12 @@ export function useOrderListPage() {
         orderAmount: calcOrderAmount(salePrice, buyQty),
         remark: values.remark,
       });
-      if (res?.code === 200) {
-        message.success('订单创建成功');
-        setModalVisible(false);
-        loadList(1, pagination.pageSize);
-      } else {
-        message.error(res?.message || '创建失败');
-      }
-    } catch {
-      /* 校验失败 */
+      message.success('订单创建成功');
+      setModalVisible(false);
+      loadList(1, pagination.pageSize);
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, '创建失败');
     } finally {
       setSaveLoading(false);
     }
@@ -166,14 +160,14 @@ export function useOrderListPage() {
   const handleConfirmPay = (record: OrderItem) => {
     Modal.confirm({
       title: '确认支付',
-      content: `确定将订单「${record.orderNo}」标记为已支付吗？`,
+      content: `确定支付订单「${record.orderNo}」吗？支付后订单将进入待发货状态。`,
       onOk: async () => {
-        const res: any = await orderListApi.confirmPay(record.id);
-        if (res?.code === 200) {
+        try {
+          await orderListApi.confirmPay(record.id);
           message.success('支付成功');
           loadList();
-        } else {
-          message.error(res?.message || '操作失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '操作失败');
         }
       },
     });
@@ -185,12 +179,28 @@ export function useOrderListPage() {
       content: `确定取消订单「${record.orderNo}」吗？`,
       okType: 'danger',
       onOk: async () => {
-        const res: any = await orderListApi.cancel(record.id);
-        if (res?.code === 200) {
+        try {
+          await orderListApi.cancel(record.id);
           message.success('订单已取消');
           loadList();
-        } else {
-          message.error(res?.message || '取消失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '取消失败');
+        }
+      },
+    });
+  };
+
+  const handleConfirmReceive = (record: OrderItem) => {
+    Modal.confirm({
+      title: '确认收货',
+      content: `确定将订单「${record.orderNo}」标记为已完成吗？`,
+      onOk: async () => {
+        try {
+          await orderListApi.confirmReceive(record.id);
+          message.success('确认收货成功');
+          loadList();
+        } catch (err: unknown) {
+          notifyApiError(err, '操作失败');
         }
       },
     });
@@ -215,20 +225,17 @@ export function useOrderListPage() {
     try {
       const values = await refundForm.validateFields();
       setRefundSaveLoading(true);
-      const res: any = await orderRefundApi.create({
+      await orderRefundApi.create({
         orderId: refundingRow.id,
         refundAmount: Number(values.refundAmount),
         remark: values.remark,
       });
-      if (res?.code === 200) {
-        message.success('退款申请已提交，请至退款管理审核');
-        setRefundModalOpen(false);
-        loadList();
-      } else {
-        message.error(res?.message || '发起退款失败');
-      }
-    } catch {
-      /* 校验失败 */
+      message.success('退款申请已提交，请至退款管理审核');
+      setRefundModalOpen(false);
+      loadList();
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, '发起退款失败');
     } finally {
       setRefundSaveLoading(false);
     }
@@ -236,6 +243,7 @@ export function useOrderListPage() {
 
   const canPayRecord = (record: OrderItem) => canOrderPay(record.orderStatus);
   const canCancelRecord = (record: OrderItem) => canOrderCancel(record.orderStatus);
+  const canReceiveRecord = (record: OrderItem) => canOrderReceive(record.orderStatus);
   const canRefundRecord = (record: OrderItem) => canOrderRefund(record.orderStatus);
 
   return {
@@ -243,6 +251,7 @@ export function useOrderListPage() {
     canAdd,
     canPay,
     canCancel,
+    canReceive,
     canRefund,
     list,
     loading,
@@ -266,11 +275,13 @@ export function useOrderListPage() {
     handleSave,
     handleConfirmPay,
     handleCancel,
+    handleConfirmReceive,
     handleApplyRefund,
     handleSaveRefund,
     handleViewDetail,
     canPayRecord,
     canCancelRecord,
+    canReceiveRecord,
     canRefundRecord,
     refundModalOpen,
     setRefundModalOpen,

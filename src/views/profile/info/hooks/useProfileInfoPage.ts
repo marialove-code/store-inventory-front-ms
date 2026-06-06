@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Modal, message } from 'antd';
-import { profileApi } from '@/api';
+import { profileApi, notifyApiError } from '@/api';
 import { loadProfileData } from '../../shared/loadProfileData';
 import type {
   LoginLogItem,
@@ -61,8 +61,8 @@ export function useProfileInfoPage() {
       setWorkbenchStats(data.workbenchStats);
       setPermissionInfo(data.permissionInfo);
       setRecentLoginLogs(data.recentLoginLogs);
-    } catch {
-      message.error('加载个人主页数据失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '加载个人主页数据失败');
     } finally {
       setLoading(false);
     }
@@ -86,15 +86,11 @@ export function useProfileInfoPage() {
       content: '确定将当前账号在所有终端的设备会话全部下线吗？',
       onOk: async () => {
         try {
-          const res = await profileApi.logoutAllDevices();
-          if (res?.code === 200) {
-            message.success('已下线其他设备，当前会话保留');
-            setSecurityInfo((prev) => ({ ...prev, onlineDeviceCount: 1 }));
-            return;
-          }
-          message.error(res?.message || '操作失败');
-        } catch {
-          message.error('一键下线失败');
+          await profileApi.logoutAllDevices();
+          message.success('已下线其他设备，当前会话保留');
+          setSecurityInfo((prev) => ({ ...prev, onlineDeviceCount: 1 }));
+        } catch (err: unknown) {
+          notifyApiError(err, '一键下线失败');
         }
       },
     });

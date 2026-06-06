@@ -44,7 +44,6 @@ const StockWarnPage: React.FC = () => {
       />
       <WarnDetailModal
         open={page.detailOpen}
-        loading={page.detailLoading}
         data={page.detailData}
         onClose={() => page.setDetailOpen(false)}
       />

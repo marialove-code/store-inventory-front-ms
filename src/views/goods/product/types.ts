@@ -1,6 +1,6 @@
 /**
  * 商品实体（对应表 goods_product，接口字段小驼峰）
- * @see main_image → mainImage, actual_sale_price → actualSalePrice 等
+ * @see main_image → mainImage 等
  */
 export interface Product {
   id: string;
@@ -15,11 +15,9 @@ export interface Product {
   brandId?: string;
   brandName?: string;
   supplierName?: string;
-  manufacturer?: string;
   unit?: string;
   costPrice?: number;
   salePrice: number;
-  actualSalePrice?: number;
   stock?: number;
   stockWarn?: number;
   showcasePosition?: string;

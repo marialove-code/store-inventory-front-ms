@@ -38,7 +38,7 @@ export function OrderFormModal({
             onChange={onGoodsChange}
           />
         </Form.Item>
-        <Form.Item name="costPrice" label="进货价（成本价）">
+        <Form.Item name="costPrice" label="进货价">
           <InputNumber min={0} precision={2} style={{ width: '100%' }} addonBefore="¥" disabled />
         </Form.Item>
         <Form.Item name="salePrice" label="售价">

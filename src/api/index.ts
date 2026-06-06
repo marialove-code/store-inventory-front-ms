@@ -1,4 +1,14 @@
-export { http, httpBlob, default as request, TokenService } from './request';
+export {
+  http,
+  httpBlob,
+  default as request,
+  TokenService,
+  getApiErrorCode,
+  getApiErrorMessage,
+  getApiSuccessMessage,
+  isApiErrorHandled,
+  notifyApiError,
+} from './request';
 export type { Result, PageResult, ApiResponse } from './request';
 
 export { authApi } from './modules/auth';

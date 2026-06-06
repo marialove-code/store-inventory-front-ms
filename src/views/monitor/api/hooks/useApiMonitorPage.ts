@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { message } from 'antd';
-import { monitorApiApi } from '@/api';
+import { monitorApiApi, notifyApiError } from '@/api';
 import type { ApiMonitorVo } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
@@ -47,15 +46,10 @@ export function useApiMonitorPage() {
       const query = buildQuery(paramsOverride ?? searchParams);
       setLoading(true);
       try {
-        const res: any = await monitorApiApi.getData(query);
-        if (res?.code === 200) {
-          setData(normalizeApiMonitor(toPayload(res.data)));
-        } else {
-          message.error(res?.message || '获取接口监控数据失败');
-          setData(emptyApi);
-        }
-      } catch {
-        message.error('加载接口监控数据失败');
+        const res = await monitorApiApi.getData(query);
+        setData(normalizeApiMonitor(toPayload(res.data)));
+      } catch (err: unknown) {
+        notifyApiError(err, '加载接口监控数据失败');
         setData(emptyApi);
       } finally {
         setLoading(false);

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { message } from 'antd';
 import type { EChartsOption } from 'echarts';
-import { dashboardApi } from '@/api';
+import { dashboardApi, notifyApiError } from '@/api';
 import type { DashboardPeriod } from '@/api/types/dashboard';
 import useThemeStore from '@/store/useThemeStore';
 import { getDashboardChartTheme } from '@/views/shared/chartTheme';
@@ -26,10 +25,6 @@ import type {
   SalesTrendPoint,
 } from '../types';
 
-function apiMessage(res: { message?: string; msg?: string } | null | undefined) {
-  return res?.message ?? res?.msg;
-}
-
 export function useDashboardPage() {
   const [salesPeriod, setSalesPeriod] = useState<SalesTrendPeriod>('7d');
   const [loading, setLoading] = useState(false);
@@ -45,19 +40,15 @@ export function useDashboardPage() {
     setLoading(true);
     try {
       const res = await dashboardApi.getIndex({ period });
-      if (res?.code === 200 && res.data) {
-        const data = normalizeDashboardIndex(res.data);
-        setStatCards(statsToStatCards(data.stats));
-        setSalesTrendData(data.salesTrend);
-        setHotProducts(data.hotTop5);
-        setCategoryStock(data.categoryRatio);
-        setOpsOverview(monitorToOpsOverview(data.monitor));
-        setTodoList(buildTodoList(data.stats.warnStockCount));
-      } else {
-        message.error(apiMessage(res) || '获取工作台数据失败');
-      }
-    } catch {
-      message.error('加载工作台数据失败');
+      const data = normalizeDashboardIndex(res.data);
+      setStatCards(statsToStatCards(data.stats));
+      setSalesTrendData(data.salesTrend);
+      setHotProducts(data.hotTop5);
+      setCategoryStock(data.categoryRatio);
+      setOpsOverview(monitorToOpsOverview(data.monitor));
+      setTodoList(buildTodoList(data.stats.warnStockCount));
+    } catch (err: unknown) {
+      notifyApiError(err, '加载工作台数据失败');
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { message } from 'antd';
-import { stockFlowApi } from '@/api';
+import { notifyApiError, stockFlowApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { parseFilenameFromDisposition, saveBlobAsFile, tryParseBlobError } from '@/utils/common';
@@ -21,7 +21,6 @@ export function useStockFlowPage() {
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
 
   const [detailOpen, setDetailOpen] = useState(false);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [detailData, setDetailData] = useState<Record<string, unknown> | null>(null);
 
   const loadList = async (
@@ -40,19 +39,15 @@ export function useStockFlowPage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeFlow(row)));
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取库存流水失败');
-      }
-    } catch {
-      message.error('加载库存流水失败');
+      const pageData = res.data;
+      setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeFlow(row)));
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载库存流水失败');
     } finally {
       setLoading(false);
     }
@@ -90,31 +85,16 @@ export function useStockFlowPage() {
       const filename = parseFilenameFromDisposition(res.headers['content-disposition'], '库存流水.xlsx');
       saveBlobAsFile(blob, filename);
       message.success('导出成功');
-    } catch {
-      message.error('导出失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '导出失败');
     } finally {
       setExportLoading(false);
     }
   };
 
-  const handleViewDetail = async (record: StockFlowItem) => {
+  const handleViewDetail = (record: StockFlowItem) => {
+    setDetailData(record as unknown as Record<string, unknown>);
     setDetailOpen(true);
-    setDetailData(null);
-    setDetailLoading(true);
-    try {
-      const res: any = await stockFlowApi.getDetail(record.id);
-      if (res?.code === 200) {
-        setDetailData(res.data);
-      } else {
-        message.error(res?.message || '获取详情失败');
-        setDetailOpen(false);
-      }
-    } catch {
-      message.error('获取详情失败');
-      setDetailOpen(false);
-    } finally {
-      setDetailLoading(false);
-    }
   };
 
   return {
@@ -129,7 +109,6 @@ export function useStockFlowPage() {
     pagination,
     detailOpen,
     setDetailOpen,
-    detailLoading,
     detailData,
     handleSearch,
     handleReset,

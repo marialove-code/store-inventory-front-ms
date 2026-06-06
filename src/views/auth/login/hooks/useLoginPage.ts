@@ -1,7 +1,7 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
-import { Form, message } from 'antd';
+import { Form } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { authApi } from '@/api';
+import { authApi, notifyApiError } from '@/api';
 import useAuthStore from '@/store';
 import { useDocumentTitle } from '@/hooks';
 import { normalizePermissions } from '@/utils/permission';
@@ -36,34 +36,27 @@ export function useLoginPage() {
     setLoginPhase('loading');
     try {
       const res: any = await authApi.login(values);
+      const user = res.data.user;
+      const token = res.data.token;
+      const refreshToken = res.data.refreshToken;
 
-      if (res.code === 200) {
-        const user = res.data.user;
-        const token = res.data.token;
-        const refreshToken = res.data.refreshToken;
+      localStorage.setItem('loginUser', JSON.stringify(user));
+      sessionStorage.setItem('token', token);
+      sessionStorage.setItem('refreshToken', refreshToken);
 
-        localStorage.setItem('loginUser', JSON.stringify(user));
-        sessionStorage.setItem('token', token);
-        sessionStorage.setItem('refreshToken', refreshToken);
+      const permissions = normalizePermissions(user.permissions || []);
+      setPermissions(permissions);
+      setCurrentUser({ ...user, permissions });
 
-        const permissions = normalizePermissions(user.permissions || []);
-        setPermissions(permissions);
-        setCurrentUser({ ...user, permissions });
-
-        setLoginPhase('success');
-        await new Promise((resolve) => setTimeout(resolve, LOGIN_SUCCESS_DELAY_MS));
-        setLoginPhase('leaving');
-        await new Promise((resolve) => setTimeout(resolve, PAGE_LEAVE_MS));
-        navigate(resolveDefaultHomePath(permissions), { replace: true });
-      } else {
-        setLoginPhase('idle');
-        message.error(res.message || '登录失败');
-      }
-    } catch (err: any) {
+      setLoginPhase('success');
+      await new Promise((resolve) => setTimeout(resolve, LOGIN_SUCCESS_DELAY_MS));
+      setLoginPhase('leaving');
+      await new Promise((resolve) => setTimeout(resolve, PAGE_LEAVE_MS));
+      navigate(resolveDefaultHomePath(permissions), { replace: true });
+    } catch (err: unknown) {
       console.error('登录异常:', err);
       setLoginPhase('idle');
-      const backendMsg = err?.response?.data?.message || err?.response?.data?.msg;
-      message.error(backendMsg || '网络连接失败');
+      notifyApiError(err, '网络连接失败');
     }
   };
 

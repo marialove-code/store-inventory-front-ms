@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Form, message } from 'antd';
-import { shopProductApi, shopRecordApi, shopSaleApi } from '@/api';
+import { notifyApiError, shopProductApi, shopRecordApi, shopSaleApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import {
@@ -48,8 +48,8 @@ export function useSalesPage() {
       if (res?.code === 200) {
         setProducts(parseShopProductList(res.data).map(normalizeShopProduct));
       }
-    } catch {
-      message.error('加载商品选项失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '加载商品选项失败');
     } finally {
       setProductsLoading(false);
     }
@@ -84,19 +84,15 @@ export function useSalesPage() {
           timeFilter: 'all',
           keyword: kw.trim() || undefined,
         });
-        if (res?.code === 200) {
-          const page = parseShopPageData(res.data);
-          setHistoryRecords(page.records.map(normalizeShopSaleRecord));
-          setPagination({
-            current: page.current,
-            pageSize: page.pageSize,
-            total: page.total,
-          });
-        } else {
-          message.error(res?.message || '获取销售流水失败');
-        }
-      } catch {
-        message.error('加载销售流水失败');
+        const page = parseShopPageData(res.data);
+        setHistoryRecords(page.records.map(normalizeShopSaleRecord));
+        setPagination({
+          current: page.current,
+          pageSize: page.pageSize,
+          total: page.total,
+        });
+      } catch (err: unknown) {
+        notifyApiError(err, '加载销售流水失败');
       } finally {
         setLoading(false);
       }
@@ -125,24 +121,20 @@ export function useSalesPage() {
     try {
       const values = await form.validateFields();
       setSubmitting(true);
-      const res: any = await shopSaleApi.create({
+      await shopSaleApi.create({
         productId: values.productId,
         quantity: values.quantity,
         salePrice: values.salePrice,
       });
-      if (res?.code === 200) {
-        message.success('开单成功');
-        form.resetFields();
-        setBillingOpen(false);
-        void loadProductOptions();
-        void loadRevenueStats();
-        void loadHistory(1, pagination.pageSize, appliedKeyword);
-      } else {
-        message.error(res?.message || '开单失败');
-      }
+      message.success('开单成功');
+      form.resetFields();
+      setBillingOpen(false);
+      void loadProductOptions();
+      void loadRevenueStats();
+      void loadHistory(1, pagination.pageSize, appliedKeyword);
     } catch (err: unknown) {
       if (err && typeof err === 'object' && 'errorFields' in err) return;
-      message.error('开单失败');
+      notifyApiError(err, '开单失败');
     } finally {
       setSubmitting(false);
     }

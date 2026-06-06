@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Form, message } from 'antd';
-import { goodsProductApi, stockReceiptApi } from '@/api';
+import { getApiSuccessMessage, goodsProductApi, notifyApiError, stockReceiptApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { buildTimeRange } from '../../shared/utils';
@@ -27,7 +27,6 @@ export function useStockInPage() {
   const [goodsOptions, setGoodsOptions] = useState<GoodsOption[]>([]);
 
   const [detailOpen, setDetailOpen] = useState(false);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [detailData, setDetailData] = useState<Record<string, unknown> | null>(null);
 
   const prefillAppliedRef = useRef(false);
@@ -66,19 +65,15 @@ export function useStockInPage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeReceipt(row)));
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取入库单列表失败');
-      }
-    } catch {
-      message.error('加载入库单列表失败');
+      const pageData = res.data;
+      setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeReceipt(row)));
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载入库单列表失败');
     } finally {
       setLoading(false);
     }
@@ -136,45 +131,27 @@ export function useStockInPage() {
       const goodsId = String(values.goodsId);
       const opt = goodsOptions.find((g) => g.value === goodsId);
       setSaveLoading(true);
-      const res: any = await stockReceiptApi.create({
+      const res = await stockReceiptApi.create({
         goodsId,
         goodsName: opt?.goodsName || receiptPrefillRef.current?.goodsName || '',
         receiptQty: values.receiptQty,
         remark: values.remark,
       });
-      if (res?.code === 200) {
-        message.success('入库成功');
-        setModalVisible(false);
-        receiptPrefillRef.current = null;
-        loadList(1, pagination.pageSize);
-      } else {
-        message.error(res?.message || '入库失败');
-      }
-    } catch {
-      /* 校验失败 */
+      message.success(getApiSuccessMessage(res, '入库成功'));
+      setModalVisible(false);
+      receiptPrefillRef.current = null;
+      loadList(1, pagination.pageSize);
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, '入库失败');
     } finally {
       setSaveLoading(false);
     }
   };
 
-  const handleViewDetail = async (record: StockReceiptItem) => {
+  const handleViewDetail = (record: StockReceiptItem) => {
+    setDetailData(record as unknown as Record<string, unknown>);
     setDetailOpen(true);
-    setDetailData(null);
-    setDetailLoading(true);
-    try {
-      const res: any = await stockReceiptApi.getDetail(record.id);
-      if (res?.code === 200) {
-        setDetailData(res.data);
-      } else {
-        message.error(res?.message || '获取详情失败');
-        setDetailOpen(false);
-      }
-    } catch {
-      message.error('获取详情失败');
-      setDetailOpen(false);
-    } finally {
-      setDetailLoading(false);
-    }
   };
 
   return {
@@ -193,7 +170,6 @@ export function useStockInPage() {
     goodsOptions,
     detailOpen,
     setDetailOpen,
-    detailLoading,
     detailData,
     handleSearch,
     handleReset,

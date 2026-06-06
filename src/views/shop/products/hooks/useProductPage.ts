@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Form, message } from 'antd';
-import { shopProductApi } from '@/api';
+import { notifyApiError, shopProductApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { normalizeShopProduct, parseShopPageData } from '../../shared/normalize';
@@ -24,24 +24,20 @@ export function useProductPage() {
     async (pageNum = pagination.current, pageSize = pagination.pageSize, kw = appliedKeyword) => {
       setLoading(true);
       try {
-        const res: any = await shopProductApi.getList({
+        const res = await shopProductApi.getList({
           pageNum,
           pageSize,
           keyword: kw.trim() || undefined,
         });
-        if (res?.code === 200) {
-          const page = parseShopPageData(res.data);
-          setProducts(page.records.map(normalizeShopProduct));
-          setPagination({
-            current: page.current,
-            pageSize: page.pageSize,
-            total: page.total,
-          });
-        } else {
-          message.error(res?.message || '获取商品列表失败');
-        }
-      } catch {
-        message.error('加载商品列表失败');
+        const page = parseShopPageData(res.data);
+        setProducts(page.records.map(normalizeShopProduct));
+        setPagination({
+          current: page.current,
+          pageSize: page.pageSize,
+          total: page.total,
+        });
+      } catch (err: unknown) {
+        notifyApiError(err, '加载商品列表失败');
       } finally {
         setLoading(false);
       }
@@ -89,36 +85,28 @@ export function useProductPage() {
       const values = await form.validateFields();
       setSaveLoading(true);
       if (modalMode === 'edit' && editingProduct) {
-        const res: any = await shopProductApi.update(editingProduct.id, {
+        await shopProductApi.update(editingProduct.id, {
           salePrice: values.salePrice,
           costPrice: values.costPrice,
           receiptQty: values.receiptQty ?? 0,
         });
-        if (res?.code === 200) {
-          message.success('补货/调价成功');
-          setModalVisible(false);
-          void loadList(pagination.current, pagination.pageSize, appliedKeyword);
-        } else {
-          message.error(res?.message || '保存失败');
-        }
+        message.success('补货/调价成功');
+        setModalVisible(false);
+        void loadList(pagination.current, pagination.pageSize, appliedKeyword);
       } else {
-        const res: any = await shopProductApi.create({
+        await shopProductApi.create({
           productName: values.productName,
           costPrice: values.costPrice ?? 0,
           salePrice: values.salePrice,
           stock: values.stock,
         });
-        if (res?.code === 200) {
-          message.success('新增商品成功');
-          setModalVisible(false);
-          void loadList(1, pagination.pageSize, appliedKeyword);
-        } else {
-          message.error(res?.message || '新增失败');
-        }
+        message.success('新增商品成功');
+        setModalVisible(false);
+        void loadList(1, pagination.pageSize, appliedKeyword);
       }
     } catch (err: unknown) {
       if (err && typeof err === 'object' && 'errorFields' in err) return;
-      message.error(modalMode === 'edit' ? '保存失败' : '新增失败');
+      notifyApiError(err, modalMode === 'edit' ? '保存失败' : '新增失败');
     } finally {
       setSaveLoading(false);
     }

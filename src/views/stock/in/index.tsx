@@ -45,7 +45,6 @@ const StockInPage: React.FC = () => {
       />
       <ReceiptDetailModal
         open={page.detailOpen}
-        loading={page.detailLoading}
         data={page.detailData}
         onClose={() => page.setDetailOpen(false)}
       />

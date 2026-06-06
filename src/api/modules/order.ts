@@ -15,6 +15,7 @@ export const orderListApi = {
   create: (data: OrderCreatePayload) => http.post<void>('/order/info', data),
   confirmPay: (id: string) => http.put<void>(`/order/info/${id}/pay`),
   cancel: (id: string) => http.put<void>(`/order/info/${id}/cancel`),
+  confirmReceive: (id: string) => http.put<void>(`/order/info/${id}/receive`),
 };
 
 export const orderDeliveryApi = {

@@ -1,10 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 import { Form, message, Modal } from 'antd';
-import { goodsCategoryApi } from '@/api';
+import { goodsCategoryApi, notifyApiError, getApiSuccessMessage } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import type { CategoryTreeNode, ProductCategory } from '../types';
-import { cleanTreeData, flattenForParentSelect, updateTreeStatus } from '../utils';
+import {
+  cleanTreeData,
+  flattenForParentSelect,
+  findCategoryNode,
+  countDescendants,
+  findDisabledAncestor,
+} from '../utils';
 
 export function useCategoryPage() {
   const canList = usePermission(PERMISSIONS.GOODS_CATEGORY.LIST);
@@ -32,22 +38,14 @@ export function useCategoryPage() {
     setLoading(true);
     try {
       const res: any = await goodsCategoryApi.getTree({ keyword: searchParams.keyword });
-      if (res?.code === 200) {
-        const list: ProductCategory[] = res.data || [];
-        setFlatList(list);
-        const cleaned = cleanTreeData(list);
-        setTreeData(cleaned);
-        setExpandedRowKeys(cleaned.map((item) => item.id));
-      } else {
-        message.error(res?.message || '获取分类失败');
-      }
-    } catch (err: any) {
+      const list: ProductCategory[] = res.data || [];
+      setFlatList(list);
+      const cleaned = cleanTreeData(list);
+      setTreeData(cleaned);
+      setExpandedRowKeys(cleaned.map((item) => item.id));
+    } catch (err: unknown) {
       console.error(err);
-      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-        message.error('无权限访问');
-      } else {
-        message.error('加载商品分类失败');
-      }
+      notifyApiError(err, '加载商品分类失败');
     } finally {
       setLoading(false);
     }
@@ -110,8 +108,9 @@ export function useCategoryPage() {
       }
       setModalVisible(false);
       loadCategories();
-    } catch {
-      message.error(editingCategory ? '编辑失败' : '新增失败');
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, editingCategory ? '编辑失败' : '新增失败');
     }
   };
 
@@ -127,8 +126,8 @@ export function useCategoryPage() {
           await goodsCategoryApi.remove(id);
           message.success('删除成功');
           loadCategories();
-        } catch {
-          message.error('删除失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '删除失败');
         }
       },
     });
@@ -147,8 +146,8 @@ export function useCategoryPage() {
           message.success('批量删除成功');
           setSelectedRowKeys([]);
           loadCategories();
-        } catch {
-          message.error('批量删除失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '批量删除失败');
         }
       },
     });
@@ -156,33 +155,68 @@ export function useCategoryPage() {
 
   const handleBatchStatus = (status: number) => {
     const label = status === 1 ? '启用' : '禁用';
+    const cascadeHint =
+      status === 0
+        ? '若选中项包含父级分类，其下子分类将一并禁用。'
+        : '仅更新选中项；若上级仍为禁用，子级在业务上仍不可选。';
     Modal.confirm({
       title: `批量${label}`,
-      content: `确定将选中的 ${selectedRowKeys.length} 个分类设为${label}吗？`,
+      content: `确定将选中的 ${selectedRowKeys.length} 个分类设为${label}吗？${cascadeHint}`,
       onOk: async () => {
         try {
-          await goodsCategoryApi.batchUpdateStatus(selectedRowKeys as string[], status);
-          message.success(`批量${label}成功`);
+          const res = await goodsCategoryApi.batchUpdateStatus(
+            selectedRowKeys as string[],
+            status
+          );
+          message.success(getApiSuccessMessage(res, `批量${label}成功`));
           setSelectedRowKeys([]);
-          loadCategories();
-        } catch {
-          message.error(`批量${label}失败`);
+          await loadCategories();
+        } catch (err: unknown) {
+          notifyApiError(err, `批量${label}失败`);
         }
       },
     });
   };
 
-  const handleStatusChange = async (id: string, status: number) => {
+  const applyStatusChange = async (id: string, status: number) => {
     try {
       setStatusLoadingId(id);
-      await goodsCategoryApi.updateStatus(id, status);
-      message.success('状态更新成功');
-      setTreeData((prev) => updateTreeStatus(prev, id, status));
-    } catch {
-      message.error('状态修改失败');
+      const res = await goodsCategoryApi.updateStatus(id, status);
+      message.success(getApiSuccessMessage(res, status === 1 ? '启用成功' : '禁用成功'));
+      await loadCategories();
+    } catch (err: unknown) {
+      notifyApiError(err, '状态修改失败');
     } finally {
       setStatusLoadingId('');
     }
+  };
+
+  const handleStatusChange = (id: string, status: number) => {
+    if (status === 1) {
+      const disabledAncestor = findDisabledAncestor(flatList, id);
+      if (disabledAncestor) {
+        message.warning(`请先启用上级分类「${disabledAncestor.categoryName}」`);
+        return;
+      }
+      void applyStatusChange(id, status);
+      return;
+    }
+
+    const node = findCategoryNode(flatList, id);
+    const childCount = countDescendants(node);
+    if (childCount > 0) {
+      Modal.confirm({
+        title: '确认禁用',
+        content: `禁用「${node?.categoryName ?? '该分类'}」后，其下 ${childCount} 个子分类将一并禁用，确定继续吗？`,
+        okText: '确定禁用',
+        okType: 'danger',
+        cancelText: '取消',
+        onOk: () => applyStatusChange(id, status),
+      });
+      return;
+    }
+
+    void applyStatusChange(id, status);
   };
 
   return {

@@ -36,7 +36,15 @@ export function WarnTable({
       width: 60,
       render: (_, __, index) => (pagination.current - 1) * pagination.pageSize + index + 1,
     },
-    { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', ellipsis: true },
+    { title: '商品名称', dataIndex: 'goodsName', key: 'goodsName', width: 160, ellipsis: true },
+    {
+      title: '商品类别',
+      dataIndex: 'categoryName',
+      key: 'categoryName',
+      width: 120,
+      ellipsis: true,
+      render: (v: string) => v || '-',
+    },
     {
       title: '可用库存',
       dataIndex: 'stock',
@@ -56,10 +64,10 @@ export function WarnTable({
     {
       title: '操作',
       key: 'action',
-      width: 260,
+      width: 220,
       fixed: 'right',
       render: (_, record) => (
-        <Space size="small" wrap>
+        <Space size={4}>
           {canEdit && (
             <Button type="link" size="small" icon={<EditOutlined />} onClick={() => onEditThreshold(record)}>
               调整阈值
@@ -67,7 +75,7 @@ export function WarnTable({
           )}
           {canReceipt && (
             <Button type="link" size="small" icon={<ImportOutlined />} onClick={() => onGoReceipt(record)}>
-              快捷补货
+              补货
             </Button>
           )}
           {canDetail && (
@@ -86,7 +94,7 @@ export function WarnTable({
       columns={columns}
       dataSource={list}
       loading={loading}
-      scroll={{ x: 900 }}
+      scroll={{ x: 1000 }}
       rowClassName={() => styles.lowStockRow}
       pagination={{
         current: pagination.current,

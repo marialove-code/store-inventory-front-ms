@@ -82,6 +82,7 @@ export interface StockWarnVo {
   id: string;
   goodsId?: string;
   goodsName: string;
+  categoryName?: string;
   stock: number;
   stockWarn: number;
   shortageQty: number;

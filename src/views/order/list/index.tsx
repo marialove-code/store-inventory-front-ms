@@ -34,13 +34,16 @@ const OrderListPage: React.FC = () => {
         pagination={page.pagination}
         canPay={page.canPay}
         canCancel={page.canCancel}
+        canReceive={page.canReceive}
         canRefund={page.canRefund}
         canPayRecord={page.canPayRecord}
         canCancelRecord={page.canCancelRecord}
+        canReceiveRecord={page.canReceiveRecord}
         canRefundRecord={page.canRefundRecord}
         onPageChange={page.handleTableChange}
         onConfirmPay={page.handleConfirmPay}
         onCancel={page.handleCancel}
+        onConfirmReceive={page.handleConfirmReceive}
         onApplyRefund={page.handleApplyRefund}
         onViewDetail={page.handleViewDetail}
       />

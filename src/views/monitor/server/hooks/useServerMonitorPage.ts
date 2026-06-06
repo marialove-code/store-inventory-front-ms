@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { message } from 'antd';
-import { monitorServerApi } from '@/api';
+import { monitorServerApi, notifyApiError } from '@/api';
 import type { Result, ServerMonitorVo } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
@@ -41,13 +40,9 @@ export function useServerMonitorPage() {
     setLoading(true);
     try {
       const res = (await monitorServerApi.getInfo()) as Result<ServerMonitorVo>;
-      if (res?.code === 200) {
-        setData(normalizeServerMonitor(toPayload(res.data)));
-      } else {
-        message.error(res?.message || '获取服务监控数据失败');
-      }
-    } catch {
-      message.error('加载服务监控数据失败');
+      setData(normalizeServerMonitor(toPayload(res.data)));
+    } catch (err: unknown) {
+      notifyApiError(err, '加载服务监控数据失败');
     } finally {
       setLoading(false);
     }

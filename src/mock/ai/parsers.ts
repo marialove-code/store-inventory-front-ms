@@ -40,7 +40,7 @@ export function parseAiProductQuery(query: string): AiProductParseResult {
   }
 
   if (q.includes('销量') && (q.includes('高') || q.includes('最近'))) {
-    filters.sortField = 'actualSalePrice';
+    filters.sortField = 'salePrice';
     filters.sortOrder = 'desc';
     parts.push('排序 = 按销量相关字段降序（演示）');
   }

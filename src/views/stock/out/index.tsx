@@ -45,7 +45,6 @@ const StockOutPage: React.FC = () => {
       />
       <OutboundDetailModal
         open={page.detailOpen}
-        loading={page.detailLoading}
         data={page.detailData}
         onClose={() => page.setDetailOpen(false)}
       />

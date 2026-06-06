@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Form, message } from 'antd';
-import { orderRefundApi } from '@/api';
+import { notifyApiError, orderRefundApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { buildTimeRange, canRefundAudit } from '../../shared/utils';
@@ -43,19 +43,15 @@ export function useOrderRefundPage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeRefund(row)));
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取退款列表失败');
-      }
-    } catch {
-      message.error('加载退款列表失败');
+      const pageData = res.data;
+      setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeRefund(row)));
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载退款列表失败');
     } finally {
       setLoading(false);
     }
@@ -88,16 +84,13 @@ export function useOrderRefundPage() {
       const values = await auditForm.validateFields();
       setSaveLoading(true);
       const apiFn = auditAction === 'approve' ? orderRefundApi.approve : orderRefundApi.reject;
-      const res: any = await apiFn(auditingRow.id, { remark: values.remark });
-      if (res?.code === 200) {
-        message.success(auditAction === 'approve' ? '退款已通过，库存将自动回滚' : '已拒绝退款');
-        setAuditModalOpen(false);
-        loadList();
-      } else {
-        message.error(res?.message || '操作失败');
-      }
-    } catch {
-      /* 校验失败 */
+      await apiFn(auditingRow.id, { remark: values.remark });
+      message.success(auditAction === 'approve' ? '退款已通过，库存将自动回滚' : '已拒绝退款');
+      setAuditModalOpen(false);
+      loadList();
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, '操作失败');
     } finally {
       setSaveLoading(false);
     }

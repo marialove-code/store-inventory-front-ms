@@ -22,7 +22,7 @@ export function OrderDetailModal({ open, data, onClose }: OrderDetailModalProps)
           <Descriptions.Item label="订单号">{String(data?.orderNo ?? '-')}</Descriptions.Item>
           <Descriptions.Item label="下单用户">{String(data?.userName ?? '-')}</Descriptions.Item>
           <Descriptions.Item label="商品名称">{String(data?.goodsName ?? '-')}</Descriptions.Item>
-          <Descriptions.Item label="进货价（成本价）">
+          <Descriptions.Item label="进货价">
             {formatMoney(numOrUndef(data?.costPrice ?? data?.cost_price))}
           </Descriptions.Item>
           <Descriptions.Item label="售价">

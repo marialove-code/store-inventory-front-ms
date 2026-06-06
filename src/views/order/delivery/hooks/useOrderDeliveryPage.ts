@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Form, message } from 'antd';
-import { orderDeliveryApi } from '@/api';
+import { notifyApiError, orderDeliveryApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import { buildTimeRange, canOrderDelivery } from '../../shared/utils';
@@ -40,19 +40,15 @@ export function useOrderDeliveryPage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeDeliveryOrder(row)));
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取待发货列表失败');
-      }
-    } catch {
-      message.error('加载待发货列表失败');
+      const pageData = res.data;
+      setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeDeliveryOrder(row)));
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载待发货列表失败');
     } finally {
       setLoading(false);
     }
@@ -83,19 +79,16 @@ export function useOrderDeliveryPage() {
     try {
       const values = await deliveryForm.validateFields();
       setSaveLoading(true);
-      const res: any = await orderDeliveryApi.delivery(deliveryRow.id, {
+      await orderDeliveryApi.delivery(deliveryRow.id, {
         logisticsNo: values.logisticsNo,
         remark: values.remark,
       });
-      if (res?.code === 200) {
-        message.success('发货成功');
-        setDeliveryModalOpen(false);
-        loadList();
-      } else {
-        message.error(res?.message || '发货失败');
-      }
-    } catch {
-      /* 校验失败 */
+      message.success('发货成功');
+      setDeliveryModalOpen(false);
+      loadList();
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, '发货失败');
     } finally {
       setSaveLoading(false);
     }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { message } from 'antd';
 import type { TablePaginationConfig } from 'antd/es/table';
-import { operLogApi } from '@/api';
+import { notifyApiError, operLogApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
-import { parseExportError, parseFilenameFromDisposition, saveBlobAsFile, tryParseBlobError } from '@/utils/common';
+import { parseFilenameFromDisposition, saveBlobAsFile, tryParseBlobError } from '@/utils/common';
 import type { OperLogSearchParams, SystemOperLogItem } from '../types';
 import { initialOperLogSearchParams } from '../types';
 import { normalizeOperLogItem, toOperLogExportParams, toOperLogListParams } from '../utils';
@@ -42,22 +42,16 @@ export function useOperLogPage(options: UseOperLogPageOptions = {}) {
       const res = await (isMy ? operLogApi.myList : operLogApi.getList)(
         toOperLogListParams(params, pageNum, pageSize)
       );
-      if (res?.code === 200) {
-        const pageData = res.data;
-        const records = Array.isArray(pageData?.records) ? pageData.records : [];
-        setList(records.map((item) => normalizeOperLogItem(toRecord(item))));
-        setPagination({
-          current: Number(pageData?.current) || pageNum,
-          pageSize: Number(pageData?.size) || pageSize,
-          total: Number(pageData?.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取操作日志失败');
-        setList([]);
-        setPagination((prev) => ({ ...prev, total: 0 }));
-      }
-    } catch {
-      message.error('加载操作日志失败');
+      const pageData = res.data;
+      const records = Array.isArray(pageData?.records) ? pageData.records : [];
+      setList(records.map((item) => normalizeOperLogItem(toRecord(item))));
+      setPagination({
+        current: Number(pageData?.current) || pageNum,
+        pageSize: Number(pageData?.size) || pageSize,
+        total: Number(pageData?.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载操作日志失败');
       setList([]);
       setPagination((prev) => ({ ...prev, total: 0 }));
     } finally {
@@ -111,8 +105,8 @@ export function useOperLogPage(options: UseOperLogPageOptions = {}) {
       );
       saveBlobAsFile(blob, filename);
       message.success('导出成功');
-    } catch (error) {
-      message.error(await parseExportError(error));
+    } catch (err: unknown) {
+      notifyApiError(err, '导出失败');
     } finally {
       setExportLoading(false);
     }

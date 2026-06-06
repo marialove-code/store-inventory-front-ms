@@ -3,7 +3,7 @@ import { Button, Image, Space, Table, Tag } from 'antd';
 import type { ColumnsType, TableProps } from 'antd/es/table';
 import { EditOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
 import type { Product } from '../types';
-import { formatMoney, calcGrossMargin } from '../utils';
+import { formatMoney, calcGrossMargin, getProductImageList } from '../utils';
 import styles from '../styles.module.css';
 
 export interface ProductTableProps {
@@ -44,12 +44,20 @@ const ProductTable: React.FC<ProductTableProps> = ({
       key: 'mainImage',
       width: 88,
       fixed: 'left',
-      render: (url: string) =>
-        url ? (
-          <Image src={url} width={48} height={48} className={styles.productImage} preview />
-        ) : (
-          '-'
-        ),
+      render: (_, record) => {
+        const imageList = getProductImageList(record);
+        if (imageList.length === 0) return '-';
+        return (
+          <Image.PreviewGroup items={imageList}>
+            <Image
+              src={imageList[0]}
+              width={48}
+              height={48}
+              className={styles.productImage}
+            />
+          </Image.PreviewGroup>
+        );
+      },
     },
     {
       title: '商品名称',
@@ -92,14 +100,13 @@ const ProductTable: React.FC<ProductTableProps> = ({
       render: (v) => v || '-',
     },
     {
-      title: '供应商 / 厂家',
-      key: 'supplierManufacturer',
-      width: 140,
+      title: '供应商',
+      dataIndex: 'supplierName',
+      key: 'supplierName',
+      width: 120,
       ellipsis: true,
-      render: (_, record) => {
-        const parts = [record.supplierName, record.manufacturer].filter(Boolean);
-        return parts.length ? parts.join(' / ') : '-';
-      },
+      onHeaderCell: () => ({ style: { whiteSpace: 'nowrap' } }),
+      render: (v) => v || '-',
     },
     {
       title: '单位',
@@ -109,7 +116,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
       render: (v) => v || '-',
     },
     {
-      title: '进货价（成本价）',
+      title: '进货价',
       dataIndex: 'costPrice',
       key: 'costPrice',
       width: 120,
@@ -123,14 +130,6 @@ const ProductTable: React.FC<ProductTableProps> = ({
       width: 100,
       sorter: true,
       render: (v: number) => formatMoney(v),
-    },
-    {
-      title: '实际售价',
-      dataIndex: 'actualSalePrice',
-      key: 'actualSalePrice',
-      width: 100,
-      sorter: true,
-      render: (v: number | undefined) => formatMoney(v),
     },
     {
       title: '毛利率',

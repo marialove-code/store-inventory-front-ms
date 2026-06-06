@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Form, message, Modal } from 'antd';
-import { permissionApi } from '@/api';
+import { notifyApiError, permissionApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import type { Permission, PermissionTreeNode } from '../types';
@@ -42,24 +42,16 @@ export function usePermissionPage() {
         pageNum,
         pageSize,
       })) as any;
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setPermissions(pageData.records || []);
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取权限列表失败');
-      }
-    } catch (err: any) {
+      const pageData = res.data;
+      setPermissions(pageData.records || []);
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
       console.error(err);
-      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-        message.error('无权限访问');
-      } else {
-        message.error('加载权限列表失败');
-      }
+      notifyApiError(err, '加载权限列表失败');
     } finally {
       setLoading(false);
     }
@@ -81,8 +73,8 @@ export function usePermissionPage() {
         };
         setPermTreeData(convertTree(res.data));
       }
-    } catch (err) {
-      message.error('加载上级权限树失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '加载上级权限树失败');
     } finally {
       setTreeLoading(false);
     }
@@ -145,8 +137,9 @@ export function usePermissionPage() {
       setModalVisible(false);
       loadPermissions(pagination.current, pagination.pageSize);
       loadPermTree();
-    } catch (err) {
-      message.error(editingPerm ? '编辑失败' : '新增失败');
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, editingPerm ? '编辑失败' : '新增失败');
     }
   };
 
@@ -163,12 +156,8 @@ export function usePermissionPage() {
           message.success('删除成功');
           loadPermissions(pagination.current, pagination.pageSize);
           loadPermTree();
-        } catch (err: any) {
-          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-            message.error('无权限访问');
-          } else {
-            message.error('删除失败');
-          }
+        } catch (err: unknown) {
+          notifyApiError(err, '删除失败');
         }
       },
     });
@@ -180,12 +169,8 @@ export function usePermissionPage() {
       await permissionApi.updateStatus(id, status);
       message.success('状态更新成功');
       setPermissions((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)));
-    } catch (err: any) {
-      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-        message.error('无权限访问');
-      } else {
-        message.error('状态修改失败');
-      }
+    } catch (err: unknown) {
+      notifyApiError(err, '状态修改失败');
     } finally {
       setStatusLoadingId('');
     }

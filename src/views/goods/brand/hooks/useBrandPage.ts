@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Form, message, Modal } from 'antd';
 import type { UploadProps } from 'antd';
 import { Upload } from 'antd';
-import { goodsBrandApi } from '@/api';
+import { goodsBrandApi, notifyApiError } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import type { ProductBrand } from '../types';
@@ -35,24 +35,16 @@ export function useBrandPage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setBrands(pageData.records || []);
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取品牌列表失败');
-      }
-    } catch (err: any) {
+      const pageData = res.data;
+      setBrands(pageData.records || []);
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
       console.error(err);
-      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-        message.error('无权限访问');
-      } else {
-        message.error('加载品牌列表失败');
-      }
+      notifyApiError(err, '加载品牌列表失败');
     } finally {
       setLoading(false);
     }
@@ -117,9 +109,9 @@ export function useBrandPage() {
       form.setFieldValue('logo', path);
       setLogoUrl(path);
       message.success('Logo 上传成功');
-    } catch (err) {
+    } catch (err: unknown) {
       onError?.(err as Error);
-      message.error('Logo 上传失败');
+      notifyApiError(err, 'Logo 上传失败');
     }
   };
 
@@ -136,8 +128,9 @@ export function useBrandPage() {
       }
       setModalVisible(false);
       loadBrands(pagination.current, pagination.pageSize);
-    } catch {
-      message.error(editingBrand ? '编辑失败' : '新增失败');
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, editingBrand ? '编辑失败' : '新增失败');
     }
   };
 
@@ -153,8 +146,8 @@ export function useBrandPage() {
           await goodsBrandApi.remove(id);
           message.success('删除成功');
           loadBrands(pagination.current, pagination.pageSize);
-        } catch {
-          message.error('删除失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '删除失败');
         }
       },
     });
@@ -173,8 +166,8 @@ export function useBrandPage() {
           message.success('批量删除成功');
           setSelectedRowKeys([]);
           loadBrands(1, pagination.pageSize);
-        } catch {
-          message.error('批量删除失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '批量删除失败');
         }
       },
     });
@@ -186,8 +179,8 @@ export function useBrandPage() {
       await goodsBrandApi.updateStatus(id, status);
       message.success('状态更新成功');
       setBrands((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)));
-    } catch {
-      message.error('状态修改失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '状态修改失败');
     } finally {
       setStatusLoadingId('');
     }

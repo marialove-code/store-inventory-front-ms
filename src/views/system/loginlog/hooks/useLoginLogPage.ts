@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { message, Modal } from 'antd';
 import type { TablePaginationConfig } from 'antd/es/table';
-import { loginLogApi } from '@/api';
+import { loginLogApi, notifyApiError } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
-import { parseExportError, parseFilenameFromDisposition, saveBlobAsFile, tryParseBlobError } from '@/utils/common';
+import { parseFilenameFromDisposition, saveBlobAsFile, tryParseBlobError } from '@/utils/common';
 import type { LoginLogSearchParams, SystemLoginLogItem } from '../types';
 import { initialLoginLogSearchParams } from '../types';
 import { normalizeLoginLogItem, toLoginLogExportParams, toLoginLogListParams } from '../utils';
@@ -48,22 +48,16 @@ export function useLoginLogPage(options: UseLoginLogPageOptions = {}) {
       const res = await (isMy ? loginLogApi.myList : loginLogApi.getList)(
         toLoginLogListParams(params, pageNum, pageSize)
       );
-      if (res?.code === 200) {
-        const pageData = res.data;
-        const records = Array.isArray(pageData?.records) ? pageData.records : [];
-        setList(records.map((item) => normalizeLoginLogItem(toRecord(item))));
-        setPagination({
-          current: Number(pageData?.current) || pageNum,
-          pageSize: Number(pageData?.size) || pageSize,
-          total: Number(pageData?.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取登录日志失败');
-        setList([]);
-        setPagination((prev) => ({ ...prev, total: 0 }));
-      }
-    } catch {
-      message.error('加载登录日志失败');
+      const pageData = res.data;
+      const records = Array.isArray(pageData?.records) ? pageData.records : [];
+      setList(records.map((item) => normalizeLoginLogItem(toRecord(item))));
+      setPagination({
+        current: Number(pageData?.current) || pageNum,
+        pageSize: Number(pageData?.size) || pageSize,
+        total: Number(pageData?.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载登录日志失败');
       setList([]);
       setPagination((prev) => ({ ...prev, total: 0 }));
     } finally {
@@ -123,8 +117,8 @@ export function useLoginLogPage(options: UseLoginLogPageOptions = {}) {
       );
       saveBlobAsFile(blob, filename);
       message.success('导出成功');
-    } catch (error) {
-      message.error(await parseExportError(error));
+    } catch (err: unknown) {
+      notifyApiError(err, '导出失败');
     } finally {
       setExportLoading(false);
     }
@@ -143,15 +137,11 @@ export function useLoginLogPage(options: UseLoginLogPageOptions = {}) {
       cancelText: '取消',
       onOk: async () => {
         try {
-          const res = await loginLogApi.clear();
-          if (res?.code === 200) {
-            message.success('已清空登录日志');
-            loadLogs(1, pagination.pageSize, appliedParams);
-          } else {
-            message.error(res?.message || '清空登录日志失败');
-          }
-        } catch {
-          message.error('清空登录日志失败');
+          await loginLogApi.clear();
+          message.success('已清空登录日志');
+          loadLogs(1, pagination.pageSize, appliedParams);
+        } catch (err: unknown) {
+          notifyApiError(err, '清空登录日志失败');
         }
       },
     });

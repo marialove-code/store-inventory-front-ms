@@ -13,11 +13,9 @@ export interface GoodsProductVo {
   brandId?: string;
   brandName?: string;
   supplierName?: string;
-  manufacturer?: string;
   unit?: string;
   costPrice?: number;
   salePrice: number;
-  actualSalePrice?: number;
   stock?: number;
   stockWarn?: number;
   showcasePosition?: string;
@@ -46,13 +44,13 @@ export interface GoodsProductPayload {
   specModel?: string;
   productCode?: string;
   categoryId: string;
+  categoryName?: string;
   brandId?: string;
+  brandName?: string;
   supplierName?: string;
-  manufacturer?: string;
   unit?: string;
   costPrice?: number;
   salePrice: number;
-  actualSalePrice?: number;
   stock?: number;
   stockWarn?: number;
   showcasePosition?: string;

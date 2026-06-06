@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
-import { message } from 'antd';
-import { shopDashboardApi } from '@/api';
+import { shopDashboardApi, notifyApiError } from '@/api';
 import { normalizeDashboardOverview } from '../normalize';
 import type { KeeperHotItem, KeeperProduct, KeeperTodayStats } from '../../shared/types';
 
@@ -30,21 +29,17 @@ export function useHomePage(enabled = true) {
   const loadOverview = useCallback(async (year: number) => {
     setLoading(true);
     try {
-      const res: any = await shopDashboardApi.getOverview({ year });
-      if (res?.code === 200) {
-        const data = normalizeDashboardOverview(res.data);
-        setTodayStats(data.todayStats);
-        setTodayProfit(data.todayProfit);
-        setMonthRevenue(data.monthRevenue);
-        setQuarterRevenue(data.quarterRevenue);
-        setYearRevenue(data.yearRevenue);
-        setHotTop5(data.hotTop5);
-        setWarnProducts(data.warnProducts);
-      } else {
-        message.error(res?.message || '加载门店看板失败');
-      }
-    } catch {
-      message.error('加载门店看板失败');
+      const res = await shopDashboardApi.getOverview({ year });
+      const data = normalizeDashboardOverview(res.data);
+      setTodayStats(data.todayStats);
+      setTodayProfit(data.todayProfit);
+      setMonthRevenue(data.monthRevenue);
+      setQuarterRevenue(data.quarterRevenue);
+      setYearRevenue(data.yearRevenue);
+      setHotTop5(data.hotTop5);
+      setWarnProducts(data.warnProducts);
+    } catch (err: unknown) {
+      notifyApiError(err, '加载门店看板失败');
     } finally {
       setLoading(false);
     }

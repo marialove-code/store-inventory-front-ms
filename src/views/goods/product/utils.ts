@@ -1,4 +1,4 @@
-import type { Product } from './types';
+import type { BrandOption, CategoryTreeNode, Product } from './types';
 
 export const numOrUndef = (v: unknown): number | undefined =>
   v != null && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : undefined;
@@ -19,6 +19,14 @@ export const parseImagesField = (raw: unknown): string[] => {
   return [];
 };
 
+/** 商品全部图片：优先 images，否则退化为 mainImage */
+export const getProductImageList = (product: Pick<Product, 'images' | 'mainImage'>): string[] => {
+  if (product.images && product.images.length > 0) {
+    return product.images;
+  }
+  return product.mainImage ? [product.mainImage] : [];
+};
+
 /** 列表行数据：兼容后端小驼峰 / 下划线混返 */
 export const normalizeProduct = (row: Record<string, unknown>): Product => {
   const r = row as Record<string, any>;
@@ -35,11 +43,9 @@ export const normalizeProduct = (row: Record<string, unknown>): Product => {
     brandId: r.brandId ?? r.brand_id,
     brandName: r.brandName ?? r.brand_name,
     supplierName: r.supplierName ?? r.supplier_name,
-    manufacturer: r.manufacturer,
     unit: r.unit,
     costPrice: numOrUndef(r.costPrice ?? r.cost_price),
     salePrice: Number(r.salePrice ?? r.sale_price ?? 0),
-    actualSalePrice: numOrUndef(r.actualSalePrice ?? r.actual_sale_price),
     stock: r.stock != null ? Number(r.stock) : 0,
     stockWarn: r.stockWarn != null ? Number(r.stockWarn ?? r.stock_warn) : 0,
     showcasePosition: r.showcasePosition ?? r.showcase_position,
@@ -50,8 +56,34 @@ export const normalizeProduct = (row: Record<string, unknown>): Product => {
   };
 };
 
-/** 提交体：仅包含表字段（小驼峰），不含 price / isDeleted 等 */
-export const buildProductPayload = (values: Record<string, any>, imageUrls: string[]) => ({
+/** 从分类树中按 id 查找分类名称 */
+export const findCategoryNameInTree = (
+  nodes: CategoryTreeNode[],
+  categoryId?: string
+): string | undefined => {
+  if (!categoryId) return undefined;
+  for (const node of nodes) {
+    if (node.value === categoryId) return node.title;
+    if (node.children?.length) {
+      const found = findCategoryNameInTree(node.children, categoryId);
+      if (found) return found;
+    }
+  }
+  return undefined;
+};
+
+/** 从品牌选项中按 id 查找品牌名称 */
+export const findBrandName = (options: BrandOption[], brandId?: string): string | undefined => {
+  if (!brandId) return undefined;
+  return options.find((b) => b.id === brandId)?.brandName;
+};
+
+/** 提交体：仅包含表字段（小驼峰），不含 price / isDeleted 等；编辑时不传库存字段 */
+export const buildProductPayload = (
+  values: Record<string, any>,
+  imageUrls: string[],
+  isEdit = false
+) => ({
   mainImage: imageUrls[0] || undefined,
   /** 后端入库时可序列化为 TEXT；若接口要求字符串可改为 JSON.stringify(imageUrls) */
   images: imageUrls.length > 0 ? imageUrls : undefined,
@@ -59,15 +91,17 @@ export const buildProductPayload = (values: Record<string, any>, imageUrls: stri
   specModel: values.specModel,
   productCode: values.productCode,
   categoryId: values.categoryId,
+  categoryName: values.categoryName,
   brandId: values.brandId,
+  brandName: values.brandName,
   supplierName: values.supplierName,
-  manufacturer: values.manufacturer,
   unit: values.unit,
   costPrice: values.costPrice,
   salePrice: values.salePrice,
-  actualSalePrice: values.actualSalePrice,
-  stock: values.stock ?? 0,
-  stockWarn: values.stockWarn ?? 0,
+  ...(!isEdit && {
+    stock: values.stock ?? 0,
+    stockWarn: values.stockWarn ?? 0,
+  }),
   showcasePosition: values.showcasePosition,
   shelfStatus: values.shelfStatus ? 1 : 0,
   sort: values.sort ?? 0,
@@ -75,7 +109,7 @@ export const buildProductPayload = (values: Record<string, any>, imageUrls: stri
 
 export const formatMoney = (v?: number) => (v != null && !Number.isNaN(v) ? `¥${Number(v).toFixed(2)}` : '-');
 
-/** 毛利率 = (售价 - 成本价) / 售价（按 salePrice） */
+/** 毛利率 = (售价 - 进货价) / 售价（按 salePrice） */
 export const calcGrossMargin = (cost?: number, sale?: number): string => {
   const s = sale ?? 0;
   const c = cost ?? 0;

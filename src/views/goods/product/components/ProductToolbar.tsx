@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Typography } from 'antd';
+import { Button, Tag, Tooltip, Typography } from 'antd';
 import {
   PlusOutlined,
   DeleteOutlined,
@@ -8,6 +8,7 @@ import {
   UploadOutlined,
   DownloadOutlined,
 } from '@ant-design/icons';
+import { PRODUCT_IMPORT_EXPORT_ENABLED } from '../constants';
 import styles from '../styles.module.css';
 
 const { Text } = Typography;
@@ -77,14 +78,41 @@ const ProductToolbar: React.FC<ProductToolbarProps> = ({
       </>
     )}
     {canImport && (
-      <Button icon={<UploadOutlined />} onClick={onImportOpen}>
-        批量导入
-      </Button>
+      <Tooltip title={PRODUCT_IMPORT_EXPORT_ENABLED ? undefined : '导入功能待开发'}>
+        <span className={styles.pendingBtnWrap}>
+          <Button
+            icon={<UploadOutlined />}
+            disabled={!PRODUCT_IMPORT_EXPORT_ENABLED}
+            onClick={onImportOpen}
+          >
+            批量导入
+            {!PRODUCT_IMPORT_EXPORT_ENABLED && (
+              <Tag bordered={false} className={styles.pendingTag}>
+                待开发
+              </Tag>
+            )}
+          </Button>
+        </span>
+      </Tooltip>
     )}
     {canExport && (
-      <Button icon={<DownloadOutlined />} loading={exportLoading} onClick={onExport}>
-        导出{selectedCount > 0 ? `（已选 ${selectedCount}）` : '（全部）'}
-      </Button>
+      <Tooltip title={PRODUCT_IMPORT_EXPORT_ENABLED ? undefined : '导出功能待开发'}>
+        <span className={styles.pendingBtnWrap}>
+          <Button
+            icon={<DownloadOutlined />}
+            loading={exportLoading}
+            disabled={!PRODUCT_IMPORT_EXPORT_ENABLED}
+            onClick={onExport}
+          >
+            导出{selectedCount > 0 ? `（已选 ${selectedCount}）` : '（全部）'}
+            {!PRODUCT_IMPORT_EXPORT_ENABLED && (
+              <Tag bordered={false} className={styles.pendingTag}>
+                待开发
+              </Tag>
+            )}
+          </Button>
+        </span>
+      </Tooltip>
     )}
     {selectedCount > 0 && <Text type="secondary">已选 {selectedCount} 项</Text>}
   </div>

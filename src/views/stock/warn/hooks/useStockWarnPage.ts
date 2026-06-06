@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Form, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { stockWarnApi } from '@/api';
+import { notifyApiError, stockWarnApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import type { StockWarnItem, StockWarnSearchParams } from '../types';
@@ -26,7 +26,6 @@ export function useStockWarnPage() {
   const [saveLoading, setSaveLoading] = useState(false);
 
   const [detailOpen, setDetailOpen] = useState(false);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [detailData, setDetailData] = useState<Record<string, unknown> | null>(null);
 
   const loadList = async (
@@ -42,19 +41,15 @@ export function useStockWarnPage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeWarn(row)));
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取预警列表失败');
-      }
-    } catch {
-      message.error('加载预警列表失败');
+      const pageData = res.data;
+      setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeWarn(row)));
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载预警列表失败');
     } finally {
       setLoading(false);
     }
@@ -85,16 +80,13 @@ export function useStockWarnPage() {
     try {
       const values = await thresholdForm.validateFields();
       setSaveLoading(true);
-      const res: any = await stockWarnApi.updateStockWarn(editingRow.id, values.stockWarn);
-      if (res?.code === 200) {
-        message.success('预警阈值已更新');
-        setThresholdModalOpen(false);
-        loadList();
-      } else {
-        message.error(res?.message || '更新失败');
-      }
-    } catch {
-      /* 校验失败 */
+      await stockWarnApi.updateStockWarn(editingRow.id, values.stockWarn);
+      message.success('预警阈值已更新');
+      setThresholdModalOpen(false);
+      loadList();
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, '更新失败');
     } finally {
       setSaveLoading(false);
     }
@@ -111,24 +103,9 @@ export function useStockWarnPage() {
     });
   };
 
-  const handleViewDetail = async (record: StockWarnItem) => {
+  const handleViewDetail = (record: StockWarnItem) => {
+    setDetailData(record as unknown as Record<string, unknown>);
     setDetailOpen(true);
-    setDetailData(null);
-    setDetailLoading(true);
-    try {
-      const res: any = await stockWarnApi.getDetail(record.id);
-      if (res?.code === 200) {
-        setDetailData(res.data);
-      } else {
-        message.error(res?.message || '获取详情失败');
-        setDetailOpen(false);
-      }
-    } catch {
-      message.error('获取详情失败');
-      setDetailOpen(false);
-    } finally {
-      setDetailLoading(false);
-    }
   };
 
   return {
@@ -148,7 +125,6 @@ export function useStockWarnPage() {
     saveLoading,
     detailOpen,
     setDetailOpen,
-    detailLoading,
     detailData,
     handleSearch,
     handleReset,

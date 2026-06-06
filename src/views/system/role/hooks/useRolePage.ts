@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Form, message, Modal } from 'antd';
-import { roleApi } from '@/api';
+import { notifyApiError, roleApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import useAuthStore from '@/store';
@@ -98,24 +98,16 @@ export function useRolePage() {
         pageSize,
       })) as any;
 
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setRoles(pageData.records || []);
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取角色列表失败');
-      }
-    } catch (err: any) {
+      const pageData = res.data;
+      setRoles(pageData.records || []);
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
       console.error(err);
-      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-        message.error('无权限访问');
-      } else {
-        message.error('加载角色列表失败');
-      }
+      notifyApiError(err, '加载角色列表失败');
     } finally {
       setLoading(false);
     }
@@ -172,8 +164,9 @@ export function useRolePage() {
 
       setModalVisible(false);
       loadRoles(pagination.current, pagination.pageSize);
-    } catch (err) {
-      message.error(editingRole ? '编辑失败' : '新增失败');
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, editingRole ? '编辑失败' : '新增失败');
     }
   };
 
@@ -189,12 +182,8 @@ export function useRolePage() {
           await roleApi.remove(id);
           message.success('删除成功');
           loadRoles(pagination.current, pagination.pageSize);
-        } catch (err: any) {
-          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-            message.error('无权限访问');
-          } else {
-            message.error('删除失败');
-          }
+        } catch (err: unknown) {
+          notifyApiError(err, '删除失败');
         }
       },
     });
@@ -213,12 +202,8 @@ export function useRolePage() {
           message.success('批量删除成功');
           setSelectedRowKeys([]);
           loadRoles(1, pagination.pageSize);
-        } catch (err: any) {
-          if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-            message.error('无权限访问');
-          } else {
-            message.error('批量删除失败');
-          }
+        } catch (err: unknown) {
+          notifyApiError(err, '批量删除失败');
         }
       },
     });
@@ -230,12 +215,8 @@ export function useRolePage() {
       await roleApi.updateStatus(id, status);
       message.success('状态更新成功');
       setRoles((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)));
-    } catch (err: any) {
-      if (err?.response?.data?.code === 10403 || err?.message?.includes('无权限访问')) {
-        message.error('无权限访问');
-      } else {
-        message.error('状态修改失败');
-      }
+    } catch (err: unknown) {
+      notifyApiError(err, '状态修改失败');
     } finally {
       setStatusLoadingId('');
     }
@@ -273,8 +254,8 @@ export function useRolePage() {
         setCheckedPermIds(checkedKeys);
         setSubmitPermIds(idsRes.data);
       }
-    } catch (err) {
-      message.error('加载权限数据失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '加载权限数据失败');
     } finally {
       setPermLoading(false);
     }
@@ -295,8 +276,8 @@ export function useRolePage() {
       await roleApi.assignPermissions(currentRoleId, uniquePermIds);
       message.success('权限分配成功');
       handleClosePermModal();
-    } catch (err) {
-      message.error('权限分配失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '权限分配失败');
     }
   };
 

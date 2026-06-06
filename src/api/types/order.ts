@@ -8,7 +8,7 @@ export interface OrderVo {
   userName: string;
   goodsId?: string;
   goodsName: string;
-  /** 进货价（成本价），字段名同商品列表 costPrice */
+  /** 进货价，字段名同商品列表 costPrice */
   costPrice?: number;
   /** 售价，字段名同商品列表 salePrice */
   salePrice?: number;

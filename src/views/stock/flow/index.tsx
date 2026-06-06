@@ -31,7 +31,6 @@ const StockFlowPage: React.FC = () => {
       />
       <FlowDetailModal
         open={page.detailOpen}
-        loading={page.detailLoading}
         data={page.detailData}
         onClose={() => page.setDetailOpen(false)}
       />

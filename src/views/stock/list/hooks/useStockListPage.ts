@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Form, message } from 'antd';
-import { stockListApi } from '@/api';
+import { getApiSuccessMessage, notifyApiError, stockListApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import type { StockListItem, StockListSearchParams } from '../types';
@@ -40,19 +40,15 @@ export function useStockListPage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeStockList(row)));
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取库存列表失败');
-      }
-    } catch {
-      message.error('加载库存列表失败');
+      const pageData = res.data;
+      setList((pageData.records || []).map((row: Record<string, unknown>) => normalizeStockList(row)));
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载库存列表失败');
     } finally {
       setLoading(false);
     }
@@ -85,19 +81,16 @@ export function useStockListPage() {
     try {
       const values = await thresholdForm.validateFields();
       setSaveLoading(true);
-      const res: any = await stockListApi.updateStockWarn(editingRow.id, {
+      const res = await stockListApi.updateStockWarn(editingRow.id, {
         stock: values.stock,
         stockWarn: values.stockWarn,
       });
-      if (res?.code === 200) {
-        message.success('库存已更新');
-        setThresholdModalOpen(false);
-        loadList();
-      } else {
-        message.error(res?.message || '更新失败');
-      }
-    } catch {
-      /* 校验失败 */
+      message.success(getApiSuccessMessage(res, '库存已更新'));
+      setThresholdModalOpen(false);
+      loadList();
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, '更新失败');
     } finally {
       setSaveLoading(false);
     }

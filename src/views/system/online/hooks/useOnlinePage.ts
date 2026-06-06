@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { message, Modal } from 'antd';
-import { onlineApi } from '@/api';
+import { notifyApiError, onlineApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
 import type { OnlineUser, RedisMonitorVO, RedisKeyVO } from '../types';
@@ -45,19 +45,15 @@ export function useOnlinePage() {
         pageNum,
         pageSize,
       });
-      if (res?.code === 200) {
-        const pageData = res.data;
-        setOnlineUsers(pageData.records || []);
-        setPagination({
-          current: Number(pageData.current) || pageNum,
-          pageSize: Number(pageData.size) || pageSize,
-          total: Number(pageData.total) || 0,
-        });
-      } else {
-        message.error(res?.message || '获取在线用户失败');
-      }
-    } catch (err: any) {
-      message.error('加载失败');
+      const pageData = res.data;
+      setOnlineUsers(pageData.records || []);
+      setPagination({
+        current: Number(pageData.current) || pageNum,
+        pageSize: Number(pageData.size) || pageSize,
+        total: Number(pageData.total) || 0,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载失败');
     } finally {
       setLoading(false);
     }
@@ -100,8 +96,8 @@ export function useOnlinePage() {
           total: Number(pageData.total) || 0,
         });
       }
-    } catch (err) {
-      message.error('加载失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '加载失败');
     } finally {
       setRedisLoading(false);
     }
@@ -124,8 +120,8 @@ export function useOnlinePage() {
           loadRedisPage(redisPagination.current, redisPagination.pageSize);
           loadRedisInfo();
           loadOnlineUsers(pagination.current, pagination.pageSize);
-        } catch (err) {
-          message.error('删除失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '删除失败');
         }
       },
     });
@@ -177,8 +173,8 @@ export function useOnlinePage() {
           loadOnlineUsers(pagination.current, pagination.pageSize);
           loadRedisInfo();
           loadRedisPage(redisPagination.current, redisPagination.pageSize);
-        } catch (err: any) {
-          message.error('操作失败');
+        } catch (err: unknown) {
+          notifyApiError(err, '操作失败');
         }
       },
     });

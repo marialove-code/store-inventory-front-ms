@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { message } from 'antd';
-import { monitorRedisApi } from '@/api';
+import { monitorRedisApi, notifyApiError } from '@/api';
 import type { BigKeyItem, RedisMonitorVo, RedisTrendVo } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS, ADMIN_PRIMARY } from '@/constants';
@@ -52,19 +51,15 @@ export function useRedisMonitorPage() {
     setBigKeyLoading(true);
     try {
       const res = await monitorRedisApi.getBigKeyPage({ page, size });
-      if (res?.code === 200) {
-        const pageData = normalizeBigKeyPage((res.data || {}) as Record<string, unknown>);
-        setBigKeyList(pageData.records);
-        setBigKeyPagination({
-          current: pageData.current || page,
-          pageSize: pageData.size || size,
-          total: pageData.total,
-        });
-      } else {
-        message.error(res?.message || '获取大 Key 列表失败');
-      }
-    } catch {
-      message.error('加载大 Key 列表失败');
+      const pageData = normalizeBigKeyPage((res.data || {}) as Record<string, unknown>);
+      setBigKeyList(pageData.records);
+      setBigKeyPagination({
+        current: pageData.current || page,
+        pageSize: pageData.size || size,
+        total: pageData.total,
+      });
+    } catch (err: unknown) {
+      notifyApiError(err, '加载大 Key 列表失败');
     } finally {
       setBigKeyLoading(false);
     }
@@ -79,21 +74,11 @@ export function useRedisMonitorPage() {
         monitorRedisApi.getTrend(),
       ]);
 
-      if (infoRes?.code === 200) {
-        setData(normalizeRedisMonitor((infoRes.data || {}) as Record<string, unknown>));
-      } else {
-        message.error(infoRes?.message || '获取 Redis 基础指标失败');
-      }
-
-      if (trendRes?.code === 200) {
-        setTrend(normalizeRedisTrend((trendRes.data || {}) as Record<string, unknown>));
-      } else {
-        message.error(trendRes?.message || '获取 Redis 趋势数据失败');
-      }
-
+      setData(normalizeRedisMonitor((infoRes.data || {}) as Record<string, unknown>));
+      setTrend(normalizeRedisTrend((trendRes.data || {}) as Record<string, unknown>));
       await loadBigKeys(current, pageSize);
-    } catch {
-      message.error('加载 Redis 监控数据失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '加载 Redis 监控数据失败');
     } finally {
       setLoading(false);
     }

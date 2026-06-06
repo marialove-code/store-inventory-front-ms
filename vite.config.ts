@@ -31,9 +31,12 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true,
       },
+      // 后端统一返回 /upload/...，静态资源实际在 context-path /api 下
+      // 线上 Nginx 会做同等转发；本地开发需 rewrite，否则 404
       '/upload': {
         target: 'http://localhost:8080',
         changeOrigin: true,
+        rewrite: (path) => `/api${path}`,
       },
     },
   },

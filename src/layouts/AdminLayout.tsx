@@ -37,7 +37,7 @@ import { APP_TITLE } from '@/constants';
 import useAuthStore from '@/store';
 import { normalizePermissions } from '@/utils/permission';
 import styles from './AdminLayout.module.css';
-import { authApi, menuApi, userApi } from '@/api';
+import { authApi, menuApi, notifyApiError, userApi } from '@/api';
 import { LoginUserContext, ProfileModalContext, type ProfileFormInitialValues } from '@/contexts';
 import { HeaderBrand } from '@/components/brand';
 import useThemeStore from '@/store/useThemeStore';
@@ -200,8 +200,8 @@ export default function AdminLayout() {
       document.cookie = 'JSESSIONID=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;';
       message.success('退出成功');
       navigate('/login', { replace: true });
-    } catch (err) {
-      message.error('退出失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '退出失败');
     }
   }, [navigate]);
 
@@ -223,9 +223,9 @@ export default function AdminLayout() {
       profileForm.setFieldValue('avatar', avatarPath);
       setAvatarUrl(avatarPath);
       message.success('头像上传成功');
-    } catch (err) {
+    } catch (err: unknown) {
       onError(err);
-      message.error('头像上传失败');
+      notifyApiError(err, '头像上传失败');
     }
   }, [profileForm]);
 
@@ -247,8 +247,8 @@ export default function AdminLayout() {
       const userInfo = res.data || res;
       profileForm.setFieldsValue(userInfo);
       setAvatarUrl(userInfo.avatar || '');
-    } catch (err) {
-      message.error('获取用户信息失败');
+    } catch (err: unknown) {
+      notifyApiError(err, '获取用户信息失败');
     } finally {
       setLoading(false);
     }
@@ -264,8 +264,9 @@ export default function AdminLayout() {
       window.dispatchEvent(new Event('profile:basic-updated'));
       message.success('保存成功');
       setProfileModalVisible(false);
-    } catch (err) {
-      message.error('保存失败');
+    } catch (err: unknown) {
+      if (err && typeof err === 'object' && 'errorFields' in err) return;
+      notifyApiError(err, '保存失败');
     }
   }, [loginUser?.id, profileForm, loadCurrentUser]);
 

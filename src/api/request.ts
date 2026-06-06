@@ -5,7 +5,84 @@ import type { Result } from './types/global';
 export type { Result, PageResult } from './types/global';
 export type { ApiResponse } from './types/global';
 
+/** 与后端 ResultCode.SUCCESS 一致 */
+const SUCCESS_CODE = 200;
+/** 与后端 ResultCode.TOKEN_EXPIRED 一致 */
 const TOKEN_EXPIRED = 1102;
+
+function isResultPayload(data: unknown): data is Result<unknown> {
+  return (
+    data !== null &&
+    typeof data === 'object' &&
+    'code' in data &&
+    typeof (data as Result).code === 'number'
+  );
+}
+
+/** 登录/注册页自行展示业务错误文案 */
+function isAuthPage() {
+  const path = window.location.pathname;
+  return path === '/login' || path === '/register';
+}
+
+/** 从业务 reject 或 Axios 错误中读取 code */
+export function getApiErrorCode(err: unknown): number | undefined {
+  if (isResultPayload(err)) return err.code;
+  if (err && typeof err === 'object' && 'response' in err) {
+    const body = (err as AxiosError<{ code?: number }>).response?.data;
+    if (isResultPayload(body)) return body.code;
+  }
+  return undefined;
+}
+
+/** 成功响应提示：优先 data 为字符串时的文案（如「共修改 2 条」），否则 message */
+export function getApiSuccessMessage(
+  res: { message?: string; data?: unknown },
+  fallback = '操作成功'
+): string {
+  if (typeof res?.data === 'string' && res.data.trim()) {
+    return res.data.trim();
+  }
+  if (res?.message?.trim()) {
+    return res.message.trim();
+  }
+  return fallback;
+}
+
+/** 从业务 reject 或 Axios 错误中读取 message */
+export function getApiErrorMessage(err: unknown, fallback = '请求失败'): string {
+  if (isResultPayload(err)) return err.message || fallback;
+  if (err && typeof err === 'object' && 'response' in err) {
+    const body = (err as AxiosError<{ code?: number; message?: string }>).response?.data;
+    if (body?.message) return body.message;
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
+}
+
+/** 拦截器已弹过业务错误提示时为 true，页面 catch 勿重复 message.error */
+export function isApiErrorHandled(err: unknown): boolean {
+  return Boolean(
+    err &&
+      typeof err === 'object' &&
+      '__errorHandled' in err &&
+      (err as { __errorHandled?: boolean }).__errorHandled
+  );
+}
+
+/** 仅当拦截器未提示时再弹错（网络异常等） */
+export function notifyApiError(err: unknown, fallback = '请求失败') {
+  if (isApiErrorHandled(err)) return;
+  showError(getApiErrorMessage(err, fallback));
+}
+
+function markErrorHandled<T extends object>(err: T): T & { __errorHandled: true } {
+  return Object.assign(err, { __errorHandled: true as const });
+}
+
+function createBusinessError(data: Result<unknown>) {
+  return { ...data, __errorHandled: true as const };
+}
 
 let isRefreshing = false;
 let requestQueue: Array<{
@@ -81,7 +158,31 @@ axiosInstance.interceptors.response.use(
     if (response.config.responseType === 'blob') {
       return response;
     }
-    return response.data as unknown as typeof response;
+
+    const data = response.data;
+    if (!isResultPayload(data)) {
+      return data as unknown as typeof response;
+    }
+
+    // HTTP 200 但业务 code 非 200（如 500、1001、10403 等）
+    if (data.code === SUCCESS_CODE) {
+      return data as unknown as typeof response;
+    }
+
+    // Token 过期：构造 Axios 错误，交给下方 error 拦截器刷新
+    if (data.code === TOKEN_EXPIRED) {
+      return Promise.reject({
+        config: response.config,
+        response,
+        isAxiosError: true,
+      } as AxiosError);
+    }
+
+    if (!isAuthPage()) {
+      showError(data.message || '操作失败');
+      return Promise.reject(createBusinessError(data));
+    }
+    return Promise.reject(data);
   },
   async (error: AxiosError<{ code?: number; message?: string }>) => {
     const config = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
@@ -92,22 +193,24 @@ axiosInstance.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    const code = error.response?.data?.code;
-    const errMsg = error.response?.data?.message || error.message || '请求失败';
+    const body = error.response?.data;
+    const code = isResultPayload(body) ? body.code : undefined;
+    const errMsg = getApiErrorMessage(error);
 
-    if (window.location.pathname === '/login') {
+    if (isAuthPage()) {
       return Promise.reject(error);
     }
 
     if (httpStatus === 401) {
       showError('登录已失效，请重新登录');
       logout();
-      return Promise.reject(error);
+      return Promise.reject(markErrorHandled(error));
     }
 
     if (code !== TOKEN_EXPIRED || config?._retry) {
-      if (code && code !== 200 && code !== TOKEN_EXPIRED) {
+      if (code && code !== SUCCESS_CODE && code !== TOKEN_EXPIRED) {
         showError(errMsg);
+        return Promise.reject(markErrorHandled(error));
       }
       return Promise.reject(error);
     }
@@ -139,7 +242,7 @@ axiosInstance.interceptors.response.use(
       if (!refreshToken) throw new Error('Missing refresh token');
 
       const res = await refreshAxios.post<Result<{ token: string; refreshToken?: string }>>(
-        '/auth/refresh',
+        '/auth/refreshToken',
         {},
         { headers: { refreshToken } }
       );
