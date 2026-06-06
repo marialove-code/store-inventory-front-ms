@@ -34,6 +34,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import ImgCrop from 'antd-img-crop';
 
 import { APP_TITLE } from '@/constants';
+import useAuthStore from '@/store';
+import { normalizePermissions } from '@/utils/permission';
 import styles from './AdminLayout.module.css';
 import { authApi, menuApi, userApi } from '@/api';
 import { LoginUserContext, ProfileModalContext, type ProfileFormInitialValues } from '@/contexts';
@@ -72,9 +74,25 @@ const AVATAR_CONFIG = {
 /** 后端菜单 path 与前端路由不一致时的映射（改路由后菜单库可能仍是旧 path） */
 const MENU_PATH_ALIAS: Record<string, string> = {
   'goods/list': 'goods/product/list',
+  'shop/Products': 'shop/products',
+  'shop/products': 'shop/products',
+  'shop/sales': 'shop/records',
 };
 
 const resolveMenuPath = (menuKey: string) => MENU_PATH_ALIAS[menuKey] ?? menuKey;
+
+function findMenuItem(items: MenuProps['items'], key: string): NonNullable<MenuProps['items']>[number] | null {
+  if (!items) return null;
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
+    if ('key' in item && String(item.key) === key) return item;
+    if ('children' in item && item.children?.length) {
+      const found = findMenuItem(item.children, key);
+      if (found) return found;
+    }
+  }
+  return null;
+}
 
 /** 当前 URL 对应应高亮的菜单 key（与后端 menu.path 一致） */
 const resolveMenuSelectedKey = (pathname: string) => {
@@ -120,6 +138,18 @@ export default function AdminLayout() {
       if (userData.code === 1002 || userData.code === 1109) {
         navigate('/login', { replace: true });
         return;
+      }
+
+      if (userData.permissions?.length) {
+        useAuthStore.getState().setPermissions(normalizePermissions(userData.permissions));
+        useAuthStore.getState().setCurrentUser({
+          id: userData.id,
+          userName: userData.userName,
+          nickName: userData.nickName,
+          avatar: userData.avatar,
+          roles: userData.roles || [],
+          permissions: normalizePermissions(userData.permissions),
+        });
       }
 
       setLoginUser({
@@ -239,10 +269,18 @@ export default function AdminLayout() {
     }
   }, [loginUser?.id, profileForm, loadCurrentUser]);
 
-  const onMenuClick: MenuProps['onClick'] = useCallback((e: MenuInfo) => {
-    const target = resolveMenuPath(String(e.key));
-    navigate(`/${target}`);
-  }, [navigate]);
+  const onMenuClick: MenuProps['onClick'] = useCallback(
+    (e: MenuInfo) => {
+      const key = String(e.key);
+      const item = findMenuItem(menuItems, key);
+      // 目录菜单（M 类型，有子菜单）仅展开/收起，不跳转页面
+      if (item && 'children' in item && item.children?.length) return;
+
+      const target = resolveMenuPath(key);
+      navigate(`/${target}`);
+    },
+    [navigate, menuItems]
+  );
 
   const siderWidth = useMemo(() => (collapsed ? 80 : 220), [collapsed]);
   const currentSelectedKey = useMemo(

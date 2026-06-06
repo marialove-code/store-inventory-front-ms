@@ -70,10 +70,10 @@ const pathIconMap: Record<string, ReactNode> = {
   'monitor/server': <DashboardOutlined />,
   'monitor/api': <ApiOutlined />,
   // 门店销售
-  'shop/products': <UnorderedListOutlined />,
-  'shop/sales': <ShoppingCartOutlined />,
   'shop/dashboard': <FileTextOutlined />,
-  'shop/records': <FileTextOutlined />,
+  'shop/records': <ShoppingCartOutlined />,
+  'shop/products': <UnorderedListOutlined />,
+  'shop/Products': <UnorderedListOutlined />,
   // AI 工具
   'ai/chat': <RobotOutlined />,
   'ai/sql': <RobotOutlined />,

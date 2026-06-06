@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from '@/views/auth/login';
 import RegisterPage from '@/views/auth/register';
 import { AdminLayout } from '@/layouts';
-import { ProtectedRoute } from '@/components/common';
+import { DefaultHomeRedirect, ProtectedRoute } from '@/components/common';
 import { adminRoutes } from './adminRoutes';
 
 export default function AppRoutes() {
@@ -19,7 +19,7 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="/index" replace />} />
+        <Route index element={<DefaultHomeRedirect />} />
 
         {adminRoutes.map((route) => (
           <Route
@@ -33,7 +33,7 @@ export default function AppRoutes() {
           />
         ))}
 
-        <Route path="*" element={<Navigate to="/index" replace />} />
+        <Route path="*" element={<DefaultHomeRedirect />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />

@@ -34,7 +34,7 @@ import '../shared/shopElderGlobal.css';
 
 const ShopDashboardPage: React.FC = () => {
 
-  const canList = usePermission(PERMISSIONS.SHOP_RECORD.LIST);
+  const canList = usePermission(PERMISSIONS.SHOP_VIEW.LIST);
 
   const page = useHomePage(canList);
 

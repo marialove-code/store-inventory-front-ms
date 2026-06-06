@@ -1,11 +1,14 @@
 import { Result, Button, Card, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
+import useAuthStore from '@/store';
+import { resolveDefaultHomePath } from '@/utils/permission';
 
 const { Text } = Typography;
 
 /** 无权限占位页 */
 export default function NoPermissionPage() {
   const navigate = useNavigate();
+  const permissions = useAuthStore((s) => s.permissions) ?? [];
 
   return (
     <Card bordered={false} style={{ minHeight: 'calc(100vh - 56px)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
@@ -20,7 +23,7 @@ export default function NoPermissionPage() {
           </div>
         }
         extra={
-          <Button type="primary" onClick={() => navigate('/')}>
+          <Button type="primary" onClick={() => navigate(resolveDefaultHomePath(permissions))}>
             返回首页
           </Button>
         }

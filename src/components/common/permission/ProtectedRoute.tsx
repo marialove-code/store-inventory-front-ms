@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import useAuthStore from '@/store';
+import { hasPermission } from '@/utils/permission';
 import NoPermissionPage from './NoPermissionPage';
 
 type ProtectedRouteProps = {
@@ -18,13 +19,8 @@ export default function ProtectedRoute({ children, permissionCode }: ProtectedRo
     return <Navigate to="/login" replace />;
   }
 
-  if (permissionCode) {
-    if (permissionList.includes('*:*:*')) {
-      return children;
-    }
-    if (!permissionList.includes(permissionCode)) {
-      return <NoPermissionPage />;
-    }
+  if (permissionCode && !hasPermission(permissionList, permissionCode)) {
+    return <NoPermissionPage />;
   }
 
   return children;

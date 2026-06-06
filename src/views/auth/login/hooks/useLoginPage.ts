@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { authApi } from '@/api';
 import useAuthStore from '@/store';
 import { useDocumentTitle } from '@/hooks';
+import { normalizePermissions } from '@/utils/permission';
+import { resolveDefaultHomePath } from '@/utils/permission/resolveDefaultHomePath';
 
 export type LoginPhase = 'idle' | 'loading' | 'success' | 'leaving';
 
@@ -44,15 +46,15 @@ export function useLoginPage() {
         sessionStorage.setItem('token', token);
         sessionStorage.setItem('refreshToken', refreshToken);
 
-        const permissions = user.permissions || [];
+        const permissions = normalizePermissions(user.permissions || []);
         setPermissions(permissions);
-        setCurrentUser(user);
+        setCurrentUser({ ...user, permissions });
 
         setLoginPhase('success');
         await new Promise((resolve) => setTimeout(resolve, LOGIN_SUCCESS_DELAY_MS));
         setLoginPhase('leaving');
         await new Promise((resolve) => setTimeout(resolve, PAGE_LEAVE_MS));
-        navigate('/index', { replace: true });
+        navigate(resolveDefaultHomePath(permissions), { replace: true });
       } else {
         setLoginPhase('idle');
         message.error(res.message || '登录失败');

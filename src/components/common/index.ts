@@ -1,1 +1,1 @@
-export { ProtectedRoute, NoPermissionPage } from './permission';
+export { ProtectedRoute, NoPermissionPage, DefaultHomeRedirect } from './permission';

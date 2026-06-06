@@ -56,7 +56,7 @@ export function QuickActions() {
 
           icon={<ShoppingCartOutlined />}
 
-          onClick={() => navigate('/shop/sales')}
+          onClick={() => navigate('/shop/records')}
 
         >
 
