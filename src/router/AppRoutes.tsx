@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import AuthShell from '@/views/auth/AuthShell';
 import LoginPage from '@/views/auth/login';
 import RegisterPage from '@/views/auth/register';
 import { AdminLayout } from '@/layouts';
@@ -8,8 +9,10 @@ import { adminRoutes } from './adminRoutes';
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route element={<AuthShell />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
 
       <Route
         path="/"

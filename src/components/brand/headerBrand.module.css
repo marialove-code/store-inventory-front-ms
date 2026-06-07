@@ -16,6 +16,11 @@
   line-height: 0;
 }
 
+.logo > * {
+  width: 100%;
+  height: 100%;
+}
+
 .logo img {
   width: 100%;
   height: 100%;
@@ -42,10 +47,11 @@
 }
 
 .secondary {
-  font-family: 'PingFang SC', 'Microsoft YaHei', 'Inter', sans-serif;
+  font-family: 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   color: #6b7280;
+  letter-spacing: 4px;
   line-height: 1.3;
   white-space: nowrap;
 }

@@ -1,9 +1,52 @@
-/** 登录页专属 */
+/* =====================================================
+   智联技术实验室 · 登录页（对齐设计稿）
+   ===================================================== */
 
-/* 标题：仅 font-family / font-weight */
-.loginTitleTypeface {
+.pageRoot {
+  --login-primary: #1677ff;
+  --login-primary-mid: #3b82ff;
+  --login-primary-light: #69b1ff;
+  --login-primary-pale: #eef5ff;
+  --login-bg-start: #eef5ff;
+  --login-bg-end: #f5f9ff;
+  --login-title: #111827;
+  --login-brand: #1677ff;
+  --login-text: #6b7280;
+  --login-text-muted: #6b7280;
+  --login-border: #e8ecf2;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   font-family: 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-weight: 500;
+  font-size: 14px;
+  background: var(--login-bg-end);
+  color: var(--login-title);
+  position: relative;
+  overflow: hidden;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+/* 登录 / 注册页输入框 — 覆盖 autofill 与聚焦蓝框 */
+.pageRoot :global(.ant-input:-webkit-autofill),
+.pageRoot :global(.ant-input:-webkit-autofill:hover),
+.pageRoot :global(.ant-input:-webkit-autofill:focus),
+.pageRoot :global(.ant-input-affix-wrapper input:-webkit-autofill),
+.pageRoot :global(.ant-input-affix-wrapper input:-webkit-autofill:hover),
+.pageRoot :global(.ant-input-affix-wrapper input:-webkit-autofill:focus) {
+  -webkit-text-fill-color: #6b7280 !important;
+  caret-color: #6b7280;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  transition: background-color 99999s ease-out 0s;
+}
+
+.pageRoot :global(.ant-input-affix-wrapper:has(input:-webkit-autofill)),
+.pageRoot :global(.ant-input-affix-wrapper-focused),
+.pageRoot :global(.ant-input-outlined:focus-within) {
+  background: #ffffff !important;
+  border-color: #e8ecf2 !important;
+  box-shadow: none !important;
 }
 
 .pageLeaving {
@@ -12,17 +55,497 @@
   pointer-events: none;
 }
 
-.submitSuccess,
-.submitSuccess:hover,
-.submitSuccess:focus {
-  background: #22c55e !important;
-  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35) !important;
+/* ---------- 全页背景 ---------- */
+.visualBg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bgGradient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 55% at 10% 8%, rgba(22, 119, 255, 0.12) 0%, transparent 58%),
+    radial-gradient(ellipse 60% 50% at 92% 88%, rgba(22, 119, 255, 0.06) 0%, transparent 55%),
+    linear-gradient(135deg, #eef5ff 0%, #f5f9ff 28%, #fafcff 55%, #ffffff 78%, #f8fbff 100%);
+}
+
+.circuitPattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.38;
+  background-image:
+    radial-gradient(circle at 22% 38%, rgba(22, 119, 255, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 12% 55%, rgba(22, 119, 255, 0.03) 0%, transparent 40%);
+  mask-image: radial-gradient(ellipse 42% 40% at 30% 44%, transparent 12%, black 68%);
+}
+
+.gridDots {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image: radial-gradient(rgba(22, 119, 255, 0.08) 0.5px, transparent 0.5px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(90deg, black 0%, black 55%, transparent 85%);
+}
+
+/* 线条装饰层 — Logo 区域渐隐，避免抢视觉 */
+.bgLinesFade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    ellipse 44% 40% at 30% 44%,
+    transparent 6%,
+    rgba(0, 0, 0, 0.18) 28%,
+    rgba(0, 0, 0, 0.55) 48%,
+    black 72%
+  );
+  mask-image: radial-gradient(
+    ellipse 44% 40% at 30% 44%,
+    transparent 6%,
+    rgba(0, 0, 0, 0.18) 28%,
+    rgba(0, 0, 0, 0.55) 48%,
+    black 72%
+  );
+}
+
+.hexRing {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.circuitSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.62;
+}
+
+.floatCube {
+  position: absolute;
+  border: 1px solid rgba(22, 119, 255, 0.12);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.58), rgba(238, 245, 255, 0.28));
+  backdrop-filter: blur(8px);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(22, 119, 255, 0.05);
+}
+
+/* ---------- 顶部品牌 ---------- */
+.topBar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 48px 0;
+  flex-shrink: 0;
+}
+
+.topLogo {
+  width: 32px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.topBrandName {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--login-title);
+  letter-spacing: 4px;
+}
+
+/* ---------- 主布局 ---------- */
+.mainLayout {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  padding: 12px 48px 8px;
+}
+
+/* ---------- 左侧品牌区 60% ---------- */
+.brandPanel {
+  flex: 0 0 60%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px 0 8px;
+}
+
+.brandContent {
+  width: 100%;
+  max-width: 640px;
+  text-align: center;
+}
+
+.logoWrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+  width: 100%;
+  min-height: 400px;
+}
+
+.logoFloatCubeLg,
+.logoFloatCubeSm {
+  position: absolute;
+  border: 1px solid rgba(22, 119, 255, 0.2);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(238, 245, 255, 0.48));
+  backdrop-filter: blur(6px);
+  border-radius: 6px;
+  box-shadow:
+    0 8px 24px rgba(22, 119, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.logoFloatCubeLg {
+  top: 10%;
+  right: calc(50% - 235px);
+  width: 34px;
+  height: 34px;
+}
+
+.logoFloatCubeSm {
+  bottom: 16%;
+  left: calc(50% - 230px);
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  opacity: 0.85;
+}
+
+.heroLogo {
+  position: relative;
+  z-index: 1;
+  width: 400px;
+  height: 400px;
+  filter: drop-shadow(0 12px 32px rgba(22, 119, 255, 0.1));
+}
+
+.brandTitle {
+  margin: 4px 0 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--login-brand);
+  letter-spacing: 2px;
+}
+
+.brandTitleEn {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--login-text-muted);
+  letter-spacing: 5px;
+}
+
+.brandSubtitle {
+  margin: 14px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--login-text);
+  letter-spacing: 4px;
+}
+
+/* ---------- 能力图标行 ---------- */
+.featureRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 56px;
+  margin-top: 32px;
+}
+
+.featureItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 72px;
+}
+
+.featureIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--login-primary);
+}
+
+.featureIcon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.featureLabel {
+  font-size: 13px;
+  color: var(--login-text);
+  white-space: nowrap;
+}
+
+/* ---------- 右侧登录区 40% ---------- */
+.formPanel {
+  flex: 0 0 40%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px 0 24px;
+}
+
+.formMotionWrap {
+  width: 100%;
+  max-width: 400px;
+}
+
+.formCard {
+  width: 100%;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+}
+
+.formCard :global(.ant-card-body) {
+  padding: 36px 32px 28px !important;
+}
+
+.formTitle {
+  margin: 0 0 24px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--login-title);
+  text-align: center;
+}
+
+.form :global(.ant-form-item-label > label) {
+  color: var(--login-title);
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.form :global(.ant-form-item-required::before) {
+  color: #ff4d4f !important;
+}
+
+.input:global(.ant-input-affix-wrapper),
+.input:global(.ant-input-affix-wrapper-lg) {
+  height: 44px;
+  border-radius: 8px;
+  border-color: var(--login-border);
+  padding-inline: 12px;
+  background: #fff;
+}
+
+.input:global(.ant-input-affix-wrapper:hover),
+.input:global(.ant-input-affix-wrapper-focused) {
+  border-color: var(--login-primary-mid) !important;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.08) !important;
+}
+
+.input :global(.ant-input-prefix) {
+  color: #bfbfbf;
+  margin-inline-end: 8px;
+}
+
+.submitRow {
+  margin-bottom: 8px !important;
+  margin-top: 8px !important;
+}
+
+.submitBtn:global(.ant-btn-primary) {
+  height: 44px;
+  border-radius: 8px;
+  border: none;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  background: var(--login-primary) !important;
+  box-shadow: 0 4px 16px rgba(22, 119, 255, 0.22);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.submitBtn:global(.ant-btn-primary:not(:disabled):hover) {
+  background: #1a52e6 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(22, 119, 255, 0.28);
+}
+
+.submitSuccess:global(.ant-btn-primary),
+.submitSuccess:global(.ant-btn-primary:hover),
+.submitSuccess:global(.ant-btn-primary:focus) {
+  background: #52c41a !important;
+  box-shadow: 0 4px 16px rgba(82, 196, 26, 0.28) !important;
   transform: none !important;
 }
 
-.submit:global(.ant-btn-loading) {
+.submitBtn:global(.ant-btn-loading) {
   transform: none !important;
   opacity: 0.92;
+}
+
+.formLinks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.linkMuted {
+  color: var(--login-text) !important;
+  font-size: 13px;
+}
+
+.linkMuted:hover {
+  color: var(--login-primary) !important;
+}
+
+.registerWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.linkRegister {
+  color: var(--login-primary);
+  font-weight: 500;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.linkRegister:hover {
+  color: var(--login-primary-mid);
+}
+
+/* ---------- 页脚 ---------- */
+.pageFooter {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  padding: 12px 48px 24px;
+  text-align: center;
+}
+
+.pageFooterText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #94a3b8;
+}
+
+.pageFooterText + .pageFooterText {
+  margin-top: 4px;
+}
+
+.pageFooterLink {
+  color: #94a3b8;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.pageFooterLink:hover {
+  color: var(--login-primary);
+}
+
+/* ---------- Pad 768~1199 ---------- */
+@media (max-width: 1199px) {
+  .topBar {
+    padding: 24px 32px 0;
+  }
+
+  .mainLayout {
+    padding: 8px 32px 8px;
+  }
+
+  .brandPanel {
+    flex: 0 0 55%;
+  }
+
+  .formPanel {
+    flex: 0 0 45%;
+  }
+
+  .logoWrap {
+    min-height: 300px;
+  }
+
+  .logoFloatCubeLg {
+    right: calc(50% - 175px);
+    width: 28px;
+    height: 28px;
+  }
+
+  .logoFloatCubeSm {
+    left: calc(50% - 170px);
+    width: 16px;
+    height: 16px;
+  }
+
+  .heroLogo {
+    width: 300px;
+    height: 300px;
+  }
+
+  .brandTitle {
+    font-size: 34px;
+  }
+
+  .featureRow {
+    gap: 28px;
+    margin-top: 28px;
+  }
+
+  .pageFooter {
+    padding: 10px 32px 20px;
+  }
+}
+
+/* ---------- Mobile <768 ---------- */
+@media (max-width: 767px) {
+  .topBar {
+    padding: 20px 20px 0;
+  }
+
+  .mainLayout {
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .brandPanel {
+    display: none;
+  }
+
+  .formPanel {
+    flex: none;
+    width: 100%;
+    padding: 0;
+  }
+
+  .formMotionWrap {
+    max-width: 100%;
+  }
+
+  .pageFooter {
+    padding: 12px 20px 20px;
+  }
+
+  .pageFooterText {
+    font-size: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

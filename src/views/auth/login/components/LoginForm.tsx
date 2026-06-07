@@ -16,65 +16,80 @@ type LoginFormProps = {
 };
 
 export function LoginForm({ form, loginPhase, isSubmitting, onFinish, onKeyDown }: LoginFormProps) {
+  const handleFinish = (values: Record<string, unknown>) => {
+    onFinish({
+      userName: values.userName,
+      password: values.password,
+    });
+  };
+
   return (
-    <section className={layout.formPanel} aria-label="登录">
-      <div className={layout.formCard}>
-        <h2 className={layout.pageTitle}>系统登录</h2>
-        <Form
-          form={form}
-          className={layout.form}
-          layout="vertical"
-          size="large"
-          onFinish={onFinish}
-          onKeyDown={onKeyDown}
-          disabled={isSubmitting}
-        >
-          <Form.Item
-            name="userName"
-            label="用户名"
-            rules={[{ required: true, message: '请输入用户名' }]}
-          >
-            <Input prefix={<UserOutlined />} placeholder="请输入用户名" />
-          </Form.Item>
+    <section className={`${styles.formPanel} ${layout.formPanel}`} aria-label="登录">
+      <div className={styles.formMotionWrap}>
+        <div className={layout.formCard}>
+          <h2 className={layout.pageTitle}>系统登录</h2>
 
-          <Form.Item
-            name="password"
-            label="密码"
-            rules={[{ required: true, message: '请输入密码' }]}
+          <Form
+            form={form}
+            className={layout.form}
+            layout="vertical"
+            size="large"
+            onFinish={handleFinish}
+            onKeyDown={onKeyDown}
+            disabled={isSubmitting}
+            requiredMark="optional"
           >
-            <Input.Password prefix={<LockOutlined />} placeholder="请输入密码" />
-          </Form.Item>
-
-          <Form.Item className={layout.submitRow}>
-            <Button
-              type="primary"
-              htmlType="submit"
-              block
-              loading={loginPhase === 'loading'}
-              disabled={loginPhase === 'success' || loginPhase === 'leaving'}
-              icon={loginPhase === 'success' ? <CheckOutlined /> : undefined}
-              className={`${layout.submit} ${loginPhase === 'success' ? styles.submitSuccess : ''}`}
+            <Form.Item
+              name="userName"
+              label="用户名"
+              rules={[{ required: true, message: '请输入用户名' }]}
             >
-              {loginPhase === 'loading'
-                ? '正在验证'
-                : loginPhase === 'success'
-                  ? '登录成功'
-                  : '登录'}
-            </Button>
-          </Form.Item>
+              <Input prefix={<UserOutlined />} placeholder="请输入用户名" autoComplete="username" allowClear />
+            </Form.Item>
 
-          <div className={layout.links}>
-            <TypographyLink className={layout.linkMuted} href="#">
-              忘记密码？
-            </TypographyLink>
-            <span className={layout.linkRight}>
-              <Text className={layout.linkMuted}>还没有账号？</Text>{' '}
-              <Link to="/register" className={layout.linkRegister}>
-                立即注册
-              </Link>
-            </span>
-          </div>
-        </Form>
+            <Form.Item
+              name="password"
+              label="密码"
+              rules={[{ required: true, message: '请输入密码' }]}
+            >
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder="请输入密码"
+                autoComplete="current-password"
+              />
+            </Form.Item>
+
+            <Form.Item className={layout.submitRow}>
+              <Button
+                type="primary"
+                htmlType="submit"
+                block
+                loading={loginPhase === 'loading'}
+                disabled={loginPhase === 'success' || loginPhase === 'leaving'}
+                icon={loginPhase === 'success' ? <CheckOutlined /> : undefined}
+                className={`${layout.submit} ${loginPhase === 'success' ? styles.submitSuccess : ''}`}
+              >
+                {loginPhase === 'loading'
+                  ? '正在验证'
+                  : loginPhase === 'success'
+                    ? '登录成功'
+                    : '登录'}
+              </Button>
+            </Form.Item>
+
+            <div className={layout.links}>
+              <TypographyLink className={layout.linkMuted} href="#">
+                忘记密码？
+              </TypographyLink>
+              <span>
+                <Text className={layout.linkMuted}>还没有账号？</Text>{' '}
+                <Link to="/register" className={layout.linkRegister}>
+                  立即注册
+                </Link>
+              </span>
+            </div>
+          </Form>
+        </div>
       </div>
     </section>
   );

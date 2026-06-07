@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" fill="none">
+  <defs>
+    <linearGradient id="hex" x1="74" y1="52" x2="206" y2="204" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69B1FF"/>
+      <stop offset="0.38" stop-color="#5EA8FF"/>
+      <stop offset="0.72" stop-color="#3B82FF"/>
+      <stop offset="1" stop-color="#1677FF"/>
+    </linearGradient>
+    <radialGradient id="hexLight" cx="70%" cy="35%" r="58%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#E8F3FF" stop-opacity="0.5"/>
+      <stop offset="0.45" stop-color="#B8DAFF" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#3B82FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0.12" y1="0" x2="0.88" y2="1">
+      <stop stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="120" y1="100" x2="160" y2="158" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#EFF6FF"/>
+      <stop offset="1" stop-color="#BFDBFE"/>
+    </linearGradient>
+    <clipPath id="hexClip">
+      <polygon points="140,52 205.8,90 205.8,166 140,204 74.2,166 74.2,90"/>
+    </clipPath>
+  </defs>
+  <polygon points="140,34 221.4,82 221.4,174 140,222 58.6,174 58.6,82" stroke="rgba(22,119,255,0.22)" stroke-width="1.2" fill="rgba(22,119,255,0.04)"/>
+  <g clip-path="url(#hexClip)">
+    <polygon points="140,52 205.8,90 205.8,166 140,204 74.2,166 74.2,90" fill="url(#hex)"/>
+    <polygon points="140,52 205.8,90 205.8,166 140,204 74.2,166 74.2,90" fill="url(#hexLight)"/>
+    <polygon points="140,52 205.8,90 205.8,166 140,204 74.2,166 74.2,90" fill="url(#sheen)"/>
+    <text x="140" y="129" dx="1" text-anchor="middle" dominant-baseline="central" fill="rgba(15,23,42,0.28)" font-size="28" font-weight="700" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" letter-spacing="2">ZL</text>
+    <text x="140" y="127" dx="1" text-anchor="middle" dominant-baseline="central" fill="url(#textGrad)" stroke="rgba(255,255,255,0.32)" stroke-width="0.7" paint-order="stroke fill" font-size="28" font-weight="700" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" letter-spacing="2">ZL</text>
+  </g>
+  <polygon points="140,52 205.8,90 205.8,166 140,204 74.2,166 74.2,90" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+</svg>

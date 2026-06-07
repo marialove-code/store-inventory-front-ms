@@ -1,11 +1,5 @@
 /** 注册页专属样式（布局见 authPageLayout.module.css） */
 
-/* 注册页标题字体 */
-.registerTitleFont {
-  font-family: 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-weight: 500;
-}
-
 .pageTitle {
   margin: 0 0 8px;
 }
@@ -13,11 +7,11 @@
 .pageDesc {
   margin: 0 0 28px;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.6;
-  letter-spacing: 0.01em;
+  letter-spacing: 2px;
   text-align: center;
-  color: var(--text-muted);
+  color: #6b7280;
 }
 
 .formCardRegister {

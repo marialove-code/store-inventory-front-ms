@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button, Form, Input, Typography } from 'antd';
 import { UserOutlined, LockOutlined, MobileOutlined } from '@ant-design/icons';
 import layout from '@/assets/styles/auth/authPageLayout.module.css';
+import shell from '../../login/styles.module.css';
 import type { RegisterFormValues } from '../hooks/useRegisterPage';
 import styles from '../styles.module.css';
 
@@ -14,7 +15,7 @@ type RegisterFormProps = {
 
 export function RegisterForm({ form, onFinish }: RegisterFormProps) {
   return (
-    <section className={layout.formPanel} aria-label="注册">
+    <section className={`${shell.formPanel} ${layout.formPanel}`} aria-label="注册">
       <div className={`${layout.formCard} ${styles.formCardRegister}`}>
         <h2 className={`${layout.pageTitle} ${styles.pageTitle}`}>创建账号</h2>
         <p className={styles.pageDesc}>填写以下信息完成注册</p>
