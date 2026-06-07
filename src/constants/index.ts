@@ -12,5 +12,14 @@ export {
   ADMIN_TEXT_MUTED,
   SAAS_CARD_STYLE,
 } from './adminTheme';
-export { APP_TITLE, APP_COPYRIGHT_YEAR, APP_ICP_NO, APP_ICP_URL, resolveDocumentTitle } from './appTitle';
+export {
+  APP_TITLE,
+  APP_NAME_EN,
+  APP_SLOGAN,
+  APP_FOOTER_NOTE,
+  APP_COPYRIGHT_YEAR,
+  APP_ICP_NO,
+  APP_ICP_URL,
+  resolveDocumentTitle,
+} from './appTitle';
 export { PERMISSIONS } from './permissions';

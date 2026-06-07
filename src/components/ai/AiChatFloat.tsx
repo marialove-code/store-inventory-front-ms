@@ -31,7 +31,7 @@ export default function AiChatFloat() {
                 </div>
                 <div>
                   <Text className={styles.panelTitle}>{ASSISTANT_NAME}</Text>
-                  <Text className={styles.panelSubtitle}>SCM 智能客服 · 演示</Text>
+                  <Text className={styles.panelSubtitle}>Zhilink Lab 智能客服 · 演示</Text>
                 </div>
               </div>
               <button

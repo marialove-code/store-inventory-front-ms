@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { APP_TITLE } from '@/constants';
 import { LogoCubeGraphic } from './LogoCubeGraphic';
 import { LOGO_CUBE_VIEWBOX } from './logoConstants';
 import logoStyles from './logoAnimated.module.css';
@@ -19,7 +20,7 @@ export default function LogoMainAnimated({ className }: LogoMainAnimatedProps) {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="智联数贸平台"
+        aria-label={APP_TITLE}
       >
         <LogoCubeGraphic idPrefix={p} variant="default" withPulse showSceneDecor />
       </svg>

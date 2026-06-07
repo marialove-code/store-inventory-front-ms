@@ -1,4 +1,4 @@
-import { APP_COPYRIGHT_YEAR, APP_ICP_NO, APP_ICP_URL, APP_TITLE } from '@/constants';
+import { APP_COPYRIGHT_YEAR, APP_FOOTER_NOTE, APP_ICP_NO, APP_ICP_URL, APP_SLOGAN, APP_TITLE } from '@/constants';
 import layout from '@/assets/styles/auth/authPageLayout.module.css';
 import topBarStyles from '@/assets/styles/auth/authTopBar.module.css';
 import brand from '@/assets/styles/auth/authBranding.module.css';
@@ -20,7 +20,7 @@ export default function LoginPage() {
       <header className={topBarStyles.topBar}>
         <BrandLogo variant="mark" className={topBarStyles.topLogoImg} />
         <span className={`${brand.brandFont} ${brand.header} ${styles.loginTitleTypeface}`}>
-          智联数贸平台
+          {APP_TITLE}
         </span>
       </header>
 
@@ -30,9 +30,9 @@ export default function LoginPage() {
             <BrandLogo variant="main" className={layout.mainLogoImg} />
             <div className={layout.brandText}>
               <h1 className={`${brand.brandFont} ${brand.hero} ${styles.loginTitleTypeface}`}>
-                智联数贸平台
+                {APP_TITLE}
               </h1>
-              <p className={brand.slogan}>智慧互联 · 数贸赋能</p>
+              <p className={brand.slogan}>{APP_SLOGAN}</p>
             </div>
           </div>
         </section>
@@ -48,7 +48,9 @@ export default function LoginPage() {
 
       <footer className={layout.pageFooter}>
         <p className={layout.pageFooterText}>
-          © {APP_COPYRIGHT_YEAR} {APP_TITLE} 版权所有 |{' '}
+          © {APP_COPYRIGHT_YEAR} {APP_TITLE} 版权所有
+          <br />
+          {APP_FOOTER_NOTE} |{' '}
           <a
             href={APP_ICP_URL}
             target="_blank"
