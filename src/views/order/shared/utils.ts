@@ -19,7 +19,7 @@ export function formatAmount(amount: number) {
 }
 
 /**
- * 统一为后端状态码字符串 '0'~'4'
+ * 统一为后端状态码字符串 '0'~'6'
  * 兼容 orderStatus 数字、旧英文码、statusName 中文
  */
 export function normalizeOrderStatus(raw: unknown, statusName?: string): string {
@@ -32,18 +32,26 @@ export function normalizeOrderStatus(raw: unknown, statusName?: string): string 
     '2': '2',
     '3': '3',
     '4': '4',
+    '5': '5',
+    '6': '6',
     PENDING_PAY: '0',
     PENDING_SHIP: '1',
     PAID: '1',
     SHIPPED: '2',
+    RECEIVED: '3',
     COMPLETED: '3',
-    CANCELLED: '4',
+    REFUNDING: '4',
+    REFUND_COMPLETED: '5',
+    CANCELLED: '6',
     待支付: '0',
     待发货: '1',
     已支付: '1',
     已发货: '2',
+    已收货: '3',
     已完成: '3',
-    已取消: '4',
+    退款中: '4',
+    退款完成: '5',
+    已取消: '6',
   };
 
   if (map[code] !== undefined) return map[code];
@@ -114,11 +122,11 @@ export function canRefundAudit(refundStatus: string) {
   return refundStatus === String(REFUND_STATUS_VALUE.PENDING);
 }
 
-/** 待发货、已发货、已完成：可发起退款 */
+/** 待发货、已发货、已收货：可发起退款 */
 export function canOrderRefund(orderStatus: string) {
   return (
     orderStatus === String(ORDER_STATUS_VALUE.PENDING_SHIP) ||
     orderStatus === String(ORDER_STATUS_VALUE.SHIPPED) ||
-    orderStatus === String(ORDER_STATUS_VALUE.COMPLETED)
+    orderStatus === String(ORDER_STATUS_VALUE.RECEIVED)
   );
 }

@@ -193,7 +193,7 @@ export function useOrderListPage() {
   const handleConfirmReceive = (record: OrderItem) => {
     Modal.confirm({
       title: '确认收货',
-      content: `确定将订单「${record.orderNo}」标记为已完成吗？`,
+      content: `确定将订单「${record.orderNo}」标记为已收货吗？`,
       onOk: async () => {
         try {
           await orderListApi.confirmReceive(record.id);

@@ -1,23 +1,29 @@
 /**
  * 后端订单状态枚举
- * 0-待支付 1-待发货 2-已发货 3-已完成 4-已取消
+ * 0-待支付 1-待发货 2-已发货 3-已收货 4-退款中 5-退款完成 6-已取消
  */
 export const ORDER_STATUS_VALUE = {
   PENDING_PAY: 0,
   PENDING_SHIP: 1,
   SHIPPED: 2,
-  COMPLETED: 3,
-  CANCELLED: 4,
+  RECEIVED: 3,
+  REFUNDING: 4,
+  REFUND_COMPLETED: 5,
+  CANCELLED: 6,
 } as const;
 
-/** @deprecated 请使用 ORDER_STATUS_VALUE 数字；保留别名便于发货 Mock 等兼容 */
+/** @deprecated 请使用 ORDER_STATUS_VALUE 数字；保留别名便于 Mock 等兼容 */
 export const ORDER_STATUS = {
   PENDING_PAY: String(ORDER_STATUS_VALUE.PENDING_PAY),
   PENDING_SHIP: String(ORDER_STATUS_VALUE.PENDING_SHIP),
   /** @deprecated 请使用 PENDING_SHIP */
   PAID: String(ORDER_STATUS_VALUE.PENDING_SHIP),
   SHIPPED: String(ORDER_STATUS_VALUE.SHIPPED),
-  COMPLETED: String(ORDER_STATUS_VALUE.COMPLETED),
+  RECEIVED: String(ORDER_STATUS_VALUE.RECEIVED),
+  /** @deprecated 请使用 RECEIVED */
+  COMPLETED: String(ORDER_STATUS_VALUE.RECEIVED),
+  REFUNDING: String(ORDER_STATUS_VALUE.REFUNDING),
+  REFUND_COMPLETED: String(ORDER_STATUS_VALUE.REFUND_COMPLETED),
   CANCELLED: String(ORDER_STATUS_VALUE.CANCELLED),
 } as const;
 
@@ -26,7 +32,9 @@ export const ORDER_STATUS_OPTIONS = [
   { label: '待支付', value: ORDER_STATUS_VALUE.PENDING_PAY },
   { label: '待发货', value: ORDER_STATUS_VALUE.PENDING_SHIP },
   { label: '已发货', value: ORDER_STATUS_VALUE.SHIPPED },
-  { label: '已完成', value: ORDER_STATUS_VALUE.COMPLETED },
+  { label: '已收货', value: ORDER_STATUS_VALUE.RECEIVED },
+  { label: '退款中', value: ORDER_STATUS_VALUE.REFUNDING },
+  { label: '退款完成', value: ORDER_STATUS_VALUE.REFUND_COMPLETED },
   { label: '已取消', value: ORDER_STATUS_VALUE.CANCELLED },
 ];
 
@@ -34,13 +42,18 @@ export const ORDER_STATUS_MAP: Record<string, { text: string; color: string }> =
   '0': { text: '待支付', color: 'default' },
   '1': { text: '待发货', color: 'processing' },
   '2': { text: '已发货', color: 'success' },
-  '3': { text: '已完成', color: 'success' },
-  '4': { text: '已取消', color: 'error' },
+  '3': { text: '已收货', color: 'success' },
+  '4': { text: '退款中', color: 'warning' },
+  '5': { text: '退款完成', color: 'default' },
+  '6': { text: '已取消', color: 'error' },
   PENDING_PAY: { text: '待支付', color: 'default' },
   PENDING_SHIP: { text: '待发货', color: 'processing' },
   PAID: { text: '待发货', color: 'processing' },
   SHIPPED: { text: '已发货', color: 'success' },
-  COMPLETED: { text: '已完成', color: 'success' },
+  RECEIVED: { text: '已收货', color: 'success' },
+  COMPLETED: { text: '已收货', color: 'success' },
+  REFUNDING: { text: '退款中', color: 'warning' },
+  REFUND_COMPLETED: { text: '退款完成', color: 'default' },
   CANCELLED: { text: '已取消', color: 'error' },
 };
 
