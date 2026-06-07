@@ -2,11 +2,13 @@ import type { DataNode } from 'antd/es/tree';
 import type { Dayjs } from 'dayjs';
 import type { ProfileFormInitialValues } from '@/contexts';
 import type { LoginLogItem, OperLogItem, ProfileBasicInfo } from './types';
+import { resolveUploadUrl } from '@/utils/common';
 
 /** 基础信息卡片头像地址：无有效地址时返回 undefined，由组件展示浅灰默认头像 */
 export function getProfileAvatarSrc(avatar?: string | null): string | undefined {
   const src = avatar?.trim();
-  return src || undefined;
+  if (!src) return undefined;
+  return resolveUploadUrl(src) ?? src;
 }
 
 /** 统计菜单树叶子节点数量（用于展示，不新增数据字段） */

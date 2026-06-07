@@ -1,4 +1,5 @@
 import type { BrandOption, CategoryTreeNode, Product } from './types';
+import { normalizeUploadPathForApi } from '@/utils/common';
 
 export const numOrUndef = (v: unknown): number | undefined =>
   v != null && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : undefined;
@@ -84,9 +85,12 @@ export const buildProductPayload = (
   imageUrls: string[],
   isEdit = false
 ) => ({
-  mainImage: imageUrls[0] || undefined,
+  mainImage: imageUrls[0] ? normalizeUploadPathForApi(imageUrls[0]) : undefined,
   /** 后端入库时可序列化为 TEXT；若接口要求字符串可改为 JSON.stringify(imageUrls) */
-  images: imageUrls.length > 0 ? imageUrls : undefined,
+  images:
+    imageUrls.length > 0
+      ? imageUrls.map(normalizeUploadPathForApi).filter(Boolean)
+      : undefined,
   productName: values.productName,
   specModel: values.specModel,
   productCode: values.productCode,

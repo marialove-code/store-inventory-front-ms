@@ -5,6 +5,7 @@ import type { UploadFile, UploadProps } from 'antd';
 import { goodsProductApi, goodsBrandApi, goodsCategoryApi, notifyApiError } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
+import { resolveUploadUrl } from '@/utils/common';
 import { parseFilenameFromDisposition, saveBlobAsFile, tryParseBlobError } from '@/utils/common';
 import { IMG_MAX_SIZE } from '../constants';
 import type { Product, CategoryTreeNode, BrandOption, ProductSearchParams } from '../types';
@@ -179,7 +180,7 @@ export function useProductPage() {
         uid: `${i}`,
         name: `image-${i}`,
         status: 'done',
-        url,
+        url: resolveUploadUrl(url) || url,
       }))
     );
     setModalVisible(true);

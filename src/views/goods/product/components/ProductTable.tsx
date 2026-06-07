@@ -4,6 +4,7 @@ import type { ColumnsType, TableProps } from 'antd/es/table';
 import { EditOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
 import type { Product } from '../types';
 import { formatMoney, calcGrossMargin, getProductImageList } from '../utils';
+import { resolveUploadUrls } from '@/utils/common';
 import styles from '../styles.module.css';
 
 export interface ProductTableProps {
@@ -45,7 +46,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
       width: 88,
       fixed: 'left',
       render: (_, record) => {
-        const imageList = getProductImageList(record);
+        const imageList = resolveUploadUrls(getProductImageList(record));
         if (imageList.length === 0) return '-';
         return (
           <Image.PreviewGroup items={imageList}>

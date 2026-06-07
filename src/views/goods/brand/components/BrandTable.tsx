@@ -2,6 +2,7 @@ import { Button, Image, Space, Switch, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { EditOutlined } from '@ant-design/icons';
 import type { ProductBrand } from '../types';
+import { resolveUploadUrl } from '@/utils/common';
 
 interface BrandTableProps {
   brands: ProductBrand[];
@@ -48,7 +49,7 @@ export function BrandTable({
       width: 80,
       render: (url: string) =>
         url ? (
-          <Image src={url} alt="logo" width={40} height={40} style={{ objectFit: 'contain' }} />
+          <Image src={resolveUploadUrl(url)} alt="logo" width={40} height={40} style={{ objectFit: 'contain' }} />
         ) : (
           '-'
         ),

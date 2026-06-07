@@ -14,6 +14,7 @@ import {
 import type { FormInstance } from 'antd';
 import type { UploadFile, UploadProps } from 'antd';
 import { IMG_ACCEPT, PRODUCT_UNIT_OPTIONS } from '../constants';
+import { resolveUploadUrl } from '@/utils/common';
 import type { Product, CategoryTreeNode, BrandOption } from '../types';
 import styles from '../styles.module.css';
 
@@ -67,7 +68,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
             setFileList(
               fl.map((f) => ({
                 ...f,
-                url: f.url || (f.response as string),
+                url: resolveUploadUrl(String(f.url || f.response || '')) || f.url || (f.response as string),
               }))
             );
           }}

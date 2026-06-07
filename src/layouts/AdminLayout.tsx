@@ -36,6 +36,7 @@ import ImgCrop from 'antd-img-crop';
 import { APP_TITLE } from '@/constants';
 import useAuthStore from '@/store';
 import { normalizePermissions } from '@/utils/permission';
+import { resolveUploadUrl } from '@/utils/common';
 import styles from './AdminLayout.module.css';
 import { authApi, menuApi, notifyApiError, userApi } from '@/api';
 import { LoginUserContext, ProfileModalContext, type ProfileFormInitialValues } from '@/contexts';
@@ -310,7 +311,11 @@ export default function AdminLayout() {
                 size={32}
                 className={styles.headerAvatar}
                 icon={<UserOutlined />}
-                src={loginUser?.avatar ? `${loginUser.avatar}?t=${Date.now()}` : undefined}
+                src={
+                  loginUser?.avatar
+                    ? `${resolveUploadUrl(loginUser.avatar) ?? loginUser.avatar}?t=${Date.now()}`
+                    : undefined
+                }
               />
               <span className={styles.userName}>{displayName}</span>
             </div>
@@ -398,7 +403,7 @@ export default function AdminLayout() {
                     {avatarUrl ? (
                       <>
                         {/* ====================== 修复 3：去掉 /api + baseUrl ====================== */}
-                        <img src={avatarUrl} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        <img src={resolveUploadUrl(avatarUrl) ?? avatarUrl} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         <div className={styles.avatarMask} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.38)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', opacity: 0, transition: 'opacity 0.25s ease', borderRadius: '50%' }}>
                           <UploadOutlined style={{ fontSize: 26, marginBottom: 6 }} />
                           <div style={{ fontSize: 13, fontWeight: 500 }}>更换头像</div>

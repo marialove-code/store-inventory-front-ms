@@ -3,6 +3,7 @@ import { UploadOutlined } from '@ant-design/icons';
 import type { FormInstance } from 'antd';
 import type { UploadProps } from 'antd';
 import { LOGO_ACCEPT } from '../types';
+import { resolveUploadUrl } from '@/utils/common';
 import styles from '../styles.module.css';
 
 interface BrandFormModalProps {
@@ -49,7 +50,7 @@ export function BrandFormModal({
           >
             <div className={styles.logoUploadBox}>
               {logoUrl ? (
-                <img src={logoUrl} alt="logo" className={styles.logoPreview} />
+                <img src={resolveUploadUrl(logoUrl) ?? logoUrl} alt="logo" className={styles.logoPreview} />
               ) : (
                 <>
                   <UploadOutlined className={styles.logoPlaceholderIcon} />
