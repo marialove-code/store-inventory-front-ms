@@ -13,7 +13,7 @@ import {
 } from 'antd';
 import type { FormInstance } from 'antd';
 import type { UploadFile, UploadProps } from 'antd';
-import { IMG_ACCEPT } from '../constants';
+import { IMG_ACCEPT, PRODUCT_UNIT_OPTIONS } from '../constants';
 import type { Product, CategoryTreeNode, BrandOption } from '../types';
 import styles from '../styles.module.css';
 
@@ -90,7 +90,13 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({
         </Col>
         <Col span={12}>
           <Form.Item name="unit" label="单位">
-            <Input placeholder="如：件、箱、kg" />
+            <Select
+              placeholder="请选择单位"
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              options={PRODUCT_UNIT_OPTIONS}
+            />
           </Form.Item>
         </Col>
       </Row>

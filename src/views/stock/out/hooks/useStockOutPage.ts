@@ -11,7 +11,6 @@ import { normalizeOutbound } from '../utils';
 export function useStockOutPage() {
   const canList = usePermission(PERMISSIONS.STOCK_OUTBOUND.LIST);
   const canAdd = usePermission(PERMISSIONS.STOCK_OUTBOUND.ADD);
-  const canDetail = usePermission(PERMISSIONS.STOCK_OUTBOUND.DETAIL);
 
   const [list, setList] = useState<StockOutboundItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -125,7 +124,6 @@ export function useStockOutPage() {
   return {
     canList,
     canAdd,
-    canDetail,
     list,
     loading,
     searchParams,

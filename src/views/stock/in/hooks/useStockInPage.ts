@@ -14,7 +14,6 @@ export function useStockInPage() {
   const location = useLocation();
   const canList = usePermission(PERMISSIONS.STOCK_RECEIPT.LIST);
   const canAdd = usePermission(PERMISSIONS.STOCK_RECEIPT.ADD);
-  const canDetail = usePermission(PERMISSIONS.STOCK_RECEIPT.DETAIL);
 
   const [list, setList] = useState<StockReceiptItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -157,7 +156,6 @@ export function useStockInPage() {
   return {
     canList,
     canAdd,
-    canDetail,
     list,
     loading,
     searchParams,

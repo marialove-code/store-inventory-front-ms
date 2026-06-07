@@ -26,7 +26,6 @@ const StockListPage: React.FC = () => {
         loading={page.loading}
         pagination={page.pagination}
         canEdit={page.canEdit}
-        canDetail={page.canDetail}
         onPageChange={page.handleTableChange}
         onEditThreshold={page.handleEditThreshold}
         onViewDetail={page.handleViewDetail}

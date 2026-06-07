@@ -85,27 +85,22 @@ export const PERMISSIONS = {
   STOCK_LIST: {
     LIST: 'inventory:stock:list',
     EDIT: 'inventory:stock:edit',
-    DETAIL: 'inventory:stock:detail',
   },
   STOCK_RECEIPT: {
     LIST: 'inventory:stockin:list',
     ADD: 'inventory:stockin:add',
-    DETAIL: 'inventory:stockin:detail',
   },
   STOCK_OUTBOUND: {
     LIST: 'inventory:stockout:list',
     ADD: 'inventory:stockout:add',
-    DETAIL: 'inventory:stockout:detail',
   },
   STOCK_WARN: {
     LIST: 'inventory:warn:list',
     EDIT: 'inventory:warn:edit',
-    DETAIL: 'inventory:warn:detail',
     RECEIPT: 'inventory:warn:receipt',
   },
   STOCK_FLOW: {
     LIST: 'inventory:flow:list',
-    DETAIL: 'inventory:flow:detail',
     EXPORT: 'inventory:flow:export',
   },
   /** 订单管理 */

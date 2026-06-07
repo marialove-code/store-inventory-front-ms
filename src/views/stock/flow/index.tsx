@@ -25,7 +25,6 @@ const StockFlowPage: React.FC = () => {
         list={page.list}
         loading={page.loading}
         pagination={page.pagination}
-        canDetail={page.canDetail}
         onPageChange={page.handleTableChange}
         onViewDetail={page.handleViewDetail}
       />

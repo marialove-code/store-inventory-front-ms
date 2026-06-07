@@ -12,7 +12,6 @@ export function useStockWarnPage() {
   const navigate = useNavigate();
   const canList = usePermission(PERMISSIONS.STOCK_WARN.LIST);
   const canEdit = usePermission(PERMISSIONS.STOCK_WARN.EDIT);
-  const canDetail = usePermission(PERMISSIONS.STOCK_WARN.DETAIL);
   const canReceipt = usePermission(PERMISSIONS.STOCK_WARN.RECEIPT);
 
   const [list, setList] = useState<StockWarnItem[]>([]);
@@ -111,7 +110,6 @@ export function useStockWarnPage() {
   return {
     canList,
     canEdit,
-    canDetail,
     canReceipt,
     list,
     loading,

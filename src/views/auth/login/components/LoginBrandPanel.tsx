@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { APP_TITLE } from '@/constants';
+import { APP_TITLE, APP_NAME_EN, APP_SLOGAN } from '@/constants';
 import styles from '../styles.module.css';
 import { LoginAiLogo } from './LoginAiLogo';
 import { LoginFeatureRow } from './LoginFeatureRow';
@@ -45,11 +45,11 @@ export function LoginBrandPanel() {
         </motion.h1>
 
         <motion.p className={styles.brandTitleEn} custom={1} initial="hidden" animate="show" variants={fadeUp}>
-          ZHILIAN TECHNOLOGY LAB
+          {APP_NAME_EN}
         </motion.p>
 
         <motion.p className={styles.brandSubtitle} custom={2} initial="hidden" animate="show" variants={fadeUp}>
-          探索 · 实践 · 创新
+          {APP_SLOGAN}
         </motion.p>
 
         <motion.div custom={3} initial="hidden" animate="show" variants={fadeUp}>

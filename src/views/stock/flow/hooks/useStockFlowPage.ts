@@ -11,7 +11,6 @@ import { normalizeFlow } from '../utils';
 
 export function useStockFlowPage() {
   const canList = usePermission(PERMISSIONS.STOCK_FLOW.LIST);
-  const canDetail = usePermission(PERMISSIONS.STOCK_FLOW.DETAIL);
   const canExport = usePermission(PERMISSIONS.STOCK_FLOW.EXPORT);
 
   const [list, setList] = useState<StockFlowItem[]>([]);
@@ -99,7 +98,6 @@ export function useStockFlowPage() {
 
   return {
     canList,
-    canDetail,
     canExport,
     list,
     loading,

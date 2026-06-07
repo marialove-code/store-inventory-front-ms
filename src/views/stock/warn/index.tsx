@@ -28,7 +28,6 @@ const StockWarnPage: React.FC = () => {
         pagination={page.pagination}
         canEdit={page.canEdit}
         canReceipt={page.canReceipt}
-        canDetail={page.canDetail}
         onPageChange={page.handleTableChange}
         onEditThreshold={page.handleEditThreshold}
         onGoReceipt={page.handleGoReceipt}

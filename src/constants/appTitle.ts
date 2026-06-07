@@ -1,11 +1,11 @@
 /** 浏览器标签页 / 站点统一标题 */
-export const APP_TITLE = '智联技术实验室';
+export const APP_TITLE = '半只兔子的开发日记';
 
 /** 英文品牌名 */
-export const APP_NAME_EN = 'Zhilink Lab';
+export const APP_NAME_EN = 'Half Rabbit Diary';
 
 /** 品牌标语（登录 / 注册页） */
-export const APP_SLOGAN = '个人开发学习 · 项目实践平台';
+export const APP_SLOGAN = '记录 · 实践 · 成长';
 
 /** 页脚说明文案 */
 export const APP_FOOTER_NOTE = '个人开发学习与技术研究使用';
@@ -16,6 +16,9 @@ export const APP_ICP_URL = 'https://beian.miit.gov.cn/';
 
 /** 版权年份 */
 export const APP_COPYRIGHT_YEAR = 2026;
+
+/** AI 助手名称 */
+export const APP_ASSISTANT_NAME = '兔子小助手';
 
 /** 全站页面标题（统一为站点名） */
 export function resolveDocumentTitle(): string {

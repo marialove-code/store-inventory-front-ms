@@ -10,7 +10,6 @@ import { normalizeStockList } from '../utils';
 export function useStockListPage() {
   const canList = usePermission(PERMISSIONS.STOCK_LIST.LIST);
   const canEdit = usePermission(PERMISSIONS.STOCK_LIST.EDIT);
-  const canDetail = usePermission(PERMISSIONS.STOCK_LIST.DETAIL);
 
   const [list, setList] = useState<StockListItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -104,7 +103,6 @@ export function useStockListPage() {
   return {
     canList,
     canEdit,
-    canDetail,
     list,
     loading,
     searchParams,

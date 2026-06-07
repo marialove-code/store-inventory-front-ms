@@ -1,13 +1,12 @@
 import { Button, Input, Typography } from 'antd';
 import { DownOutlined, SendOutlined } from '@ant-design/icons';
+import { APP_ASSISTANT_NAME, APP_TITLE } from '@/constants';
 import { AssistantAvatar } from './AssistantAvatar';
 import { useAiChat } from './hooks/useAiChat';
 import { useAiChatPanel } from './hooks/useAiChatPanel';
 import styles from './AiChatFloat.module.css';
 
 const { Text } = Typography;
-
-const ASSISTANT_NAME = '智联小助手';
 
 /** 全局悬浮 AI 客服（mock 对话） */
 export default function AiChatFloat() {
@@ -20,7 +19,7 @@ export default function AiChatFloat() {
         <div
           className={`${styles.panelWrap} ${panel.panelActive ? styles.panelWrapVisible : ''}`}
           role="dialog"
-          aria-label={ASSISTANT_NAME}
+          aria-label={APP_ASSISTANT_NAME}
           aria-hidden={!panel.open}
         >
           <div className={styles.panel}>
@@ -30,8 +29,8 @@ export default function AiChatFloat() {
                   <AssistantAvatar size={32} />
                 </div>
                 <div>
-                  <Text className={styles.panelTitle}>{ASSISTANT_NAME}</Text>
-                  <Text className={styles.panelSubtitle}>Zhilink Lab 智能客服 · 演示</Text>
+                  <Text className={styles.panelTitle}>{APP_ASSISTANT_NAME}</Text>
+                  <Text className={styles.panelSubtitle}>{APP_TITLE} · 智能助手演示</Text>
                 </div>
               </div>
               <button
@@ -86,7 +85,7 @@ export default function AiChatFloat() {
 
             <div className={styles.inputRow}>
               <Input
-                placeholder="问智联小助手：如何查看库存？"
+                placeholder={`问${APP_ASSISTANT_NAME}：如何查看库存？`}
                 value={chat.input}
                 onChange={(e) => chat.setInput(e.target.value)}
                 onPressEnter={() => chat.sendMessage(chat.input)}
@@ -105,13 +104,13 @@ export default function AiChatFloat() {
       <div className={styles.launcherWrap}>
         {!panel.open && (
           <span className={styles.launcherHint} aria-hidden>
-            {ASSISTANT_NAME}
+            {APP_ASSISTANT_NAME}
           </span>
         )}
         <button
           type="button"
           className={`${styles.launchBtn} ${panel.open ? styles.launchBtnOpen : ''}`}
-          aria-label={panel.open ? `收起${ASSISTANT_NAME}` : `打开${ASSISTANT_NAME}`}
+          aria-label={panel.open ? `收起${APP_ASSISTANT_NAME}` : `打开${APP_ASSISTANT_NAME}`}
           aria-expanded={panel.open}
           onClick={panel.togglePanel}
         >

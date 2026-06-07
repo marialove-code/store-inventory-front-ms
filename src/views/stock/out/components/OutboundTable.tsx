@@ -7,7 +7,6 @@ interface OutboundTableProps {
   list: StockOutboundItem[];
   loading: boolean;
   pagination: { current: number; pageSize: number; total: number };
-  canDetail: boolean;
   onPageChange: (page: number, pageSize: number) => void;
   onViewDetail: (record: StockOutboundItem) => void;
 }
@@ -16,7 +15,6 @@ export function OutboundTable({
   list,
   loading,
   pagination,
-  canDetail,
   onPageChange,
   onViewDetail,
 }: OutboundTableProps) {
@@ -38,12 +36,11 @@ export function OutboundTable({
       key: 'action',
       width: 100,
       fixed: 'right',
-      render: (_, record) =>
-        canDetail ? (
+      render: (_, record) => (
           <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
             详情
           </Button>
-        ) : null,
+        ),
     },
   ];
 

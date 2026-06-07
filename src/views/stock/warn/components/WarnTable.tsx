@@ -10,7 +10,6 @@ interface WarnTableProps {
   pagination: { current: number; pageSize: number; total: number };
   canEdit: boolean;
   canReceipt: boolean;
-  canDetail: boolean;
   onPageChange: (page: number, pageSize: number) => void;
   onEditThreshold: (record: StockWarnItem) => void;
   onGoReceipt: (record: StockWarnItem) => void;
@@ -23,7 +22,6 @@ export function WarnTable({
   pagination,
   canEdit,
   canReceipt,
-  canDetail,
   onPageChange,
   onEditThreshold,
   onGoReceipt,
@@ -78,11 +76,9 @@ export function WarnTable({
               补货
             </Button>
           )}
-          {canDetail && (
-            <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
-              详情
-            </Button>
-          )}
+          <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
+            详情
+          </Button>
         </Space>
       ),
     },

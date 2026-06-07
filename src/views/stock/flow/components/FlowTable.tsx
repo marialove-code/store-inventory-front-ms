@@ -8,7 +8,6 @@ interface FlowTableProps {
   list: StockFlowItem[];
   loading: boolean;
   pagination: { current: number; pageSize: number; total: number };
-  canDetail: boolean;
   onPageChange: (page: number, pageSize: number) => void;
   onViewDetail: (record: StockFlowItem) => void;
 }
@@ -17,7 +16,6 @@ export function FlowTable({
   list,
   loading,
   pagination,
-  canDetail,
   onPageChange,
   onViewDetail,
 }: FlowTableProps) {
@@ -56,12 +54,11 @@ export function FlowTable({
       key: 'action',
       width: 100,
       fixed: 'right',
-      render: (_, record) =>
-        canDetail ? (
+      render: (_, record) => (
           <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
             详情
           </Button>
-        ) : null,
+        ),
     },
   ];
 

@@ -11,7 +11,6 @@ interface StockListTableProps {
   loading: boolean;
   pagination: { current: number; pageSize: number; total: number };
   canEdit: boolean;
-  canDetail: boolean;
   onPageChange: (page: number, pageSize: number) => void;
   onEditThreshold: (record: StockListItem) => void;
   onViewDetail: (record: StockListItem) => void;
@@ -22,7 +21,6 @@ export function StockListTable({
   loading,
   pagination,
   canEdit,
-  canDetail,
   onPageChange,
   onEditThreshold,
   onViewDetail,
@@ -62,11 +60,9 @@ export function StockListTable({
               编辑库存
             </Button>
           )}
-          {canDetail && (
-            <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
-              详情
-            </Button>
-          )}
+          <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
+            详情
+          </Button>
         </Space>
       ),
     },

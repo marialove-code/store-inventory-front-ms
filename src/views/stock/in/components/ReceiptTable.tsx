@@ -7,7 +7,6 @@ interface ReceiptTableProps {
   list: StockReceiptItem[];
   loading: boolean;
   pagination: { current: number; pageSize: number; total: number };
-  canDetail: boolean;
   onPageChange: (page: number, pageSize: number) => void;
   onViewDetail: (record: StockReceiptItem) => void;
 }
@@ -16,7 +15,6 @@ export function ReceiptTable({
   list,
   loading,
   pagination,
-  canDetail,
   onPageChange,
   onViewDetail,
 }: ReceiptTableProps) {
@@ -38,12 +36,11 @@ export function ReceiptTable({
       key: 'action',
       width: 100,
       fixed: 'right',
-      render: (_, record) =>
-        canDetail ? (
+      render: (_, record) => (
           <Button type="link" size="small" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
             详情
           </Button>
-        ) : null,
+        ),
     },
   ];
 

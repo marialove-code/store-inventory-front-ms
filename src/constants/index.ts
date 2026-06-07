@@ -20,6 +20,7 @@ export {
   APP_COPYRIGHT_YEAR,
   APP_ICP_NO,
   APP_ICP_URL,
+  APP_ASSISTANT_NAME,
   resolveDocumentTitle,
 } from './appTitle';
 export { PERMISSIONS } from './permissions';
