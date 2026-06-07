@@ -107,9 +107,3 @@
 .aiInsightLink:hover {
   color: var(--saas-primary-mid) !important;
 }
-
-/* 旧版样式保留 */
-.aiMiniCard,
-.aiHealthCard {
-  display: none;
-}

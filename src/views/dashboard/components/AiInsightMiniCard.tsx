@@ -3,7 +3,7 @@ import { RightOutlined, RobotOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { DASHBOARD_CARD_STYLE } from '../constants';
 import type { AiInsightSummary } from '../types';
-import styles from './ai/styles.module.css';
+import styles from './aiInsightMiniCard.module.css';
 
 const { Text, Link } = Typography;
 

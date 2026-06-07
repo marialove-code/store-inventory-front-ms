@@ -1,1 +1,0 @@
-export { AiInsightMiniCard } from '../AiInsightMiniCard';
