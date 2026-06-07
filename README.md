@@ -8,40 +8,18 @@
 
 ## 项目预览
 
-> **截图上传说明（Gitee 推荐两种方式，任选其一）**
->
-> **方式 A — 仓库内静态资源（推荐，链接稳定）**
-> 1. 将截图保存到 `docs/images/` 目录，文件名与下表一致
-> 2. 提交并 push 到 Gitee，README 会自动引用相对路径
->
-> **方式 B — Gitee 图床**
-> 1. 在 Gitee 打开本仓库 → 编辑 README → 粘贴截图或使用「上传图片」
-> 2. 复制生成的 `https://foruda.gitee.com/images/...` 链接
-> 3. 替换下方对应占位链接
->
-> | 占位文件 | 建议截图内容 |
-> |----------|--------------|
-> | `docs/images/01-login.png` | 登录页全屏（含品牌视觉） |
-> | `docs/images/02-dashboard.png` | 管理后台工作台 `/index` |
-> | `docs/images/03-menu.png` | 侧边栏菜单全貌（展开各模块） |
-> | `docs/images/04-shop-dashboard.png` | 门店总览 `/shop/dashboard` |
-> | `docs/images/05-rbac-role.png` | 角色管理 / 权限分配弹窗（可选） |
-
 ### 登录页
 
-![登录页](./docs/images/01-login.png)
+![登录页](%E7%99%BB%E5%BD%95%E9%A1%B5.png)
 
 ### 管理后台工作台
 
-![工作台](./docs/images/02-dashboard.png)
+![工作台](%E4%B8%BB%E9%A1%B5.png)
 
-### 侧边栏菜单
 
-![菜单](./docs/images/03-menu.png)
+### 家用门店总览
 
-### 门店总览
-
-![门店总览](./docs/images/04-shop-dashboard.png)
+![门店总览](%E9%97%A8%E5%BA%97%E8%87%AA%E7%94%A8.png)
 
 ---
 
