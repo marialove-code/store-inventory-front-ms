@@ -4,6 +4,8 @@
 
 最初是给自家门店用的——帮母亲把手工账本搬到电脑上。从「门店售卖 + 总览看板」起步，一路补商品、库存、订单和权限，整理成 **V1.0** 前后端分离版，放 Gitee 方便同学参考、交流。
 
+> **Stable v1.0.0（已封板）** · 发布分支 `master`，日常开发 `dev` · Git 标签 [v1.0.0](https://gitee.com/maria_love/store-inventory-front/tags/v1.0.0)
+
 ![Version](https://img.shields.io/badge/version-v1.0.0-blue)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
