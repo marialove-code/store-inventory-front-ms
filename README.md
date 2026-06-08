@@ -1,213 +1,84 @@
-# 门店进销存管理系统 · 前端
+# 门店简易记账 · 前端
 
-基于 **React 18 + TypeScript + Vite 6 + Ant Design 5** 构建的 B 端进销存管理前端，对接 Spring Boot 后端，覆盖商品、库存、订单、RBAC、门店经营与 AI 辅助等完整业务链路。
+> 仓库：[store-inventory-front](https://gitee.com/maria_love/store-inventory-front)（Gitee 开源，自用学习交流，非商业产品）
 
-📖 [项目总览](docs/项目总览.md) · [亮点功能](docs/README亮点.md) · [完整文档索引](#项目文档)
+最初是给自家门店用的——帮母亲把手工账本搬到电脑上。从「门店售卖 + 总览看板」起步，一路补商品、库存、订单和权限，整理成 **V1.0** 前后端分离版，放 Gitee 方便同学参考、交流。
 
----
-
-## 项目预览
-
-### 登录页
-
-![登录页](%E7%99%BB%E5%BD%95%E9%A1%B5.png)
-
-### 管理后台工作台
-
-![工作台](%E4%B8%BB%E9%A1%B5.png)
-
-
-### 家用门店总览
-
-![门店总览](%E9%97%A8%E5%BA%97%E8%87%AA%E7%94%A8.png)
+![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
+![Ant Design](https://img.shields.io/badge/Ant%20Design-5-0170FE?logo=antdesign&logoColor=white)
+![Zustand](https://img.shields.io/badge/Zustand-5-764ABC)
+![Axios](https://img.shields.io/badge/Axios-JWT%20%2B%201102-5A29E4?logo=axios&logoColor=white)
+![ECharts](https://img.shields.io/badge/ECharts-6-AA344D)
+![License](https://img.shields.io/badge/License-Apache%202.0-green)
 
 ---
 
-## 项目简介
+## 功能截图
 
-本系统是一套 **门店进销存（采购-销售-库存）管理平台**，支持两种使用视角：
-
-| 视角 | 目标用户 | 典型路由 |
-|------|----------|----------|
-| 管理后台 | 管理员、仓管、运营 | `/index`、`/goods/*`、`/stock/*`、`/order/*`、`/system/*` |
-| 门店端 | 门店销售员 | `/shop/dashboard`、`/shop/records`、`/shop/products` |
-
-**业务主线**：商品（分类 / 品牌 / 列表）→ 库存（列表 / 入库 / 出库 / 预警 / 流水）→ 订单（列表 / 发货 / 退款）
-
-**规模概览**：32 个已注册页面 · 10 个功能域 · 24 个权限分组 · 17 个 API 模块
+| 登录页 | 门店开单（项目初心） | 首页 / 工作台 |
+|:---:|:---:|:---:|
+| ![登录页](docs/images/login.png) | ![门店开单](docs/images/shop-sale.png) | ![主页看板](docs/images/dashboard.png) |
 
 ---
 
-## 核心亮点
+## 能做什么
 
-### 业务
-
-- 商品主数据管理（分类树、品牌、CRUD、上下架、批量操作）+ AI 智能搜索
-- 库存全链路（列表 / 入库 / 出库 / 预警 / 流水）+ 预警补货与 AI 补货建议
-- 订单全流程（创建、支付、取消、收货、发货、退款审核）
-- 管理后台工作台（指标卡片、销售趋势、待办、ECharts 分析图表）
-- 门店经营总览、售卖记账、配件查询，适老化大字号 UI
-- RBAC 用户/角色/权限/菜单 + 在线用户管控 + 登录/操作审计日志
-- 系统监控（Redis / JVM 服务 / API 接口）
-- AI SQL 助手、AI 运维助手、全局 AI 浮窗
-
-### 技术
-
-- JWT 双 Token 无感刷新 · Axios 统一封装 · Zustand 持久化
-- 路由守卫 + 按钮级 `usePermission` 双层权限控制
-- ECharts 可视化 · 明暗主题切换 · Framer Motion 登录动效
-- Vite 代理 · Mock 开关 · Blob 文件导出
-
-> 完整列表见 [docs/README亮点.md](docs/README亮点.md)
+1. **门店开单** — 选配件、记一笔售卖，替代手工账本（`/shop/records`）
+2. **门店总览** — 按年看销售趋势、流水汇总（`/shop/dashboard`）
+3. **工作台看板** — 全局指标与图表（`/index`）
+4. **商品 & 库存** — 分类、品牌、商品、入库出库、预警、流水
+5. **订单履约** — 下单、支付、发货、退款全流程页面
+6. **权限菜单** — 登录后按角色拉动态侧边栏，按钮按权限码显隐
+7. **系统 & 监控** — 用户/角色/菜单、日志、Redis/服务器/接口监控
 
 ---
 
-## 功能模块
+## 配套后端
 
-| 模块 | 路由前缀 | 页面数 | 说明 |
-|------|----------|--------|------|
-| 总览（门店） | `/shop/dashboard` | 1 | 营收摘要、热销 TOP5、库存预警 |
-| 首页（工作台） | `/index` | 1 | 管理后台首页仪表盘 |
-| 系统管理 | `/system/*` | 7 | 用户 / 角色 / 权限 / 菜单 / 在线用户 / 日志 |
-| 商品管理 | `/goods/*` | 3 | 商品列表 / 分类 / 品牌 |
-| 库存管理 | `/stock/*` | 5 | 列表 / 入库 / 出库 / 预警 / 流水 |
-| 订单管理 | `/order/*` | 3 | 订单列表 / 发货 / 退款 |
-| 系统监控 | `/monitor/*` | 3 | Redis / 服务 / 接口监控 |
-| 个人中心 | `/profile/*` | 3 | 个人主页 / 我的日志 |
-| AI 工具 | `/ai/*` | 2 | AI SQL / AI 运维助手 |
-| 认证 | `/login`、`/register` | 2 | 登录 / 注册 |
+前端只负责页面和交互，**需先启动后端**（默认 `http://localhost:8080`，接口前缀 `/api`）。
 
-> 完整路由表见 [docs/03-页面路由清单.md](docs/03-页面路由清单.md)
+👉 后端仓库：[store-inventory](https://gitee.com/maria_love/store-inventory)（同作者 Gitee 仓库，以实际地址为准）
+
+业务怎么串、RBAC 怎么设计，请看后端文档，前端不重复画：
+
+- [业务流转图](https://gitee.com/maria_love/store-inventory/tree/master/docs/业务流转图.md)
+- [RBAC 权限设计](https://gitee.com/maria_love/store-inventory/tree/master/docs/RBAC权限设计.md)
 
 ---
 
-## 技术栈
+## 快速启动
 
-| 类别 | 技术 | 版本 |
-|------|------|------|
-| 框架 | React | ^18.3.1 |
-| 语言 | TypeScript | ~5.7.3 |
-| 构建 | Vite | ^6.0.11 |
-| 路由 | React Router | ^6.30.0 |
-| UI | Ant Design | ^5.24.8 |
-| 状态 | Zustand | ^5.0.13 |
-| 请求 | Axios | ^1.16.0 |
-| 图表 | ECharts | ^6.1.0 |
-
----
-
-## 快速开始
-
-### 环境要求
-
-- Node.js **18+**（推荐 20 LTS）
-- 后端服务默认：`http://localhost:8080`
-
-### 安装与运行
+**环境：** Node **18+**，包管理器 `npm` 或 `pnpm`
 
 ```bash
-# 安装依赖
+# 1. 克隆
+git clone https://gitee.com/maria_love/store-inventory-front.git
+cd store-inventory-front
+
+# 2. 安装依赖
 npm install
 
-# 本地开发（http://localhost:5173）
+# 3. 环境变量（复制示例后按需改）
+# Linux / macOS:  cp .env.example .env.development
+# Windows:       copy .env.example .env.development
+
+# 4. 启动开发服务
 npm run dev
+```
 
-# 生产构建
+浏览器默认打开 **http://localhost:5173**（Vite 端口可在 `vite.config.ts` 修改）。
+
+本地开发时 `vite.config.ts` 已配置 `/api` 代理到 `8080`，一般只要后端起来就能联调。
+
+**构建预览：**
+
+```bash
 npm run build
-
-# 预览构建产物
 npm run preview
 ```
-
-### 环境变量
-
-| 文件 | 说明 |
-|------|------|
-| `.env.development` | 开发环境 |
-| `.env.production` | 生产环境 |
-
-```env
-# API 基础地址（需含 /api 前缀，与后端 context-path 一致）
-VITE_API_BASE_URL=http://localhost:8080/api
-
-# 是否启用部分模块 Mock（true / false）
-VITE_USE_MOCK_DATA=true
-```
-
----
-
-## 目录结构
-
-```
-store-inventory-front/
-├── docs/                  # 项目文档与截图（docs/images/）
-├── public/                # 静态公共资源
-├── src/
-│   ├── api/               # Axios 封装 + 业务 API 模块
-│   ├── components/        # 跨页面复用组件（ai / brand / common）
-│   ├── constants/         # 权限码、主题等常量
-│   ├── hooks/             # 全局 Hooks（usePermission 等）
-│   ├── layouts/           # AdminLayout 后台布局
-│   ├── router/            # AppRoutes + adminRoutes 路由表
-│   ├── store/             # Zustand 全局状态
-│   ├── utils/             # 工具函数（权限、下载、存储）
-│   └── views/             # 业务页面 ★ 按域组织
-│       ├── auth/          # 登录 / 注册
-│       ├── dashboard/     # 工作台
-│       ├── goods/         # 商品管理
-│       ├── stock/         # 库存管理
-│       ├── order/         # 订单管理
-│       ├── system/        # 系统管理
-│       ├── shop/          # 门店端
-│       ├── monitor/       # 系统监控
-│       ├── profile/       # 个人中心
-│       └── ai/            # AI 工具
-├── vite.config.ts
-└── package.json
-```
-
-页面子目录约定：`index.tsx` + `hooks/useXxxPage.ts` + `components/`
-
-> 完整目录说明见 [docs/01-前端目录结构.md](docs/01-前端目录结构.md)
-
----
-
-## 认证与权限
-
-```
-用户 → 角色 → 权限（目录 / 菜单 / 按钮）
-```
-
-| 层级 | 实现 | 说明 |
-|------|------|------|
-| 菜单级 | 后端 `menuApi` 动态下发 | 控制侧边栏可见项 |
-| 路由级 | `ProtectedRoute` + `permissionCode` | 防止 URL 越权 |
-| 按钮级 | `usePermission` + `permissions.ts` | 控制操作按钮显隐 |
-
-- 权限码格式：`{模块}:{资源}:{操作}`（如 `system:user:list`）
-- 超管权限码：`*:*:*`
-- 登录后默认首页按权限自动跳转（管理端 `/index` · 门店端 `/shop/dashboard`）
-
-> 详见 [docs/04-RBAC权限设计.md](docs/04-RBAC权限设计.md)
-
----
-
-## AI 功能
-
-| 类型 | 位置 | 说明 |
-|------|------|------|
-| 独立页面 | `/ai/sql`、`/ai/ops` | AI SQL 助手 · AI 运维助手 |
-| 全局浮窗 | `AdminLayout` 内嵌 | `AiChatFloat` 全后台可用 |
-| 页面内嵌 | 商品列表 / 库存预警 / 工作台 | AI 搜索 · 补货建议 · 库存健康洞察 |
-
----
-
-## 与后端协作规范
-
-- 统一响应体：`{ code, message, data }`，成功码 `200`
-- Token 过期码：`1102`，前端自动刷新或跳转登录
-- 权限码与后端 RBAC 对齐，菜单 path 与 `adminRoutes` 保持一致
-- 开发环境 Vite 代理：`/api` → 后端，`/upload` → 静态资源
 
 ---
 
@@ -215,26 +86,30 @@ store-inventory-front/
 
 | 文档 | 说明 |
 |------|------|
-| [项目总览](docs/项目总览.md) | 系统定位、规模统计、AI 与 RBAC 概览 |
-| [README 亮点](docs/README亮点.md) | 业务 / 技术 / 架构亮点清单 |
-| [01-前端目录结构](docs/01-前端目录结构.md) | `src/` 目录树与各层职责 |
-| [02-前端功能模块](docs/02-前端功能模块.md) | 各业务模块功能说明 |
-| [03-页面路由清单](docs/03-页面路由清单.md) | 完整路由表与菜单映射 |
-| [04-RBAC权限设计](docs/04-RBAC权限设计.md) | 权限模型与权限码清单 |
-| [05-前端架构设计](docs/05-前端架构设计.md) | 分层架构、数据流、扩展指南 |
+| [前端架构设计](docs/前端架构设计.md) | 技术栈与分层，一眼看懂代码怎么组织 |
+| [页面模块说明](docs/页面模块说明.md) | 菜单 / 路由 ↔ 页面 ↔ `views` 目录 |
+| [前端目录结构](docs/前端目录结构.md) | `src/` 各文件夹干什么 |
+| [前端权限说明](docs/前端权限说明.md) | Token、路由守卫、动态菜单、按钮权限 |
+| [前后端联调说明](docs/前后端联调说明.md) | 请求格式、状态码、`.env` 配置 |
+| [进销存业务流程说明](docs/进销存业务流程说明.md) | 商品 / 库存 / 订单操作说明（前端视角） |
 
 ---
 
-## 常用脚本
+## 技术点（做了什么）
 
-| 命令 | 功能 |
-|------|------|
-| `npm run dev` | 启动开发服务器 |
-| `npm run build` | 生产环境打包 |
-| `npm run preview` | 预览打包产物 |
+| 点 | 实现 |
+|----|------|
+| 路由守卫 | `ProtectedRoute` 校验登录 + 页面级 `permissionCode` |
+| 动态菜单 | 登录后 `GET /system/menu/all`，侧边栏按 RBAC 渲染 |
+| 请求封装 | `src/api/request.ts`：Bearer Token、**1102** 自动刷新、业务错误统一提示 |
+| 按钮权限 | `usePermission('xxx:yyy:zzz')` 控制按钮 / 操作区显隐 |
+| 页面联调 | `src/api/modules/*` 按业务模块对接 REST API |
 
 ---
 
-## 许可证
+## Star / Issue / 更新记录
 
-私有项目，仅供学习与毕设 / 作业使用。
+觉得有用欢迎 **Star**；有问题或建议请提 **Issue**。
+
+- 更新记录：[CHANGELOG.md](CHANGELOG.md)
+- 开源协议：[Apache License 2.0](LICENSE)
