@@ -40,12 +40,12 @@
 
 前端只负责页面和交互，**需先启动后端**（默认 `http://localhost:8080`，接口前缀 `/api`）。
 
-👉 后端仓库：[store-inventory](https://gitee.com/maria_love/store-inventory)（同作者 Gitee 仓库，以实际地址为准）
+👉 后端仓库：[store-inventory](https://gitee.com/maria_love/store-inventory)（需先启动，端口 8080）
 
-业务怎么串、RBAC 怎么设计，请看后端文档，前端不重复画：
+业务怎么串、权限怎么设计，见本仓库 `docs/`（配图说明，不重复展开）：
 
-- [业务流转图](https://gitee.com/maria_love/store-inventory/tree/master/docs/业务流转图.md)
-- [RBAC 权限设计](https://gitee.com/maria_love/store-inventory/tree/master/docs/RBAC权限设计.md)
+- [业务流转图](docs/业务流转图.md) — 商品 → 库存 → 订单
+- [RBAC 权限设计](docs/RBAC权限设计.md) — 角色、菜单、按钮权限码
 
 ---
 
@@ -91,7 +91,9 @@ npm run preview
 | [前端目录结构](docs/前端目录结构.md) | `src/` 各文件夹干什么 |
 | [前端权限说明](docs/前端权限说明.md) | Token、路由守卫、动态菜单、按钮权限 |
 | [前后端联调说明](docs/前后端联调说明.md) | 请求格式、状态码、`.env` 配置 |
-| [进销存业务流程说明](docs/进销存业务流程说明.md) | 商品 / 库存 / 订单操作说明（前端视角） |
+| [业务流转图](docs/业务流转图.md) | 进销存整体数据流（配图） |
+| [RBAC 权限设计](docs/RBAC权限设计.md) | 权限模型与前后端分工（配图） |
+| [进销存业务流程说明](docs/进销存业务流程说明.md) | 商品 / 库存 / 订单操作步骤（文字版） |
 
 ---
 
