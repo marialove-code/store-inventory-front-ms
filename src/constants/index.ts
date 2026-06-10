@@ -24,3 +24,4 @@ export {
   resolveDocumentTitle,
 } from './appTitle';
 export { PERMISSIONS } from './permissions';
+export { SHOW_REGISTER } from './featureFlags';

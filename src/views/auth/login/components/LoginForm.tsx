@@ -1,6 +1,7 @@
 import { Button, Form, Input, Typography } from 'antd';
 import { UserOutlined, LockOutlined, CheckOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
+import { SHOW_REGISTER } from '@/constants';
 import layout from '@/assets/styles/auth/authPageLayout.module.css';
 import type { LoginPhase } from '../hooks/useLoginPage';
 import styles from '../styles.module.css';
@@ -81,12 +82,14 @@ export function LoginForm({ form, loginPhase, isSubmitting, onFinish, onKeyDown 
               <TypographyLink className={layout.linkMuted} href="#">
                 忘记密码？
               </TypographyLink>
-              <span>
-                <Text className={layout.linkMuted}>还没有账号？</Text>{' '}
-                <Link to="/register" className={layout.linkRegister}>
-                  立即注册
-                </Link>
-              </span>
+              {SHOW_REGISTER ? (
+                <span>
+                  <Text className={layout.linkMuted}>还没有账号？</Text>{' '}
+                  <Link to="/register" className={layout.linkRegister}>
+                    立即注册
+                  </Link>
+                </span>
+              ) : null}
             </div>
           </Form>
         </div>

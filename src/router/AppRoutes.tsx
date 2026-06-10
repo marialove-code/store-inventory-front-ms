@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { SHOW_REGISTER } from '@/constants';
 import AuthShell from '@/views/auth/AuthShell';
 import LoginPage from '@/views/auth/login';
 import RegisterPage from '@/views/auth/register';
@@ -11,7 +12,10 @@ export default function AppRoutes() {
     <Routes>
       <Route element={<AuthShell />}>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/register"
+          element={SHOW_REGISTER ? <RegisterPage /> : <Navigate to="/login" replace />}
+        />
       </Route>
 
       <Route
