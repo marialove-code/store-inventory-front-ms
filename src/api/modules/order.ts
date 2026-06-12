@@ -12,7 +12,7 @@ import type {
 
 export const orderListApi = {
   getList: (params: OrderQuery) => http.get<PageResult<unknown>>('/order/info/list', { params }),
-  create: (data: OrderCreatePayload) => http.post<void>('/order/info', data),
+  create: (data: OrderCreatePayload) => http.post<void>('/order/info/add', data),
   confirmPay: (id: string) => http.put<void>(`/order/info/${id}/pay`),
   cancel: (id: string) => http.put<void>(`/order/info/${id}/cancel`),
   confirmReceive: (id: string) => http.put<void>(`/order/info/${id}/receive`),
