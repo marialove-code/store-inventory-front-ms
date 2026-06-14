@@ -202,6 +202,21 @@
   color: rgba(0, 0, 0, 0.65) !important;
 }
 
+/* 备注等多行输入：字数统计与正文错开，避免重叠 */
+.ant-modal-root.shop-elder-modal-root .ant-input-textarea-affix-wrapper.ant-input-textarea-show-count .ant-input {
+  padding-bottom: 36px !important;
+  line-height: 1.5 !important;
+}
+
+.ant-modal-root.shop-elder-modal-root .ant-input-textarea-affix-wrapper .ant-input-data-count {
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+  bottom: 8px !important;
+  inset-inline-end: 12px !important;
+  color: rgba(0, 0, 0, 0.45) !important;
+  pointer-events: none;
+}
+
 @media (max-width: 768px) {
   .saas-app .shop-elder-home .ant-card-head-title {
     font-size: 22px !important;

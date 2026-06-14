@@ -54,8 +54,14 @@
 }
 
 .toolbar :global(.ant-input-affix-wrapper),
-.toolbar :global(.ant-btn) {
+.toolbar :global(.ant-btn),
+.toolbar :global(.ant-select) {
   flex-shrink: 0;
+}
+
+.dateFilterSelect {
+  width: 100px !important;
+  min-width: 100px;
 }
 
 .tableWrap {

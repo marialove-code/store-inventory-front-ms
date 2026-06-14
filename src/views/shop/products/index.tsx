@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card } from 'antd';
 import { NoPermissionPage } from '@/components/common';
-import { ProductToolbar, ProductTable, ProductFormModal } from './components';
+import { ProductToolbar, ProductTable, ProductFormModal, ProductSummaryBar } from './components';
 import { useProductPage } from './hooks';
 import elderStyles from '../shared/elderStyles.module.css';
 import '../shared/shopElderGlobal.css';
@@ -16,6 +16,12 @@ const ShopProductPage: React.FC = () => {
 
   return (
     <Card bordered={false} className={`shop-elder-home ${elderStyles.sectionCard}`}>
+      <div style={{ marginBottom: 16 }}>
+        <ProductSummaryBar
+          totalCostAmount={vm.totalCostAmount}
+          totalSaleAmount={vm.totalSaleAmount}
+        />
+      </div>
       <ProductToolbar
         keyword={vm.keyword}
         onKeywordChange={vm.setKeyword}
@@ -29,11 +35,11 @@ const ShopProductPage: React.FC = () => {
         pagination={vm.pagination}
         onPageChange={vm.handlePageChange}
         onEdit={vm.handleEdit}
+        onDelete={vm.handleDelete}
       />
       <ProductFormModal
         open={vm.modalVisible}
         mode={vm.modalMode}
-        editingProduct={vm.editingProduct}
         form={vm.form}
         confirmLoading={vm.saveLoading}
         onOk={vm.handleSave}

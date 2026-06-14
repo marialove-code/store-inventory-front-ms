@@ -1,8 +1,8 @@
-import { Button, Table } from 'antd';
+import { Button, Modal, Space, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { EditOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import type { KeeperProduct } from '../../shared/types';
-import { formatMoney } from '../../shared/utils';
+import { formatMoney, formatSaleDate } from '../../shared/utils';
 
 interface ProductTableProps {
   products: KeeperProduct[];
@@ -10,9 +10,10 @@ interface ProductTableProps {
   pagination: { current: number; pageSize: number; total: number };
   onPageChange: (page: number, pageSize: number) => void;
   onEdit: (record: KeeperProduct) => void;
+  onDelete: (id: string) => void;
 }
 
-export function ProductTable({ products, loading, pagination, onPageChange, onEdit }: ProductTableProps) {
+export function ProductTable({ products, loading, pagination, onPageChange, onEdit, onDelete }: ProductTableProps) {
   const columns: ColumnsType<KeeperProduct> = [
     {
       title: '序号',
@@ -53,14 +54,51 @@ export function ProductTable({ products, loading, pagination, onPageChange, onEd
       render: (v) => <span className="shop-elder-emphasis">{v}</span>,
     },
     {
+      title: '厂家',
+      dataIndex: 'factory',
+      key: 'factory',
+      width: 140,
+      ellipsis: true,
+      render: (v) => v || '—',
+    },
+    {
+      title: '厂家联系方式',
+      dataIndex: 'factoryContact',
+      key: 'factoryContact',
+      width: 150,
+      ellipsis: true,
+      render: (v) => v || '—',
+    },
+    {
+      title: '备注',
+      dataIndex: 'remark',
+      key: 'remark',
+      width: 160,
+      ellipsis: true,
+      render: (v) => v || '—',
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'createTime',
+      key: 'createTime',
+      width: 170,
+      ellipsis: true,
+      render: (v) => (v ? formatSaleDate(v) : '—'),
+    },
+    {
       title: '操作',
       key: 'action',
-      width: 130,
+      width: 180,
       fixed: 'right',
       render: (_, record) => (
-        <Button type="link" size="large" icon={<EditOutlined />} onClick={() => onEdit(record)}>
-          修改
-        </Button>
+        <Space size={4}>
+          <Button type="link" size="large" icon={<EditOutlined />} onClick={() => onEdit(record)}>
+            修改
+          </Button>
+          <Button type="link" size="large" danger icon={<DeleteOutlined />} onClick={() => onDelete(record.id)}>
+            删除
+          </Button>
+        </Space>
       ),
     },
   ];
@@ -73,7 +111,7 @@ export function ProductTable({ products, loading, pagination, onPageChange, onEd
         columns={columns}
         dataSource={products}
         tableLayout="fixed"
-        scroll={{ x: 960 }}
+        scroll={{ x: 1450 }}
       pagination={{
         current: pagination.current,
         pageSize: pagination.pageSize,

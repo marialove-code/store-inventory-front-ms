@@ -1,6 +1,7 @@
-import { Button, Card, Descriptions, Form, Input, InputNumber, Modal, Select, Table } from 'antd';
+import { Button, Card, Descriptions, Form, Input, InputNumber, Modal, Select, Space, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
+  DeleteOutlined,
   EyeOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -120,8 +121,17 @@ export function SalesBillingModal({
 
 interface HistoryTableProps {
   keyword: string;
+  saleYear?: number;
+  saleMonth?: number;
+  saleDay?: number;
+  yearOptions: { value: number; label: string }[];
+  monthOptions: { value: number; label: string }[];
+  dayOptions: { value: number; label: string }[];
   loading?: boolean;
   onKeywordChange: (v: string) => void;
+  onSaleYearChange: (v?: number) => void;
+  onSaleMonthChange: (v?: number) => void;
+  onSaleDayChange: (v?: number) => void;
   onSearch: () => void;
   onReset: () => void;
   onOpenBilling: () => void;
@@ -129,12 +139,22 @@ interface HistoryTableProps {
   pagination: { current: number; pageSize: number; total: number };
   onPageChange: (page: number, pageSize: number) => void;
   onViewDetail: (record: KeeperSaleRecord) => void;
+  onDelete: (id: string) => void;
 }
 
 export function HistoryTable({
   keyword,
+  saleYear,
+  saleMonth,
+  saleDay,
+  yearOptions,
+  monthOptions,
+  dayOptions,
   loading,
   onKeywordChange,
+  onSaleYearChange,
+  onSaleMonthChange,
+  onSaleDayChange,
   onSearch,
   onReset,
   onOpenBilling,
@@ -142,6 +162,7 @@ export function HistoryTable({
   pagination,
   onPageChange,
   onViewDetail,
+  onDelete,
 }: HistoryTableProps) {
   const columns: ColumnsType<KeeperSaleRecord> = [
     {
@@ -185,12 +206,17 @@ export function HistoryTable({
     {
       title: '操作',
       key: 'action',
-      width: 130,
+      width: 180,
       fixed: 'right',
       render: (_, record) => (
-        <Button type="link" size="large" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
-          详情
-        </Button>
+        <Space size={4}>
+          <Button type="link" size="large" icon={<EyeOutlined />} onClick={() => onViewDetail(record)}>
+            详情
+          </Button>
+          <Button type="link" size="large" danger icon={<DeleteOutlined />} onClick={() => onDelete(record.id)}>
+            删除
+          </Button>
+        </Space>
       ),
     },
   ];
@@ -211,6 +237,42 @@ export function HistoryTable({
           onChange={(e) => onKeywordChange(e.target.value)}
           onPressEnter={onSearch}
         />
+        <Select
+          className={pageStyles.dateFilterSelect}
+          size="large"
+          allowClear
+          placeholder="年"
+          value={saleYear}
+          options={yearOptions}
+          onChange={(v) => {
+            onSaleYearChange(v);
+            onSaleMonthChange(undefined);
+            onSaleDayChange(undefined);
+          }}
+        />
+        <Select
+          className={pageStyles.dateFilterSelect}
+          size="large"
+          allowClear
+          placeholder="月"
+          value={saleMonth}
+          disabled={!saleYear}
+          options={monthOptions}
+          onChange={(v) => {
+            onSaleMonthChange(v);
+            onSaleDayChange(undefined);
+          }}
+        />
+        <Select
+          className={pageStyles.dateFilterSelect}
+          size="large"
+          allowClear
+          placeholder="日"
+          value={saleDay}
+          disabled={!saleYear || !saleMonth}
+          options={dayOptions}
+          onChange={onSaleDayChange}
+        />
         <Button type="primary" size="large" icon={<SearchOutlined />} onClick={onSearch}>
           搜索
         </Button>
@@ -228,7 +290,7 @@ export function HistoryTable({
           columns={columns}
           dataSource={records}
           tableLayout="fixed"
-          scroll={{ x: 1000 }}
+          scroll={{ x: 1050 }}
           pagination={{
             current: pagination.current,
             pageSize: pagination.pageSize,

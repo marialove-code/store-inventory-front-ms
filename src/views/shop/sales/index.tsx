@@ -31,8 +31,17 @@ const ShopSalesPage: React.FC = () => {
       <div className={pageStyles.tableSection}>
         <HistoryTable
           keyword={vm.keyword}
+          saleYear={vm.saleYear}
+          saleMonth={vm.saleMonth}
+          saleDay={vm.saleDay}
+          yearOptions={vm.yearOptions}
+          monthOptions={vm.monthOptions}
+          dayOptions={vm.dayOptions}
           loading={vm.loading}
           onKeywordChange={vm.setKeyword}
+          onSaleYearChange={vm.setSaleYear}
+          onSaleMonthChange={vm.setSaleMonth}
+          onSaleDayChange={vm.setSaleDay}
           onSearch={vm.handleHistorySearch}
           onReset={vm.handleHistoryReset}
           onOpenBilling={vm.handleOpenBilling}
@@ -40,6 +49,7 @@ const ShopSalesPage: React.FC = () => {
           pagination={vm.historyPagination}
           onPageChange={vm.handlePageChange}
           onViewDetail={vm.handleViewDetail}
+          onDelete={vm.handleDeleteRecord}
         />
       </div>
       <SalesBillingModal

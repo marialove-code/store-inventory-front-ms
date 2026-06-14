@@ -11,6 +11,11 @@ export interface KeeperProduct {
   stock: number;
   /** 库存警戒值，低于此值进入预警 */
   stockWarn: number;
+  factory?: string;
+  factoryContact?: string;
+  remark?: string;
+  /** 创建时间 */
+  createTime?: string;
 }
 
 /** 记账员 - 销售流水 */

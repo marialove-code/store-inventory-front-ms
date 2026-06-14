@@ -7,7 +7,9 @@ export interface ShopProduct {
   costPrice?: number;
   salePrice: number;
   stock: number;
-  source?: string;
+  factory?: string;
+  factoryContact?: string;
+  remark?: string;
   createTime?: string;
   updateTime?: string;
 }
@@ -26,15 +28,26 @@ export interface ShopProductCreateDto {
   costPrice?: number;
   salePrice: number;
   stock: number;
-  source?: string;
+  factory?: string;
+  factoryContact?: string;
+  remark?: string;
 }
 
-/** 编辑商品（补货/调价） */
+/** 编辑商品（全字段） */
 export interface ShopProductUpdateDto {
+  productName: string;
+  stock: number;
   salePrice: number;
   costPrice?: number;
-  /** 本次入库数量，不补货传 0 */
-  receiptQty?: number;
+  factory?: string;
+  factoryContact?: string;
+  remark?: string;
+}
+
+/** 商品库存金额汇总 */
+export interface ShopProductStats {
+  totalCostAmount: number;
+  totalSaleAmount: number;
 }
 
 /** 销售开单提交 */
@@ -64,6 +77,12 @@ export interface ShopRecordListParams extends PageParams {
   timeFilter?: ShopRecordTimeFilter;
   /** 商品名称模糊搜索 */
   keyword?: string;
+  /** 售卖年份 */
+  saleYear?: number;
+  /** 售卖月份 1-12 */
+  saleMonth?: number;
+  /** 售卖日 1-31 */
+  saleDay?: number;
 }
 
 /** 销售营收统计 */

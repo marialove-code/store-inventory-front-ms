@@ -44,6 +44,10 @@ export function normalizeShopProduct(row: ShopProduct): KeeperProduct {
     salePrice: row.salePrice,
     stock: row.stock,
     stockWarn: DEFAULT_STOCK_WARN,
+    factory: row.factory,
+    factoryContact: row.factoryContact,
+    remark: row.remark,
+    createTime: row.createTime,
   };
 }
 

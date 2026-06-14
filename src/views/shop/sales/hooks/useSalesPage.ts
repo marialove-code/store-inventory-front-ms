@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Form, message } from 'antd';
+import { Form, Modal, message } from 'antd';
+import dayjs from 'dayjs';
 import { notifyApiError, shopProductApi, shopRecordApi, shopSaleApi } from '@/api';
 import { usePermission } from '@/hooks';
 import { PERMISSIONS } from '@/constants';
@@ -25,6 +26,12 @@ export function useSalesPage() {
   const [monthRevenue, setMonthRevenue] = useState(0);
   const [keyword, setKeyword] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
+  const [saleYear, setSaleYear] = useState<number | undefined>();
+  const [saleMonth, setSaleMonth] = useState<number | undefined>();
+  const [saleDay, setSaleDay] = useState<number | undefined>();
+  const [appliedSaleYear, setAppliedSaleYear] = useState<number | undefined>();
+  const [appliedSaleMonth, setAppliedSaleMonth] = useState<number | undefined>();
+  const [appliedSaleDay, setAppliedSaleDay] = useState<number | undefined>();
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailRecord, setDetailRecord] = useState<KeeperSaleRecord | null>(null);
@@ -75,7 +82,14 @@ export function useSalesPage() {
   }, []);
 
   const loadHistory = useCallback(
-    async (pageNum = pagination.current, pageSize = pagination.pageSize, kw = appliedKeyword) => {
+    async (
+      pageNum = pagination.current,
+      pageSize = pagination.pageSize,
+      kw = appliedKeyword,
+      year = appliedSaleYear,
+      month = appliedSaleMonth,
+      day = appliedSaleDay
+    ) => {
       setLoading(true);
       try {
         const res: any = await shopRecordApi.getList({
@@ -83,6 +97,9 @@ export function useSalesPage() {
           pageSize,
           timeFilter: 'all',
           keyword: kw.trim() || undefined,
+          saleYear: year,
+          saleMonth: month,
+          saleDay: day,
         });
         const page = parseShopPageData(res.data);
         setHistoryRecords(page.records.map(normalizeShopSaleRecord));
@@ -97,7 +114,7 @@ export function useSalesPage() {
         setLoading(false);
       }
     },
-    [appliedKeyword, pagination.current, pagination.pageSize]
+    [appliedKeyword, appliedSaleYear, appliedSaleMonth, appliedSaleDay, pagination.current, pagination.pageSize]
   );
 
   useEffect(() => {
@@ -131,7 +148,7 @@ export function useSalesPage() {
       setBillingOpen(false);
       void loadProductOptions();
       void loadRevenueStats();
-      void loadHistory(1, pagination.pageSize, appliedKeyword);
+      void loadHistory(1, pagination.pageSize, appliedKeyword, appliedSaleYear, appliedSaleMonth, appliedSaleDay);
     } catch (err: unknown) {
       if (err && typeof err === 'object' && 'errorFields' in err) return;
       notifyApiError(err, '开单失败');
@@ -142,18 +159,68 @@ export function useSalesPage() {
 
   const handleHistorySearch = () => {
     setAppliedKeyword(keyword);
-    void loadHistory(1, pagination.pageSize, keyword);
+    setAppliedSaleYear(saleYear);
+    setAppliedSaleMonth(saleMonth);
+    setAppliedSaleDay(saleDay);
+    void loadHistory(1, pagination.pageSize, keyword, saleYear, saleMonth, saleDay);
   };
 
   const handleHistoryReset = () => {
     setKeyword('');
     setAppliedKeyword('');
-    void loadHistory(1, pagination.pageSize, '');
+    setSaleYear(undefined);
+    setSaleMonth(undefined);
+    setSaleDay(undefined);
+    setAppliedSaleYear(undefined);
+    setAppliedSaleMonth(undefined);
+    setAppliedSaleDay(undefined);
+    void loadHistory(1, pagination.pageSize, '', undefined, undefined, undefined);
   };
 
   const handlePageChange = (current: number, pageSize: number) => {
-    void loadHistory(current, pageSize, appliedKeyword);
+    void loadHistory(current, pageSize, appliedKeyword, appliedSaleYear, appliedSaleMonth, appliedSaleDay);
   };
+
+  const handleDeleteRecord = (id: string) => {
+    Modal.confirm({
+      title: '确认删除',
+      content: '确定删除该销售流水吗？删除后不可恢复。',
+      okText: '确定',
+      okType: 'danger',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          await shopRecordApi.remove(id);
+          message.success('删除成功');
+          void loadRevenueStats();
+          void loadHistory(pagination.current, pagination.pageSize, appliedKeyword, appliedSaleYear, appliedSaleMonth, appliedSaleDay);
+        } catch (err: unknown) {
+          notifyApiError(err, '删除失败');
+        }
+      },
+    });
+  };
+
+  const yearOptions = useMemo(() => {
+    const currentYear = dayjs().year();
+    return Array.from({ length: 6 }, (_, i) => currentYear - i).map((y) => ({
+      value: y,
+      label: `${y}年`,
+    }));
+  }, []);
+
+  const monthOptions = useMemo(
+    () => Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: `${i + 1}月` })),
+    []
+  );
+
+  const dayOptions = useMemo(() => {
+    if (!saleYear || !saleMonth) {
+      return Array.from({ length: 31 }, (_, i) => ({ value: i + 1, label: `${i + 1}日` }));
+    }
+    const days = dayjs(`${saleYear}-${saleMonth}-01`).daysInMonth();
+    return Array.from({ length: days }, (_, i) => ({ value: i + 1, label: `${i + 1}日` }));
+  }, [saleYear, saleMonth]);
 
   const handleViewDetail = (record: KeeperSaleRecord) => {
     setDetailRecord(record);
@@ -184,6 +251,15 @@ export function useSalesPage() {
     monthRevenue,
     keyword,
     setKeyword,
+    saleYear,
+    setSaleYear,
+    saleMonth,
+    setSaleMonth,
+    saleDay,
+    setSaleDay,
+    yearOptions,
+    monthOptions,
+    dayOptions,
     historyRecords,
     historyPagination: pagination,
     detailOpen,
@@ -197,5 +273,6 @@ export function useSalesPage() {
     handleHistoryReset,
     handlePageChange,
     handleViewDetail,
+    handleDeleteRecord,
   };
 }

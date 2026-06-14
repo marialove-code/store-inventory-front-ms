@@ -6,6 +6,7 @@ import type {
   ShopProductListParams,
   ShopProductOption,
   ShopProductUpdateDto,
+  ShopProductStats,
   ShopRecordListParams,
   ShopDashboardOverviewParams,
   ShopDashboardOverviewVo,
@@ -22,6 +23,8 @@ export const shopProductApi = {
   create: (data: ShopProductCreateDto) => http.post<void>('/shop/product', data),
   update: (id: string, data: ShopProductUpdateDto) =>
     http.put<void>(`/shop/product/${id}`, data),
+  remove: (id: string) => http.delete<void>(`/shop/product/${id}`),
+  getStats: () => http.get<ShopProductStats>('/shop/product/stats'),
 };
 
 /** 销售开单 */
@@ -34,6 +37,7 @@ export const shopSaleApi = {
 export const shopRecordApi = {
   getList: (params?: ShopRecordListParams) =>
     http.get<PageResult<ShopSaleRecord>>('/shop/record/list', { params }),
+  remove: (id: string) => http.delete<void>(`/shop/record/${id}`),
 };
 
 /** 门店看板 */
