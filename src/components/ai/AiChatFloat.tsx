@@ -8,7 +8,7 @@ import styles from './AiChatFloat.module.css';
 
 const { Text } = Typography;
 
-/** 全局悬浮 AI 客服（mock 对话） */
+/** 全局悬浮 AI 客服 */
 export default function AiChatFloat() {
   const panel = useAiChatPanel();
   const chat = useAiChat();
@@ -30,7 +30,7 @@ export default function AiChatFloat() {
                 </div>
                 <div>
                   <Text className={styles.panelTitle}>{APP_ASSISTANT_NAME}</Text>
-                  <Text className={styles.panelSubtitle}>{APP_TITLE} · 智能助手演示</Text>
+                  <Text className={styles.panelSubtitle}>{APP_TITLE} · 智能客服</Text>
                 </div>
               </div>
               <button

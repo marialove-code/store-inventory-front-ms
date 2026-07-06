@@ -28,6 +28,7 @@ export { monitorRedisApi, monitorServerApi, monitorApiApi } from './modules/moni
 export { shopProductApi, shopSaleApi, shopRecordApi, shopDashboardApi } from './modules/shop';
 export { dashboardApi } from './modules/dashboard';
 export { profileApi } from './modules/profile';
+export { aiApi } from './modules/ai';
 
 export * from './types/global';
 export * from './types/auth';
@@ -44,3 +45,4 @@ export * from './types/loginLog';
 export * from './types/operLog';
 export * from './types/dashboard';
 export * from './types/profile';
+export * from './types/ai';
