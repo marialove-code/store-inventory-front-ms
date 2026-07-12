@@ -1,4 +1,4 @@
-import { Col, Row, Typography } from 'antd';
+import { Col, Row, Spin, Typography } from 'antd';
 import { OpsLogList } from './components/OpsLogList';
 import { OpsAnalysisPanel } from './components/OpsAnalysisPanel';
 import { useAiOpsPage } from './hooks/useAiOpsPage';
@@ -10,6 +10,7 @@ export default function AiOpsPage() {
   const page = useAiOpsPage();
 
   return (
+    <Spin spinning={page.loading}>
     <div className={styles.pageRoot}>
       <Title level={4} className={`saas-page-header ${styles.pageTitle}`}>
         AI 运维助手
@@ -28,5 +29,6 @@ export default function AiOpsPage() {
         </Col>
       </Row>
     </div>
+    </Spin>
   );
 }

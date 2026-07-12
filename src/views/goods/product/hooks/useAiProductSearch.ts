@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  AI_PRODUCT_SEARCH_PLACEHOLDERS,
-  AI_THINKING_MS,
-  parseAiProductQuery,
-} from '@/mock/ai';
+import { message } from 'antd';
+import { aiApi } from '@/api/modules/ai';
+import { AI_PRODUCT_SEARCH_PLACEHOLDERS } from '@/api/types/ai';
+import { getApiErrorMessage } from '@/api/request';
 import type { ProductSearchParams } from '../types';
 
 interface UseAiProductSearchOptions {
@@ -33,17 +32,22 @@ export function useAiProductSearch({
   }, []);
 
   const runAiSearch = useCallback(
-    (raw: string) => {
+    async (raw: string) => {
       const text = raw.trim();
-      if (!text) return;
+      if (!text) {
+        message.warning('请先在输入框输入搜索内容，或点击下方蓝色示例');
+        return;
+      }
 
+      setQuery(text);
       setThinking(true);
       setInsight('');
       setHideClassicKeyword(true);
 
-      window.setTimeout(() => {
-        const parsed = parseAiProductQuery(text);
-        setInsight(parsed.insight);
+      try {
+        const res = await aiApi.parseProductSearch({ query: text });
+        const parsed = res.data;
+        setInsight(parsed.stockHint ? `${parsed.insight}（${parsed.stockHint}）` : parsed.insight);
         setSearchParams((prev) => ({
           ...prev,
           keyword: parsed.filters.keyword ?? prev.keyword,
@@ -55,9 +59,13 @@ export function useAiProductSearch({
             order: parsed.filters.sortOrder === 'desc' ? 'descend' : 'ascend',
           });
         }
-        setThinking(false);
         onSearch();
-      }, AI_THINKING_MS);
+      } catch (err) {
+        setInsight(getApiErrorMessage(err, '智能搜索暂时不可用，请使用普通筛选'));
+        setHideClassicKeyword(false);
+      } finally {
+        setThinking(false);
+      }
     },
     [onSearch, setSearchParams, setSorter]
   );

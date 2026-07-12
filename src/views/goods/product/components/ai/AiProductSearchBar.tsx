@@ -44,8 +44,19 @@ export function AiProductSearchBar({ ai }: AiProductSearchBarProps) {
       </div>
 
       <div className={styles.examples}>
+        <Text type="secondary" className={styles.examplesHint}>
+          点击下方示例可一键搜索：
+        </Text>
         {AI_PRODUCT_SEARCH_EXAMPLES.map((ex) => (
-          <Button key={ex} size="small" type="link" onClick={() => ai.runAiSearch(ex)}>
+          <Button
+            key={ex}
+            size="small"
+            type="link"
+            onClick={() => {
+              ai.setQuery(ex);
+              ai.runAiSearch(ex);
+            }}
+          >
             {ex}
           </Button>
         ))}

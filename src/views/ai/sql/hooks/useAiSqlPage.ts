@@ -1,21 +1,25 @@
 import { useCallback, useState } from 'react';
-import { AI_THINKING_MS, getMockSqlResult } from '@/mock/ai';
-import type { AiSqlParseResult } from '@/mock/ai';
+import { aiApi, notifyApiError } from '@/api';
+import type { AiSqlParseResult } from '@/api/types/ai';
 
 export function useAiSqlPage() {
   const [query, setQuery] = useState('');
   const [thinking, setThinking] = useState(false);
   const [result, setResult] = useState<AiSqlParseResult | null>(null);
 
-  const runQuery = useCallback((text: string) => {
+  const runQuery = useCallback(async (text: string) => {
     const q = text.trim();
     if (!q) return;
     setThinking(true);
     setResult(null);
-    window.setTimeout(() => {
-      setResult(getMockSqlResult(q));
+    try {
+      const res = await aiApi.sqlQuery({ query: q });
+      setResult(res.data);
+    } catch (err: unknown) {
+      notifyApiError(err, 'SQL 查询失败');
+    } finally {
       setThinking(false);
-    }, AI_THINKING_MS);
+    }
   }, []);
 
   return { query, setQuery, thinking, result, runQuery };

@@ -1,4 +1,14 @@
 /* ========== 页面容器：一屏铺满、无纵向滚动 ========== */
+.pageLoadingHint {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--saas-text-muted);
+  background: rgba(30, 94, 255, 0.06);
+  border-radius: 8px;
+}
+
 .pageSpin {
   display: block;
   min-height: 100%;

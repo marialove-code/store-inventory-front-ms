@@ -36,10 +36,20 @@ body {
 .ant-image-preview-mask {
   background: transparent !important;
   backdrop-filter: none !important;
+  /* 透明蒙层仍会拦截点击；允许穿透，避免「看得见但点不了」 */
+  pointer-events: none !important;
 }
 
-.ant-modal-root .ant-modal-wrap {
+.ant-modal-root .ant-modal-wrap,
+.ant-modal-confirm .ant-modal-wrap {
   backdrop-filter: none !important;
+  /* 仅弹窗本体可点，wrap 区域不挡页面 */
+  pointer-events: none;
+}
+
+.ant-modal-root .ant-modal-wrap .ant-modal,
+.ant-modal-confirm .ant-modal-wrap .ant-modal {
+  pointer-events: auto;
 }
 
 .ant-modal-root .ant-modal {
@@ -105,4 +115,14 @@ body {
   .ant-modal-root .ant-modal-content {
     animation: none;
   }
+}
+
+/* —— Spin：加载动画可见，但不阻塞整页点击 —— */
+.saas-app .ant-spin-nested-loading > .ant-spin {
+  pointer-events: none;
+}
+
+.saas-app .ant-spin-nested-loading > .ant-spin .ant-spin-dot,
+.saas-app .ant-spin-nested-loading > .ant-spin .ant-spin-text {
+  pointer-events: auto;
 }

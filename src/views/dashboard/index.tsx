@@ -1,4 +1,3 @@
-import { Spin } from 'antd';
 import {
   DashboardStatCards,
   DashboardBusinessRow,
@@ -13,8 +12,10 @@ export default function DashboardPage() {
   const page = useDashboardPage();
 
   return (
-    <Spin spinning={page.loading} wrapperClassName={styles.pageSpin}>
     <div className={styles.pageRoot}>
+      {page.loading && page.statCards.length === 0 ? (
+        <div className={styles.pageLoadingHint}>工作台数据加载中…</div>
+      ) : null}
       <section className={styles.rowStats}>
         <DashboardStatCards items={page.statCards} aiInsight={page.aiInsight} />
       </section>
@@ -33,6 +34,5 @@ export default function DashboardPage() {
         <DashboardOpsRow items={page.opsOverview} />
       </section>
     </div>
-    </Spin>
   );
 }

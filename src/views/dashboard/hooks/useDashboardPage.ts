@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
-import { dashboardApi, notifyApiError } from '@/api';
+import { aiApi, dashboardApi, notifyApiError } from '@/api';
+import type { AiInsightSummary, AiSalesForecastPoint } from '@/api/types/ai';
 import type { DashboardPeriod } from '@/api/types/dashboard';
 import useThemeStore from '@/store/useThemeStore';
 import { getDashboardChartTheme } from '@/views/shared/chartTheme';
@@ -9,7 +10,7 @@ import {
   CHART_BLUE_PALETTE,
   type SalesTrendPeriod,
 } from '../constants';
-import { mockAiInsight } from '../mockData';
+import { useSalesTrendWithForecast } from './useSalesTrendWithForecast';
 import {
   buildTodoList,
   monitorToOpsOverview,
@@ -25,22 +26,58 @@ import type {
   SalesTrendPoint,
 } from '../types';
 
+const DEFAULT_AI_INSIGHT: AiInsightSummary = {
+  healthScore: 75,
+  replenishCount: 0,
+  slowMovingCount: 0,
+  suggestion: 'AI 洞察加载中…',
+  analysisPath: '/stock/warn',
+};
+
 export function useDashboardPage() {
   const [salesPeriod, setSalesPeriod] = useState<SalesTrendPeriod>('7d');
   const [loading, setLoading] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
   const [statCards, setStatCards] = useState<DashboardStatItem[]>([]);
   const [salesTrendData, setSalesTrendData] = useState<SalesTrendPoint[]>([]);
+  const [salesForecast, setSalesForecast] = useState<AiSalesForecastPoint[]>([]);
   const [categoryStock, setCategoryStock] = useState<CategoryStockItem[]>([]);
   const [hotProducts, setHotProducts] = useState<HotProductItem[]>([]);
   const [opsOverview, setOpsOverview] = useState<OpsOverviewItem[]>([]);
+  const [aiInsight, setAiInsight] = useState<AiInsightSummary>(DEFAULT_AI_INSIGHT);
   const [todoList, setTodoList] = useState<DashboardTodoItem[]>(() => buildTodoList());
   const themeMode = useThemeStore((s) => s.mode);
+
+  const loadAiEnhance = useCallback(async (period: DashboardPeriod) => {
+    setAiLoading(true);
+    try {
+      const [insightRes, forecastRes] = await Promise.all([
+        aiApi.dashboardInsight(period),
+        aiApi.salesForecast(period),
+      ]);
+      setAiInsight(insightRes.data ?? DEFAULT_AI_INSIGHT);
+      setSalesForecast(forecastRes.data ?? []);
+    } catch (err: unknown) {
+      // AI 增强失败不阻塞看板主数据，仅静默降级
+      console.warn('AI 看板增强加载失败', err);
+      setAiInsight({
+        healthScore: 75,
+        replenishCount: 0,
+        slowMovingCount: 0,
+        suggestion: 'AI 洞察暂不可用，请稍后重试',
+        analysisPath: '/stock/warn',
+      });
+      setSalesForecast([]);
+    } finally {
+      setAiLoading(false);
+    }
+  }, []);
 
   const loadDashboard = useCallback(async (period: DashboardPeriod) => {
     setLoading(true);
     try {
-      const res = await dashboardApi.getIndex({ period });
-      const data = normalizeDashboardIndex(res.data);
+      const dashRes = await dashboardApi.getIndex({ period });
+      const data = normalizeDashboardIndex(dashRes.data);
       setStatCards(statsToStatCards(data.stats));
       setSalesTrendData(data.salesTrend);
       setHotProducts(data.hotTop5);
@@ -52,7 +89,9 @@ export function useDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+    // 看板主数据与 AI 增强并行解耦，避免 LLM 慢导致整页 Spin 蒙层长时间不消失
+    void loadAiEnhance(period);
+  }, [loadAiEnhance]);
 
   useEffect(() => {
     loadDashboard(salesPeriod);
@@ -131,6 +170,11 @@ export function useDashboardPage() {
       ],
     };
   }, [salesPeriod, salesTrendData, themeMode]);
+
+  const salesTrendOptionWithForecast = useSalesTrendWithForecast(salesTrendOption, {
+    actualTrend: salesTrendData,
+    forecast: salesPeriod === '7d' ? salesForecast : [],
+  });
 
   const categoryPieOption: EChartsOption = useMemo(() => {
     const chart = getDashboardChartTheme(themeMode);
@@ -252,11 +296,12 @@ export function useDashboardPage() {
 
   return {
     loading,
+    aiLoading,
     statCards,
-    aiInsight: mockAiInsight,
+    aiInsight,
     todoList,
     opsOverview,
-    salesTrendOption,
+    salesTrendOption: salesTrendOptionWithForecast,
     salesPeriod,
     setSalesPeriod,
     categoryPieOption,

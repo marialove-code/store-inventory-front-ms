@@ -1,18 +1,29 @@
 import { useMemo } from 'react';
 import type { EChartsOption } from 'echarts';
-import { mockSalesForecast7d } from '@/mock/ai';
-import { mockSalesTrend7d } from '../mockData';
+import type { AiSalesForecastPoint } from '@/api/types/ai';
+import type { SalesTrendPoint } from '../types';
 
-/** 在原有销售趋势 option 基础上追加 AI 预测虚线（不修改 useDashboardPage） */
-export function useSalesTrendWithForecast(baseOption: EChartsOption): EChartsOption {
+interface ForecastOptions {
+  actualTrend: SalesTrendPoint[];
+  forecast: AiSalesForecastPoint[];
+}
+
+/** 在销售趋势 option 上追加 AI 预测虚线 */
+export function useSalesTrendWithForecast(
+  baseOption: EChartsOption,
+  { actualTrend, forecast }: ForecastOptions,
+): EChartsOption {
   return useMemo(() => {
-    const actualDates = mockSalesTrend7d.map((d) => d.date);
-    const forecastDates = mockSalesForecast7d.map((d) => d.date);
+    if (!forecast.length) {
+      return baseOption;
+    }
+    const actualDates = actualTrend.map((d) => d.date);
+    const forecastDates = forecast.map((d) => d.date);
     const allDates = [...actualDates, ...forecastDates];
-    const actualAmounts = mockSalesTrend7d.map((d) => d.amount);
+    const actualAmounts = actualTrend.map((d) => d.amount);
     const forecastAmounts: (number | null)[] = [
       ...actualDates.map(() => null),
-      ...mockSalesForecast7d.map((d) => d.amount),
+      ...forecast.map((d) => d.amount),
     ];
     const actualSeriesData: (number | null)[] = [
       ...actualAmounts,
@@ -72,5 +83,5 @@ export function useSalesTrendWithForecast(baseOption: EChartsOption): EChartsOpt
         },
       ],
     } as EChartsOption;
-  }, [baseOption]);
+  }, [baseOption, actualTrend, forecast]);
 }

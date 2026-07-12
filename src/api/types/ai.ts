@@ -36,3 +36,78 @@ export const AI_CHAT_QUICK_QUESTIONS: { key: string; label: string; query: strin
 
 /** 客服打字机动画：每个字的间隔（毫秒） */
 export const AI_CHAT_CHAR_MS = 28;
+
+/** 商品智搜请求 */
+export interface AiProductSearchRequest {
+  query: string;
+}
+
+/** 商品智搜解析结果（与后端 AiProductParseVO 对齐） */
+export interface AiProductParseResult {
+  insight: string;
+  filters: {
+    keyword?: string;
+    shelfStatus?: number;
+    sortField?: string;
+    sortOrder?: 'asc' | 'desc';
+  };
+  /** 库存条件提示（列表接口可能不支持按库存筛） */
+  stockHint?: string;
+}
+
+/** 商品智搜占位提示（轮播） */
+export const AI_PRODUCT_SEARCH_PLACEHOLDERS = [
+  '试试：查询库存低于50的鼠标',
+  '试试：查询最近销量高的键盘',
+  '试试：查找已下架商品',
+  '试试：搜索机油滤芯相关商品',
+];
+
+/** 补货建议条目 */
+export interface AiReplenishItem {
+  id: string;
+  productName: string;
+  currentStock: number;
+  suggestQty: number;
+  riskLevel: 'high' | 'medium' | 'low';
+  reason: string;
+}
+
+/** SQL 助手结果 */
+export interface AiSqlParseResult {
+  sql: string;
+  columns: { title: string; dataIndex: string; key: string }[];
+  rows: Record<string, string | number>[];
+}
+
+/** SQL 查询请求 */
+export interface AiSqlQueryRequest {
+  query: string;
+}
+
+/** 运维日志分析条目 */
+export interface AiOpsLogItem {
+  id: string;
+  level: 'error' | 'warn' | 'info';
+  service: string;
+  message: string;
+  time: string;
+  analysis: string;
+  solution: string;
+  risk: 'high' | 'medium' | 'low';
+}
+
+/** 看板 AI 洞察 */
+export interface AiInsightSummary {
+  healthScore: number;
+  replenishCount: number;
+  slowMovingCount: number;
+  suggestion: string;
+  analysisPath?: string;
+}
+
+/** 销售预测点 */
+export interface AiSalesForecastPoint {
+  date: string;
+  amount: number;
+}

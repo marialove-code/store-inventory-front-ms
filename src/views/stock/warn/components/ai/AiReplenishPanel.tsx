@@ -1,8 +1,8 @@
-import { Alert, Table, Tag } from 'antd';
+import { Alert, Spin, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { RobotOutlined } from '@ant-design/icons';
-import { mockReplenishAdvice } from '@/mock/ai';
-import type { AiReplenishItem } from '@/mock/ai';
+import type { AiReplenishItem } from '@/api/types/ai';
+import { useAiReplenish } from '../../hooks/useAiReplenish';
 import styles from './styles.module.css';
 
 const riskMap = {
@@ -48,33 +48,38 @@ const columns: ColumnsType<AiReplenishItem> = [
   },
 ];
 
-/** AI 补货建议面板 */
+/** AI 补货建议面板（真实接口） */
 export function AiReplenishPanel() {
+  const { loading, items } = useAiReplenish();
+
   return (
-    <div className={styles.aiPanel}>
-      <Alert
-        type="info"
-        showIcon
-        icon={<RobotOutlined />}
-        message={
-          <span>
-            <Tag color="processing" style={{ marginRight: 8 }}>
-              AI推荐
-            </Tag>
-            AI 补货建议（演示数据）
-          </span>
-        }
-        description="根据库存水位与近7天销量 mock 计算，仅供参考，不会触发真实采购单。"
-      />
-      <Table
-        className={styles.aiTable}
-        rowKey="id"
-        size="small"
-        pagination={false}
-        columns={columns}
-        dataSource={mockReplenishAdvice}
-      />
-    </div>
+    <Spin spinning={loading}>
+      <div className={styles.aiPanel}>
+        <Alert
+          type="info"
+          showIcon
+          icon={<RobotOutlined />}
+          message={
+            <span>
+              <Tag color="processing" style={{ marginRight: 8 }}>
+                AI推荐
+              </Tag>
+              AI 补货建议（基于真实低库存数据）
+            </span>
+          }
+          description="数量来自库存表与预警阈值计算，原因可由大模型润色。仅供参考，不会自动创建采购单。"
+        />
+        <Table
+          className={styles.aiTable}
+          rowKey="id"
+          size="small"
+          pagination={false}
+          columns={columns}
+          dataSource={items}
+          locale={{ emptyText: '暂无低于安全库存的商品' }}
+        />
+      </div>
+    </Spin>
   );
 }
 

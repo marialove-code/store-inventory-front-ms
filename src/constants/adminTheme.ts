@@ -140,9 +140,11 @@ export function createAdminAntdTheme(mode: ThemeMode = 'light'): ThemeConfig {
       headerBg: 'transparent',
       footerBg: 'transparent',
       boxShadow: '0 16px 48px rgba(15, 23, 42, 0.12)',
+      colorBgMask: 'rgba(0,0,0,0)',
     },
     Drawer: {
       colorBgElevated: isDark ? 'rgba(30, 36, 46, 0.95)' : 'rgba(255, 255, 255, 0.88)',
+      colorBgMask: 'rgba(0,0,0,0)',
     },
     Input: {
       activeBorderColor: ADMIN_PRIMARY_MID,

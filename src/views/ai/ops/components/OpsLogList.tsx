@@ -1,5 +1,5 @@
 import { Card, List, Tag, Typography } from 'antd';
-import type { AiOpsLogItem } from '@/mock/ai';
+import type { AiOpsLogItem } from '@/api/types/ai';
 import { SAAS_CARD_STYLE } from '@/constants';
 import styles from '../styles.module.css';
 
