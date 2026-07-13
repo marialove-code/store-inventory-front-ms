@@ -42,16 +42,21 @@
 
 ---
 
-## 配套后端
+## 配套后端（微服务）
 
-前端只负责页面和交互，**需先启动后端**（默认 `http://localhost:8080`，接口前缀 `/api`）。
+联调仓库：`store-inventory-backend-ms`（分支 `ms/dev`）。  
+开发时 `VITE_API_BASE_URL=/api`，由 **Vite 按路径代理**到四个服务（见 `vite.config.ts`）：
 
-👉 后端仓库：[store-inventory](https://gitee.com/maria_love/store-inventory)（需先启动，端口 8080）
+| 路径前缀 | 服务 | 端口 |
+|----------|------|------|
+| `/api/inventory` | inventory-service | 8082 |
+| `/api/order` | order-service | 8083 |
+| `/api/ai` | ai-service | 8084 |
+| `/api`（其余） | platform-service | 8081 |
 
-业务怎么串、权限怎么设计，见本仓库 `docs/`（配图说明，不重复展开）：
+建议启动顺序：库存 → 平台 → 订单 → AI；并配置 `DB_PWD`、`REDIS_PWD`。
 
-- [业务流转图](docs/业务流转图.md) — 商品 → 库存 → 订单
-- [RBAC 权限设计](docs/RBAC权限设计.md) — 角色、菜单、按钮权限码
+家里在用的单体仍是 `store-inventory-front` + `8080`，**不要混用**。
 
 ---
 
