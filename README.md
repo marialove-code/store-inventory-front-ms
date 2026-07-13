@@ -1,12 +1,15 @@
-# 门店简易记账 · 前端
+# 门店简易记账 · 前端（微服务学习仓）
 
-> 仓库：[store-inventory-front](https://gitee.com/maria_love/store-inventory-front)（Gitee 开源，自用学习交流，非商业产品）
+> ⚠️ **本目录是微服务联调学习副本（`store-inventory-front-ms`）**  
+> - 从单体标签 **v2.0.0** 检出，分支 `ms/dev`  
+> - **不要**与家里在用的单体仓 `store-inventory-front` 混用、误推  
+> - 联调时指向微服务后端端口（后续 Gateway / 多服务），与单体 8080 分开  
 
-最初是给自家门店用的——帮母亲把手工账本搬到电脑上。从「门店售卖 + 总览看板」起步，一路补商品、库存、订单和权限，整理成 **V1.0** 进销存闭环；**V2.0.0** 完成 AI 能力全接入联调。
+仓库来源：单体 [store-inventory-front](https://gitee.com/maria_love/store-inventory-front) v2.0.0
 
-> **Current v2.0.0** · 日常开发 `dev` · Git 标签 [v2.0.0](https://gitee.com/maria_love/store-inventory-front/tags/v2.0.0) · 上一稳定版 [v1.0.0](https://gitee.com/maria_love/store-inventory-front/tags/v1.0.0)
+> **MS 学习线** · 分支 `ms/dev` · 基线标签 v2.0.0
 
-![Version](https://img.shields.io/badge/version-v2.0.0-blue)
+![Version](https://img.shields.io/badge/version-ms--from--v2.0.0-orange)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
