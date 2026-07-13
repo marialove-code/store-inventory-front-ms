@@ -7,9 +7,9 @@
 
 仓库来源：单体 [store-inventory-front](https://gitee.com/maria_love/store-inventory-front) v2.0.0
 
-> **MS 学习线** · 分支 `ms/dev` · 基线标签 v2.0.0
+> **MS 学习线** · 分支 `ms/dev` · 当前标签 **v3.0.0**（业务拆分完成；基线来自单体 v2.0.0）
 
-![Version](https://img.shields.io/badge/version-ms--from--v2.0.0-orange)
+![Version](https://img.shields.io/badge/version-v3.0.0-orange)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
