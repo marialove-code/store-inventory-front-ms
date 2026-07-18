@@ -5,6 +5,8 @@ node_modules
 dist
 dist-ssr
 *.local
+*.zip
+inventory-ms-front-dist.zip
 
 # 日志与编辑器
 npm-debug.log*
