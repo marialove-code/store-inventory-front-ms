@@ -36,3 +36,22 @@
 .lowStockRow:hover > td {
   background: rgba(255, 77, 79, 0.12) !important;
 }
+
+/* 固定列用不透明近似色，避免横向滚动透字 */
+.lowStockRow > td.ant-table-cell-fix-left,
+.lowStockRow > td.ant-table-cell-fix-right,
+.lowStockRow > td.ant-table-cell-fix-left-first,
+.lowStockRow > td.ant-table-cell-fix-left-last,
+.lowStockRow > td.ant-table-cell-fix-right-first,
+.lowStockRow > td.ant-table-cell-fix-right-last {
+  background: #fff1f1 !important;
+}
+
+.lowStockRow:hover > td.ant-table-cell-fix-left,
+.lowStockRow:hover > td.ant-table-cell-fix-right,
+.lowStockRow:hover > td.ant-table-cell-fix-left-first,
+.lowStockRow:hover > td.ant-table-cell-fix-left-last,
+.lowStockRow:hover > td.ant-table-cell-fix-right-first,
+.lowStockRow:hover > td.ant-table-cell-fix-right-last {
+  background: #ffeaea !important;
+}

@@ -166,15 +166,21 @@
 }
 
 .saas-app .ant-table-tbody > tr:hover > td,
-.saas-app .ant-table-tbody > tr.ant-table-row:hover > td,
-.saas-app .ant-table-tbody > tr:hover > .ant-table-cell-fix-left,
-.saas-app .ant-table-tbody > tr:hover > .ant-table-cell-fix-right {
+.saas-app .ant-table-tbody > tr.ant-table-row:hover > td {
   background: var(--saas-table-cell-hover-bg) !important;
+}
+
+.saas-app .ant-table-tbody > tr.ant-table-row-selected > td {
+  background: var(--saas-table-cell-selected-bg) !important;
+}
+
+.saas-app .ant-table-tbody > tr.ant-table-row-selected:hover > td {
+  background: var(--saas-table-cell-selected-hover-bg) !important;
 }
 
 /*
  * 固定列（左：图片/名称，右：操作）
- * 必须不透明 + 更高 z-index，否则横向滚动时中间列会“压”在固定列文字上
+ * 必须不透明 + 更高 z-index，否则横向滚动时中间列会透出到固定列文字上
  */
 .saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-left,
 .saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-right,
@@ -183,7 +189,44 @@
 .saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-right-first,
 .saas-app .ant-table-tbody > tr > td.ant-table-cell-fix-right-last {
   z-index: 3 !important;
+  background: var(--saas-table-cell-bg) !important;
   background-color: var(--saas-table-cell-bg) !important;
+}
+
+.saas-app .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left,
+.saas-app .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right,
+.saas-app .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left-first,
+.saas-app .ant-table-tbody > tr:hover > td.ant-table-cell-fix-left-last,
+.saas-app .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right-first,
+.saas-app .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right-last,
+.saas-app .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-left,
+.saas-app .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-right,
+.saas-app .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-left-first,
+.saas-app .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-left-last,
+.saas-app .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-right-first,
+.saas-app .ant-table-tbody > tr.ant-table-row:hover > td.ant-table-cell-fix-right-last {
+  background: var(--saas-table-cell-hover-bg-solid) !important;
+  background-color: var(--saas-table-cell-hover-bg-solid) !important;
+}
+
+.saas-app .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix-left,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix-right,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix-left-first,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix-left-last,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix-right-first,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-fix-right-last {
+  background: var(--saas-table-cell-selected-bg) !important;
+  background-color: var(--saas-table-cell-selected-bg) !important;
+}
+
+.saas-app .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix-left,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix-right,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix-left-first,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix-left-last,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix-right-first,
+.saas-app .ant-table-tbody > tr.ant-table-row-selected:hover > td.ant-table-cell-fix-right-last {
+  background: var(--saas-table-cell-selected-hover-bg) !important;
+  background-color: var(--saas-table-cell-selected-hover-bg) !important;
 }
 
 .saas-app .ant-table-thead > tr > th.ant-table-cell-fix-left,

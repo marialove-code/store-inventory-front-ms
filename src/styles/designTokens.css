@@ -81,6 +81,10 @@
   --saas-table-header-border: #eef2f6;
   --saas-table-cell-bg: #ffffff;
   --saas-table-cell-hover-bg: rgba(30, 94, 255, 0.04);
+  /* 固定列必须用不透明色，半透明会在横向滚动时透出中间列文字 */
+  --saas-table-cell-hover-bg-solid: #f6f8ff;
+  --saas-table-cell-selected-bg: #eef4ff;
+  --saas-table-cell-selected-hover-bg: #e8f0ff;
   --saas-table-cell-border: #f3f4f6;
   --saas-table-fix-shadow-left: inset 8px 0 6px -8px rgba(15, 23, 42, 0.06);
   --saas-table-fix-shadow-right: inset -8px 0 6px -8px rgba(15, 23, 42, 0.06);
@@ -119,6 +123,9 @@ html[data-theme='dark'] {
   --saas-table-header-border: #2d3748;
   --saas-table-cell-bg: #1e2430;
   --saas-table-cell-hover-bg: rgba(30, 94, 255, 0.1);
+  --saas-table-cell-hover-bg-solid: #252d42;
+  --saas-table-cell-selected-bg: #232c48;
+  --saas-table-cell-selected-hover-bg: #283350;
   --saas-table-cell-border: #2d3748;
   --saas-table-fix-shadow-left: inset 8px 0 8px -6px rgba(0, 0, 0, 0.28);
   --saas-table-fix-shadow-right: inset -8px 0 8px -6px rgba(0, 0, 0, 0.28);

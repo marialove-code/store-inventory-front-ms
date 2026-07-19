@@ -124,7 +124,7 @@
 }
 
 .saas-app .shop-elder-home .shop-elder-table .ant-table-tbody > tr:hover > td.ant-table-cell-fix-right {
-  background: var(--saas-table-cell-hover-bg, #fafafa) !important;
+  background: var(--saas-table-cell-hover-bg-solid, #f6f8ff) !important;
 }
 
 .saas-app .shop-elder-home .ant-pagination,
