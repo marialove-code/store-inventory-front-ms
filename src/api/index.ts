@@ -22,6 +22,8 @@ export { operLogApi } from './modules/operLog';
 export { goodsBrandApi } from './modules/goodsBrand';
 export { goodsCategoryApi } from './modules/goodsCategory';
 export { goodsProductApi } from './modules/goodsProduct';
+export { goodsEsApi } from './modules/goodsEs';
+export type { GoodsEsHit } from './modules/goodsEs';
 export { stockListApi, stockReceiptApi, stockOutboundApi, stockWarnApi, stockFlowApi } from './modules/stock';
 export { orderListApi, orderDeliveryApi, orderRefundApi } from './modules/order';
 export { monitorRedisApi, monitorServerApi, monitorApiApi } from './modules/monitor';

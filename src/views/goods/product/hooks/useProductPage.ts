@@ -41,6 +41,8 @@ export function useProductPage() {
 
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 });
   const [sorter, setSorter] = useState<{ field?: string; order?: 'ascend' | 'descend' }>({});
+  /** 语义搜结果覆盖表格时为 true，分页/筛选应先退出该模式 */
+  const [semanticOverride, setSemanticOverride] = useState(false);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -126,16 +128,42 @@ export function useProductPage() {
     loadProducts();
   }, [canList]);
 
-  const handleSearch = () => loadProducts(1, pagination.pageSize);
+  const handleSearch = () => {
+    setSemanticOverride(false);
+    loadProducts(1, pagination.pageSize);
+  };
 
   const handleReset = () => {
     setSearchParams(initialProductSearchParams());
     setSelectedRowKeys([]);
     setSorter({});
+    setSemanticOverride(false);
+    loadProducts(1, pagination.pageSize);
+  };
+
+  /** 智搜 V2：用保序商品列表覆盖表格（单页展示命中） */
+  const applySemanticProducts = (rows: Product[], _insight: string) => {
+    setSemanticOverride(true);
+    setProducts(rows);
+    setSelectedRowKeys([]);
+    setPagination({
+      current: 1,
+      pageSize: Math.max(rows.length, 10),
+      total: rows.length,
+    });
+  };
+
+  const clearSemanticOverride = () => {
+    if (!semanticOverride) return;
+    setSemanticOverride(false);
     loadProducts(1, pagination.pageSize);
   };
 
   const handleTableChange: TableProps<Product>['onChange'] = (pag, _filters, sorterInfo) => {
+    if (semanticOverride) {
+      // 语义结果集不分页回库；用户改页码时退回普通列表
+      setSemanticOverride(false);
+    }
     const s = Array.isArray(sorterInfo) ? sorterInfo[0] : sorterInfo;
     const nextSorter =
       s?.field && s.order
@@ -435,6 +463,9 @@ export function useProductPage() {
     templateLoading,
     handleSearch,
     handleReset,
+    applySemanticProducts,
+    clearSemanticOverride,
+    semanticOverride,
     handleTableChange,
     handleAdd,
     handleEdit,

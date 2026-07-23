@@ -5,6 +5,11 @@ import type { PageResult } from '../types/global';
 export const goodsProductApi = {
   getList: (params: GoodsProductListParams) =>
     http.get<PageResult<unknown>>('/goods/product/list', { params }),
+  /** 按 id 批量查询（保序），智搜 V2 回填表格 */
+  listByIds: (ids: (string | number)[]) =>
+    http.get<unknown[]>('/goods/product/listByIds', {
+      params: { ids: ids.map(String).join(',') },
+    }),
   create: (data: unknown) => http.post<void>('/goods/product', data),
   update: (id: string, data: unknown) => http.put<void>(`/goods/product/${id}`, data),
   remove: (id: string) => http.delete<void>(`/goods/product/${id}`),

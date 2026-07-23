@@ -55,13 +55,42 @@ export interface AiProductParseResult {
   stockHint?: string;
 }
 
-/** 商品智搜占位提示（轮播） */
+/** 商品智搜占位提示（轮播）——条件智搜 V1 */
 export const AI_PRODUCT_SEARCH_PLACEHOLDERS = [
   '试试：查询库存低于50的鼠标',
   '试试：查询最近销量高的键盘',
   '试试：查找已下架商品',
   '试试：搜索机油滤芯相关商品',
 ];
+
+/** 语义智搜 V2 占位提示 */
+export const AI_PRODUCT_SEMANTIC_PLACEHOLDERS = [
+  '试试：续航久一点的手表',
+  '试试：适合出差带的充电宝',
+  '试试：降噪耳机',
+  '试试：轻薄一点的平板',
+];
+
+/** ES 关键词搜索占位提示 */
+export const AI_PRODUCT_ES_PLACEHOLDERS = [
+  '试试：小米',
+  '试试：手表',
+  '试试：蓝牙耳机',
+  '试试：充电宝',
+];
+
+/** 语义智搜 V2 命中条目 */
+export interface AiGoodsSemanticHit {
+  goodsId: string;
+  chunkText: string;
+  score?: number;
+}
+
+/** 语义智搜 V2 + RAG：TopK 命中 + 推荐说明 */
+export interface AiGoodsSemanticSearchResult {
+  hits: AiGoodsSemanticHit[];
+  ragSummary: string;
+}
 
 /** 补货建议条目 */
 export interface AiReplenishItem {

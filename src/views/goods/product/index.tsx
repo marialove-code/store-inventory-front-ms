@@ -21,6 +21,8 @@ const ProductListPage: React.FC = () => {
     setSearchParams: page.setSearchParams,
     onSearch: page.handleSearch,
     setSorter: page.setSorter,
+    applySemanticProducts: page.applySemanticProducts,
+    clearSemanticOverride: page.clearSemanticOverride,
   });
 
   if (!page.canList) {

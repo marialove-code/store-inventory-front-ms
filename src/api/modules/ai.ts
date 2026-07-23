@@ -2,6 +2,7 @@ import { http } from '../request';
 import type {
   AiChatRequest,
   AiChatResponse,
+  AiGoodsSemanticSearchResult,
   AiInsightSummary,
   AiOpsLogItem,
   AiProductParseResult,
@@ -32,6 +33,25 @@ export const aiApi = {
    */
   parseProductSearch: (data: AiProductSearchRequest) =>
     http.post<AiProductParseResult>('/ai/product/parse', data, { timeout: AI_TIMEOUT_MS }),
+
+  /**
+   * GET /ai/goods/semantic-search
+   * 商品智搜 V2：语义 TopK + RAG 推荐说明（默认 withRag=true）
+   */
+  semanticSearch: (q: string, topK = 10) =>
+    http.get<AiGoodsSemanticSearchResult>('/ai/goods/semantic-search', {
+      params: { q, topK, withRag: true },
+      timeout: AI_TIMEOUT_MS,
+    }),
+
+  /**
+   * POST /ai/goods/reindex-embedding
+   * 从商品表重建向量索引（学习/运维用）
+   */
+  reindexEmbedding: () =>
+    http.post<{ count: number; message?: string }>('/ai/goods/reindex-embedding', null, {
+      timeout: AI_TIMEOUT_MS,
+    }),
 
   /** GET /ai/inventory/replenish — 低库存 AI 补货建议 */
   replenishAdvice: () =>
