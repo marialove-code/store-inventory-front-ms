@@ -2,10 +2,11 @@
 
 > ⚠️ **本目录是微服务联调学习副本（`store-inventory-front-ms`）**  
 > - 从单体标签 **v2.0.0** 检出，分支 `ms/dev`  
-> - **不要**与家里在用的单体仓 `store-inventory-front` 混用、误推  
-> - 联调时指向微服务后端端口（后续 Gateway / 多服务），与单体 8080 分开  
+> - **不要**与家里在用的单体仓 `store-inventory-front` / GitHub `store-inventory-front-mono` 混用、误推  
+> - 联调时指向微服务后端端口（Gateway / 多服务），与单体 8080 分开  
 
-仓库来源：单体 [store-inventory-front](https://gitee.com/maria_love/store-inventory-front) v2.0.0
+仓库：Gitee [store-inventory-front-ms](https://gitee.com/maria_love/store-inventory-front-ms) · GitHub [store-inventory-front-ms](https://github.com/marialove-code/store-inventory-front-ms)  
+来源：单体 [store-inventory-front](https://gitee.com/maria_love/store-inventory-front) v2.0.0
 
 > **MS 学习线** · 分支 `ms/dev` · 当前标签 **v3.0.0**（业务拆分完成；基线来自单体 v2.0.0）
 
